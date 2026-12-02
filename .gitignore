@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local environment secrets/overrides (keep .env.example and public .env.production)
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+
+# Local debug artifacts
+mobile_after.png

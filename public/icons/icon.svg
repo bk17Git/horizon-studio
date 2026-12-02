@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <mask id="horizonSwoopCut">
+      <rect width="512" height="512" fill="#ffffff" />
+      <!-- Cutout clearance parallel to the swooping horizon curve -->
+      <path d="M 60 318 Q 256 238 452 318" stroke="#000000" stroke-width="62" fill="none" stroke-linecap="round" />
+    </mask>
+  </defs>
+
+  <!-- Crisp White Rounded App Badge -->
+  <rect width="512" height="512" rx="112" fill="#ffffff" />
+
+  <!-- Outer Sphere + Inner Arch + Bowl Bar (masked along horizon arc gap) -->
+  <g mask="url(#horizonSwoopCut)" fill="none" stroke="#02bedd">
+    <circle cx="256" cy="256" r="150" stroke-width="26" />
+    <path d="M 184 256 A 72 72 0 1 1 328 256" stroke-width="24" />
+    <line x1="132" y1="342" x2="380" y2="342" stroke-width="21" />
+  </g>
+
+  <!-- Foreground Swooping Horizon Arc -->
+  <path d="M 74 314 Q 256 240 438 314" stroke="#02bedd" stroke-width="25" fill="none" stroke-linecap="round" />
+</svg>
