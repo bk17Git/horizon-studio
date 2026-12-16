@@ -1,13 +1,22 @@
 import fs from 'fs';
 import path from 'path';
-import { TEMPLATES_CATALOG, TEMPLATE_BUILDERS } from '../src/data/templatePresets';
-import { ASPECT_RATIOS, AspectRatioType, DEFAULT_ADJUSTMENTS } from '../src/types/scrl';
+import zlib from 'zlib';
+import { TEMPLATES_CATALOG, TEMPLATE_BUILDERS, buildTemplateProjectState } from '../src/data/templatePresets';
+import {
+  ASPECT_RATIOS,
+  AspectRatioType,
+  DEFAULT_ADJUSTMENTS,
+  getCanvasMetrics,
+  computeDirectPhotoCanvasSize,
+} from '../src/types/scrl';
 import {
   getCssFilterString,
   needsPixelPass,
   applyPixelAdjustmentsToImageData,
   applyChromaKeyToImageData,
+  applyCssFallbackToImageData,
 } from '../src/utils/filterEngine';
+import { computeInstagramShareDimensions, applyLightOutputSharpen } from '../src/utils/exporter';
 import { SHAPE_CATALOG, POLYGON_SHAPES, getSvgPolygonPoints } from '../src/utils/shapes';
 import { LUTS_MANIFEST, GRIDS_MANIFEST } from '../src/data/assetsManifest';
 import { resolveScrlGridRects } from '../src/utils/gridLoader';
@@ -23,6 +32,20 @@ import {
   trackPageView,
   trackEvent,
 } from '../src/utils/analytics';
+import { getRuntimePlatform, isNativeApp, canNativeShareFiles } from '../src/platform/env';
+import { getPref, isIndexedDbAvailable } from '../src/platform/storage';
+import {
+  normalizeSavedProject,
+  saveCrashCheckpointSync,
+  readCrashCheckpoint,
+  readNewProjectDraftPrefs,
+} from '../src/utils/storage';
+import {
+  DOOMSDAY_CANVAS_BACKGROUNDS,
+  DOOMSDAY_EVENT_ENABLED,
+  DOOMSDAY_PALETTE,
+  DOOMSDAY_POSTERS,
+} from '../src/data/doomsdayAssets';
 
 console.log('====================================================');
 console.log('🧪 HORIZON STUDIO — QA & UNIT VALIDATION SUITE');
@@ -46,26 +69,62 @@ function assert(condition: boolean, testName: string, detail?: string) {
 // ----------------------------------------------------
 console.log('📂 1. Testing Template Catalog & Generators:');
 
-assert(TEMPLATES_CATALOG.length === 10, 'Catalog contains 10 templates', `Found ${TEMPLATES_CATALOG.length}`);
+assert(TEMPLATES_CATALOG.length === 24, 'Catalog contains 24 creator templates', `Found ${TEMPLATES_CATALOG.length}`);
+assert(
+  !JSON.stringify(TEMPLATES_CATALOG).includes('1515886657613'),
+  'Removed disallowed model photo URL from template catalog & previews'
+);
+const carouselTemplates = TEMPLATES_CATALOG.filter((t) => t.mode === 'carousel');
+const singleTemplates = TEMPLATES_CATALOG.filter((t) => t.mode === 'single');
+assert(carouselTemplates.length === 17, 'Catalog includes 17 multi-slide carousel templates', `Found ${carouselTemplates.length}`);
+assert(singleTemplates.length === 7, 'Catalog includes 7 single-photo (0-slide) templates', `Found ${singleTemplates.length}`);
+const coupleTemplates = TEMPLATES_CATALOG.filter((t) => t.category === 'Couples');
+assert(coupleTemplates.length === 6, 'Catalog includes 6 dedicated Couples & partner templates', `Found ${coupleTemplates.length}`);
+
+const lutFilesSet = new Set(
+  LUTS_MANIFEST.map((l) => l.file)
+);
 
 for (const tmpl of TEMPLATES_CATALOG) {
   const builder = TEMPLATE_BUILDERS[tmpl.id];
   assert(Boolean(builder), `Template builder exists for "${tmpl.name}" (${tmpl.id})`);
+  if (tmpl.mode === 'single') {
+    assert(tmpl.slides === 0, `"${tmpl.name}" single-photo template specifies 0 slides`, `Found ${tmpl.slides}`);
+  } else {
+    assert(tmpl.slides >= 2, `"${tmpl.name}" carousel specifies >= 2 slides`, `Found ${tmpl.slides}`);
+  }
 
-  if (builder) {
+  const projectState = buildTemplateProjectState(tmpl.id);
+  assert(
+    Boolean(projectState && isSafeProjectState(projectState)),
+    `"${tmpl.name}" builds valid ProjectState`
+  );
+
+  if (builder && projectState) {
     const cfg = ASPECT_RATIOS[tmpl.ratio];
+    const metrics = getCanvasMetrics(projectState);
     const layers = builder(cfg);
-    assert(layers.length > 0, `"${tmpl.name}" generates at least 1 layer`, `Generated ${layers.length}`);
+    assert(layers.length >= 3, `"${tmpl.name}" generates rich multi-layer layout (>= 3 layers)`, `Generated ${layers.length}`);
 
-    // Verify all layers have valid coordinates, dimensions, and type
-    const allValid = layers.every((l) => 
+    // Verify all layers have valid coordinates, dimensions, readable font sizes, and valid LUT IDs
+    const allValid = layers.every((l) =>
       typeof l.x === 'number' &&
       typeof l.y === 'number' &&
       l.width > 0 &&
       l.height > 0 &&
-      (l.type === 'image' || l.type === 'text' || l.type === 'shape')
+      l.x >= -150 &&
+      l.y >= -150 &&
+      l.x <= metrics.totalWidth + 150 &&
+      l.y <= metrics.totalHeight + 150 &&
+      (l.type === 'image' || l.type === 'text' || l.type === 'shape') &&
+      (l.type !== 'text' || l.fontSize >= 20) &&
+      (l.type !== 'image' ||
+        ((!l.adjustments.activeLutId || lutFilesSet.has(l.adjustments.activeLutId)) &&
+          !l.src.includes('1515886657613') &&
+          (!l.src.startsWith('/assets/') ||
+            fs.existsSync(path.resolve(process.cwd(), 'public', l.src.slice(1))))))
     );
-    assert(allValid, `"${tmpl.name}" all layers have valid geometric bounds & types`);
+    assert(allValid, `"${tmpl.name}" all layers have valid bounds, readable typography (>=20px), and valid LUTs`);
   }
 }
 
@@ -117,6 +176,103 @@ const mockBuf = {
 applyPixelAdjustmentsToImageData(mockBuf, pixelAdj, null, 2, 1, false);
 assert(mockBuf.data[0] > 30 && mockBuf.data[0] > mockBuf.data[2], 'Shadows lift + Warmth shifts dark pixel warmer accurately', `RGB=${mockBuf.data[0]},${mockBuf.data[1]},${mockBuf.data[2]}`);
 assert(mockBuf.data[6] < 235, 'Highlights recovery pulls bright pixel highlights downward accurately', `B=${mockBuf.data[6]}`);
+
+// Hald CLUT Level 8 regression test: decode actual bwlut.png and film13.png from disk
+function decodeLutPng(filePath: string): ImageData {
+  const buf = fs.readFileSync(filePath);
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  const col = buf[25];
+  let off = 8;
+  const idats: Buffer[] = [];
+  while (off < buf.length) {
+    const len = buf.readUInt32BE(off);
+    const type = buf.toString('ascii', off + 4, off + 8);
+    if (type === 'IDAT') idats.push(buf.subarray(off + 8, off + 8 + len));
+    if (type === 'IEND') break;
+    off += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idats));
+  const bpp = col === 6 ? 4 : col === 2 ? 3 : 1;
+  const stride = w * bpp + 1;
+  const rgb = Buffer.alloc(w * h * bpp);
+  for (let y = 0; y < h; y++) {
+    const ft = raw[y * stride];
+    for (let x = 0; x < w * bpp; x++) {
+      const a = x >= bpp ? rgb[y * w * bpp + x - bpp] : 0;
+      const b = y > 0 ? rgb[(y - 1) * w * bpp + x] : 0;
+      const c = x >= bpp && y > 0 ? rgb[(y - 1) * w * bpp + x - bpp] : 0;
+      let val = raw[y * stride + 1 + x];
+      if (ft === 1) val = (val + a) & 255;
+      else if (ft === 2) val = (val + b) & 255;
+      else if (ft === 3) val = (val + Math.floor((a + b) / 2)) & 255;
+      else if (ft === 4) {
+        const p = a + b - c;
+        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        val = (val + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+      rgb[y * w * bpp + x] = val;
+    }
+  }
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let p = 0; p < w * h; p++) {
+    rgba[p * 4] = rgb[p * bpp];
+    rgba[p * 4 + 1] = rgb[p * bpp + (bpp > 1 ? 1 : 0)];
+    rgba[p * 4 + 2] = rgb[p * bpp + (bpp > 2 ? 2 : 0)];
+    rgba[p * 4 + 3] = 255;
+  }
+  return { data: rgba, width: w, height: h } as unknown as ImageData;
+}
+
+const bwLutData = decodeLutPng(path.resolve(process.cwd(), 'public/assets/luts/bwlut.png'));
+const bwSample = {
+  data: new Uint8ClampedArray([
+    85, 165, 230, 255,   // sky blue -> must stay neutral gray
+    220, 170, 145, 255,  // warm skin -> must stay neutral gray
+    55, 140, 70, 255,    // leaf green -> must stay neutral gray
+  ]),
+  width: 3,
+  height: 1,
+} as unknown as ImageData;
+applyPixelAdjustmentsToImageData(
+  bwSample,
+  { ...DEFAULT_ADJUSTMENTS, activeLutId: '/assets/luts/bwlut.png', lutIntensity: 100 },
+  bwLutData,
+  3,
+  1,
+  false
+);
+const bwNeutral =
+  Math.abs(bwSample.data[0] - bwSample.data[1]) <= 2 &&
+  Math.abs(bwSample.data[1] - bwSample.data[2]) <= 2 &&
+  Math.abs(bwSample.data[4] - bwSample.data[5]) <= 2 &&
+  Math.abs(bwSample.data[8] - bwSample.data[9]) <= 2;
+assert(bwNeutral, 'Hald-8 LUT sampling preserves monochrome neutrality across sky/skin/foliage without chroma banding', Array.from(bwSample.data).join(','));
+
+const filmLutData = decodeLutPng(path.resolve(process.cwd(), 'public/assets/luts/film13.png'));
+const colorSample = {
+  data: new Uint8ClampedArray([
+    70, 150, 235, 255,   // blue ocean/sky -> B must remain dominant over R
+    220, 165, 135, 255,  // warm skin -> R must remain > G > B
+    128, 128, 128, 255,  // neutral midgray -> must stay neutral
+  ]),
+  width: 3,
+  height: 1,
+} as unknown as ImageData;
+applyPixelAdjustmentsToImageData(
+  colorSample,
+  { ...DEFAULT_ADJUSTMENTS, activeLutId: '/assets/luts/film13.png', lutIntensity: 85 },
+  filmLutData,
+  3,
+  1,
+  false
+);
+const filmFidelity =
+  colorSample.data[2] > colorSample.data[0] + 50 && // blue stays blue
+  colorSample.data[4] > colorSample.data[5] && colorSample.data[5] > colorSample.data[6] && // skin stays warm
+  Math.abs(colorSample.data[8] - colorSample.data[9]) <= 12 &&
+  Math.abs(colorSample.data[9] - colorSample.data[10]) <= 12;
+assert(filmFidelity, 'Hald-8 Film13 LUT preserves sky blue, skin warmth, and neutral gray accurately', Array.from(colorSample.data).join(','));
 
 // ----------------------------------------------------
 // TEST GROUP 3: ASSET FILES INTEGRITY (LUTs & Grids)
@@ -174,7 +330,7 @@ assert(fs.existsSync(manifestPath), 'manifest.json exists in public/');
 
 const manifestContent = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
 assert(manifestContent.display === 'standalone', 'PWA manifest display mode is standalone');
-assert(manifestContent.name === 'Horizon Studio — Seamless Carousel Creator', 'PWA name is correct');
+assert(manifestContent.name === 'Horizon Studio | Carousel & Photo Editor', 'PWA name is correct');
 
 const icon192 = path.resolve(rootDir, 'public', 'icons', 'icon-192.png');
 const icon512 = path.resolve(rootDir, 'public', 'icons', 'icon-512.png');
@@ -337,8 +493,9 @@ const sitemapPath = path.resolve(rootDir, 'public', 'sitemap.xml');
 const sitemapText = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf-8') : '';
 assert(
   sitemapText.includes('<loc>https://horizon.lightwayco.space/</loc>') &&
+    sitemapText.includes('<loc>https://horizon.lightwayco.space/templates</loc>') &&
     sitemapText.includes('<loc>https://horizon.lightwayco.space/editor</loc>'),
-  'public/sitemap.xml indexes / and /editor canonical routes'
+  'public/sitemap.xml indexes /, /templates, and /editor canonical routes'
 );
 
 const ogImagePath = path.resolve(rootDir, 'public', 'og-image.png');
@@ -351,6 +508,218 @@ assert(
     indexHtml.includes('name="twitter:card" content="summary_large_image"') &&
     indexHtml.includes('"@type": "SoftwareApplication"'),
   'index.html includes canonical link, Open Graph, Twitter Card, and Schema.org JSON-LD'
+);
+
+// ----------------------------------------------------
+// TEST GROUP 8: PLATFORM ADAPTERS & INDEXEDDB STORAGE
+// ----------------------------------------------------
+console.log('\n🧩 8. Testing Platform Adapters & Storage Sanitization:');
+
+assert(
+  getRuntimePlatform() === 'web' && !isNativeApp() && !canNativeShareFiles(),
+  'Platform adapter resolves runtime safely outside DOM'
+);
+assert(
+  getPref('horizon-theme') === null && !isIndexedDbAvailable(),
+  'Storage adapter guards Node environments without crashing'
+);
+assert(
+  normalizeSavedProject({
+    id: 'test-1',
+    title: 'Sample',
+    backgroundColor: 'url(https://bad.example/a)',
+    updatedAt: 123,
+    state: {
+      id: 'test-1',
+      title: 'Sample',
+      aspectRatio: '4:5',
+      slideCount: 1,
+      backgroundColor: 'expression(alert(1))',
+      layers: [],
+      selectedLayerId: null,
+      zoom: 0.45,
+      activeTab: 'photos',
+    },
+  })?.backgroundColor === '#ffffff' && normalizeSavedProject({ invalid: true }) === null,
+  'normalizeSavedProject sanitizes unsafe stored project entries cleanly'
+);
+
+// 9. Direct Photo Mode (0 Slides) Geometry, Validation & Safeguards
+console.log('\n🖼️ 9. Validating Direct Photo Mode (0 Slides) & Validation Guards:');
+const directDefaultMetrics = getCanvasMetrics({ aspectRatio: '4:5', slideCount: 0 });
+assert(
+  directDefaultMetrics.isDirectPhoto === true &&
+    directDefaultMetrics.effectiveSlides === 1 &&
+    directDefaultMetrics.slideWidth === 1080 &&
+    directDefaultMetrics.slideHeight === 1350 &&
+    directDefaultMetrics.totalWidth === 1080,
+  'getCanvasMetrics computes default Direct Photo dimensions cleanly at slideCount: 0'
+);
+
+const directCustomMetrics = getCanvasMetrics({
+  aspectRatio: '4:5',
+  slideCount: 0,
+  canvasWidth: 1920,
+  canvasHeight: 1080,
+});
+assert(
+  directCustomMetrics.isDirectPhoto === true &&
+    directCustomMetrics.effectiveSlides === 1 &&
+    directCustomMetrics.slideWidth === 1920 &&
+    directCustomMetrics.slideHeight === 1080 &&
+    directCustomMetrics.totalWidth === 1920,
+  'getCanvasMetrics preserves custom photo aspect dimensions in Direct Photo Mode'
+);
+
+const carouselMetrics = getCanvasMetrics({ aspectRatio: '4:5', slideCount: 4 });
+assert(
+  carouselMetrics.isDirectPhoto === false &&
+    carouselMetrics.effectiveSlides === 4 &&
+    carouselMetrics.totalWidth === 4320,
+  'getCanvasMetrics preserves standard multi-slide carousel dimensions'
+);
+
+const scaledLandscape = computeDirectPhotoCanvasSize(4096, 2048);
+const unscaledPortrait = computeDirectPhotoCanvasSize(800, 1200);
+const crispSmallLandscape = computeDirectPhotoCanvasSize(400, 200);
+assert(
+  scaledLandscape.width === 2048 &&
+    scaledLandscape.height === 1024 &&
+    unscaledPortrait.width === 800 &&
+    unscaledPortrait.height === 1200 &&
+    crispSmallLandscape.width === 1280 &&
+    crispSmallLandscape.height === 640,
+  'computeDirectPhotoCanvasSize preserves exact photo aspect ratio (2048px cap & 640px min-side crisp scaling)'
+);
+
+assert(
+  sanitizeSlideCount('0', 1) === 0 &&
+    sanitizeSlideCount(0, 3) === 0 &&
+    sanitizeSlideCount('-5', 1) === 1,
+  'sanitizeSlideCount allows explicit 0-slide Direct Photo Mode while rejecting negatives'
+);
+
+assert(
+  sanitizeBackground('transparent') === 'transparent' &&
+    isSafeProjectState({
+      id: 'direct-test',
+      name: 'Direct Photo Test',
+      aspectRatio: '4:5',
+      slideCount: 0,
+      canvasWidth: 1600,
+      canvasHeight: 900,
+      background: 'transparent',
+      layers: [],
+      updatedAt: Date.now(),
+    }) &&
+    !isSafeProjectState({
+      id: 'bad-direct-test',
+      name: 'Invalid Direct Size',
+      aspectRatio: '4:5',
+      slideCount: 0,
+      canvasWidth: 0,
+      canvasHeight: 900,
+      background: '#ffffff',
+      layers: [],
+      updatedAt: Date.now(),
+    }),
+  'validation accepts transparent background and safe 0-slide custom dimensions while rejecting invalid bounds'
+);
+
+// 10. Instagram HD Share & iOS/Android Image Quality Pipeline
+console.log('\n📲 10. Testing Instagram HD Share Optimization & iOS Filter Fallback:');
+const igScaledWide = computeInstagramShareDimensions(2048, 1536);
+const igNativePortrait = computeInstagramShareDimensions(1080, 1350);
+const igScaledDirect = computeInstagramShareDimensions(1280, 640);
+assert(
+  igScaledWide.width === 1080 &&
+    igScaledWide.height === 810 &&
+    igScaledWide.resized === true &&
+    igNativePortrait.width === 1080 &&
+    igNativePortrait.height === 1350 &&
+    igNativePortrait.resized === false &&
+    igScaledDirect.width === 1080 &&
+    igScaledDirect.height === 540,
+  'computeInstagramShareDimensions caps share width at Instagram native 1080px while preserving aspect ratio'
+);
+
+const fallbackData = {
+  width: 2,
+  height: 1,
+  colorSpace: 'srgb',
+  data: new Uint8ClampedArray([
+    100, 100, 100, 255, // gray
+    200, 50, 50, 255,   // red-heavy
+  ]),
+} as unknown as ImageData;
+applyCssFallbackToImageData(fallbackData, { ...DEFAULT_ADJUSTMENTS, brightness: 50, grayscale: 100 });
+assert(
+  fallbackData.data[0] > 140 &&
+    fallbackData.data[4] === fallbackData.data[5] &&
+    fallbackData.data[5] === fallbackData.data[6],
+  'applyCssFallbackToImageData applies brightness & grayscale pixel-for-pixel when iOS WebKit lacks ctx.filter'
+);
+
+const sharpenBuf = {
+  width: 3,
+  height: 3,
+  colorSpace: 'srgb',
+  data: new Uint8ClampedArray([
+    40, 40, 40, 255,  40, 40, 40, 255,  40, 40, 40, 255,
+    40, 40, 40, 255,  140, 140, 140, 255, 40, 40, 40, 255,
+    40, 40, 40, 255,  40, 40, 40, 255,  40, 40, 40, 255,
+  ]),
+} as unknown as ImageData;
+applyLightOutputSharpen(sharpenBuf, 0.15);
+const centerPixelIdx = 4 * 4;
+assert(
+  sharpenBuf.data[centerPixelIdx] > 140 && sharpenBuf.data[centerPixelIdx + 3] === 255,
+  'applyLightOutputSharpen crispens interior detail cleanly while preserving alpha channel'
+);
+
+// 11. Interruption Resilience, Crash Checkpoints & SW Low-Power Timeout
+console.log('\n🛟 11. Testing Interruption Recovery, Crash Checkpoints & SW Guard:');
+const nodeCheckpointSaved = saveCrashCheckpointSync({
+  id: 'p-node',
+  title: 'Test',
+  aspectRatio: '4:5',
+  slideCount: 1,
+  backgroundColor: '#ffffff',
+  selectedLayerId: null,
+  zoom: 0.45,
+  activeTab: 'photos',
+  layers: [],
+});
+const nodeDraftPrefs = readNewProjectDraftPrefs();
+assert(
+  nodeCheckpointSaved === false &&
+    readCrashCheckpoint() === null &&
+    nodeDraftPrefs.aspectRatio === '4:5' &&
+    nodeDraftPrefs.slideCount === 1,
+  'Crash checkpoint & draft preference readers guard Node/empty states safely'
+);
+
+const swSource = fs.readFileSync(path.join(process.cwd(), 'public', 'sw.js'), 'utf8');
+assert(
+  swSource.includes('fetchWithTimeout') && swSource.includes('NETWORK_TIMEOUT_MS'),
+  'Service worker defines fetch timeout guard so Low Power Mode throttles fall back cleanly to cache'
+);
+
+// 12. Doomsday Event Theme Assets & Palette Safety
+console.log('\n🛡️ 12. Validating Doomsday Posters, Colors & Sanitization:');
+const allPostersOnDisk = DOOMSDAY_POSTERS.every((p) => {
+  const rel = p.file.startsWith('/') ? p.file.slice(1) : p.file;
+  const full = path.resolve(rootDir, 'public', rel);
+  return fs.existsSync(full) && fs.readFileSync(full, 'utf-8').includes('viewBox="0 0 1080 1350"');
+});
+const allDoomBgsSafe = DOOMSDAY_CANVAS_BACKGROUNDS.every((bg) => sanitizeBackground(bg, '#invalid') === bg);
+assert(
+  DOOMSDAY_EVENT_ENABLED === true &&
+    DOOMSDAY_POSTERS.length === 3 &&
+    allPostersOnDisk &&
+    DOOMSDAY_PALETTE.length === 5 &&
+    allDoomBgsSafe,
+  'Doomsday event theme is enabled (DOOMSDAY_EVENT_ENABLED=true) with all 3 1080x1350 SVG posters & palette valid on disk'
 );
 
 console.log('\n----------------------------------------------------');

@@ -10,11 +10,18 @@ interface TextPanelProps {
 }
 
 const FONTS = [
-  { name: 'Inter', family: 'Inter', category: 'Modern' },
-  { name: 'Playfair Display', family: 'Playfair Display', category: 'Editorial Serif' },
+  { name: 'Inter', family: 'Inter', category: 'Modern Sans' },
+  { name: 'Instrument Serif', family: 'Instrument Serif', category: 'Magazine Serif' },
+  { name: 'Cormorant Garamond', family: 'Cormorant Garamond', category: 'Editorial Serif' },
+  { name: 'Pinyon Script', family: 'Pinyon Script', category: 'Coquette Script' },
+  { name: 'Homemade Apple', family: 'Homemade Apple', category: 'Handwritten' },
+  { name: 'Caveat', family: 'Caveat', category: 'Journal Script' },
+  { name: 'Courier Prime', family: 'Courier Prime', category: 'Typewriter' },
+  { name: 'Bebas Neue', family: 'Bebas Neue', category: 'Display Poster' },
+  { name: 'Digital-7 Mono', family: 'Digital-7 Mono', category: 'Digicam LCD' },
+  { name: 'Space Mono', family: 'Space Mono', category: 'Archival Mono' },
+  { name: 'Playfair Display', family: 'Playfair Display', category: 'Classic Serif' },
   { name: 'Space Grotesk', family: 'Space Grotesk', category: 'Geometric' },
-  { name: 'Courier Prime', family: 'Courier New', category: 'Typewriter' },
-  { name: 'Brush Script', family: 'cursive', category: 'Handwritten' },
 ];
 
 export const TextPanel: React.FC<TextPanelProps> = ({
@@ -34,7 +41,7 @@ export const TextPanel: React.FC<TextPanelProps> = ({
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Typography</h3>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Designer editorial fonts and custom typography for storytelling.
+          Fonts and spacing controls for headlines, captions, and notes.
         </p>
       </div>
 
@@ -51,7 +58,7 @@ export const TextPanel: React.FC<TextPanelProps> = ({
         </button>
 
         <button
-          onClick={() => onAddText('A Seamless Journey Across Slides', 32, '600', 'Playfair Display')}
+          onClick={() => onAddText('Notes from the afternoon walk', 32, '600', 'Playfair Display')}
           className="w-full p-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-scrl-primary dark:hover:border-scrl-accent bg-white dark:bg-slate-800/40 hover:bg-scrl-light/30 dark:hover:bg-slate-800/80 transition-all text-left shadow-sm group"
         >
           <span className="font-serif italic text-base text-slate-800 dark:text-slate-200 block group-hover:text-scrl-primary dark:group-hover:text-scrl-accent transition-colors">
@@ -63,7 +70,7 @@ export const TextPanel: React.FC<TextPanelProps> = ({
         <button
           onClick={() =>
             onAddText(
-              'Capture moments that flow effortlessly from one frame to the next.',
+              'Keep related moments together from one frame to the next.',
               20,
               '400',
               'Inter'

@@ -1,5 +1,8 @@
-import React, { useRef } from 'react';
-import { Upload, ImagePlus } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Upload, Shield } from 'lucide-react';
+import { loadImageDimensions, readImageFileAsset } from '../../platform/media';
+import { useTheme } from '../../context/ThemeContext';
+import { DOOMSDAY_POSTERS } from '../../data/doomsdayAssets';
 
 interface PhotosPanelProps {
   onAddImage: (src: string, width: number, height: number) => void;
@@ -41,34 +44,32 @@ const SAMPLE_PHOTOS = [
 
 export const PhotosPanel: React.FC<PhotosPanelProps> = ({ onAddImage }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isImporting, setIsImporting] = useState(false);
+  const { isDoomsday } = useTheme();
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (selected.length === 0) return;
 
-    Array.from(files).forEach((file) => {
-      if (!file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const src = event.target?.result as string;
-        if (!src || !src.startsWith('data:image/')) return;
-        const img = new Image();
-        img.onload = () => {
-          onAddImage(src, img.naturalWidth || 600, img.naturalHeight || 600);
-        };
-        img.src = src;
-      };
-      reader.readAsDataURL(file);
-    });
+    setIsImporting(true);
+    try {
+      for (const file of selected) {
+        const asset = await readImageFileAsset(file);
+        if (asset) {
+          onAddImage(asset.src, asset.width, asset.height);
+        }
+      }
+    } finally {
+      setIsImporting(false);
+    }
   };
 
-  const handleSampleClick = (url: string) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      onAddImage(url, img.naturalWidth || 800, img.naturalHeight || 800);
-    };
-    img.src = url;
+  const handleSampleClick = async (url: string) => {
+    const asset = await loadImageDimensions(url);
+    if (asset) {
+      onAddImage(asset.src, asset.width, asset.height);
+    }
   };
 
   return (
@@ -91,14 +92,56 @@ export const PhotosPanel: React.FC<PhotosPanelProps> = ({ onAddImage }) => {
       />
       <button
         onClick={() => fileInputRef.current?.click()}
-        className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-scrl-primary/40 hover:border-scrl-primary bg-scrl-light/30 dark:bg-slate-800/40 hover:bg-scrl-light/60 dark:hover:bg-slate-800/80 transition-all duration-200 group w-full"
+        disabled={isImporting}
+        aria-busy={isImporting}
+        className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-scrl-primary/40 hover:border-scrl-primary bg-scrl-light/30 dark:bg-slate-800/40 hover:bg-scrl-light/60 dark:hover:bg-slate-800/80 transition-all duration-200 group w-full disabled:opacity-60"
       >
         <div className="w-12 h-12 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-scrl-primary dark:text-scrl-accent group-hover:scale-110 transition-transform mb-2">
-          <Upload className="w-5 h-5" />
+          {isImporting ? (
+            <div className="w-5 h-5 border-2 border-scrl-primary border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <Upload className="w-5 h-5" />
+          )}
         </div>
-        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Upload Your Photos</span>
+        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+          {isImporting ? 'Loading Gallery Photos...' : 'Upload Your Photos'}
+        </span>
         <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">PNG, JPG, WEBP (Multi-select)</span>
       </button>
+
+      {/* Doomsday Posters (only shown in Doomsday Look) */}
+      {isDoomsday && (
+        <div className="pt-1">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-bold text-[#DBD8CC] flex items-center gap-1.5">
+              <Shield className="w-3.5 h-3.5 text-[#4ade80]" />
+              <span>Doomsday Posters</span>
+            </span>
+            <span className="text-[10px] text-[#9ca39b]">Click to add</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {DOOMSDAY_POSTERS.map((poster) => (
+              <button
+                key={poster.id}
+                onClick={() => handleSampleClick(poster.file)}
+                className="group relative h-24 rounded-xl overflow-hidden border border-[#585855]/50 hover:border-[#4ade80] bg-[#050606] transition-all duration-200 shadow-sm"
+                title={poster.title}
+              >
+                <img
+                  src={poster.file}
+                  alt={poster.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent flex items-end p-1.5">
+                  <span className="text-[9px] font-bold text-[#DBD8CC] leading-tight truncate">
+                    {poster.title.split(' ')[0]}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Sample Photography Library */}
       <div className="pt-2">

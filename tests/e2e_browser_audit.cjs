@@ -5,7 +5,7 @@ console.log('🌐 HORIZON STUDIO — HEADLESS E2E BROWSER AUDIT');
 console.log('====================================================\n');
 
 const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const BASE_URL = 'http://localhost:5173';
+const BASE_URL = process.env.TEST_URL || 'http://localhost:5173';
 
 let passCount = 0;
 let failCount = 0;
@@ -149,16 +149,51 @@ function assert(condition, testName, detail) {
       assert(isDarkAfterSecondClick === isDarkInitial, 'Theme toggles back on second click', `Now: ${isDarkAfterSecondClick}`);
     }
 
-    // 3. Test Templates Coming Soon & Blank Project Launch on Homepage
-    console.log('\n🏷️ 3. Testing Templates Coming Soon & Blank Canvas Launch:');
-    const comingSoonState = await page.evaluate(() => {
-      const text = document.body.textContent || '';
-      const hasComingSoon = text.toLowerCase().includes('templates coming soon');
-      const hasBlankCanvas = text.includes('Start Blank Canvas');
-      return { hasComingSoon, hasBlankCanvas };
+    // 3. Test Uncluttered Spotlight (No Home Category Pills, Lower CTA, Scroll Reveals) & Blank Project Launch
+    console.log('\n🏷️ 3. Testing Uncluttered Spotlight, Animations & Blank Canvas Launch:');
+    // Scroll down to Spotlight so scroll reveal fires deterministically
+    await page.evaluate(() => {
+      document.getElementById('templates-gallery')?.scrollIntoView({ behavior: 'instant' });
     });
-    assert(comingSoonState.hasComingSoon, 'Homepage displays "Templates coming soon" notice instead of legacy templates');
-    assert(comingSoonState.hasBlankCanvas, 'Homepage renders "Start Blank Canvas" entry card');
+    await new Promise((r) => setTimeout(r, 300));
+    const galleryState = await page.evaluate(() => {
+      const text = document.body.textContent || '';
+      const spotlightCards = document.querySelectorAll('[data-template-id]').length;
+      const homeCategoryPills = document.querySelectorAll('[data-template-category-pill]').length;
+      const hasBlankCanvas = text.includes('Start Blank Canvas');
+      const ctaBtn = document.querySelector('[data-cta-all-templates]');
+      const cardRects = Array.from(document.querySelectorAll('[data-template-id]')).map((el) =>
+        el.getBoundingClientRect().bottom
+      );
+      const cardsBottom = cardRects.length ? Math.max(...cardRects) : 0;
+      const ctaBelowCards = Boolean(ctaBtn && ctaBtn.getBoundingClientRect().top >= cardsBottom - 2);
+      const revealedCount = document.querySelectorAll('.horizon-reveal-item.is-revealed').length;
+      const featuresEl = document.querySelector('[data-section="features"]');
+      const featuresVisibleDesktop = Boolean(featuresEl && getComputedStyle(featuresEl).display !== 'none');
+      return {
+        revealedCount,
+        featuresVisibleDesktop,
+        spotlightCards,
+        homeCategoryPills,
+        hasBlankCanvas,
+        hasCta: Boolean(ctaBtn),
+        ctaBelowCards,
+      };
+    });
+    assert(
+      galleryState.revealedCount >= 4 && galleryState.featuresVisibleDesktop,
+      'Desktop renders Features grid and scroll-reveals feature/spotlight blocks cleanly',
+      JSON.stringify(galleryState)
+    );
+    assert(
+      galleryState.spotlightCards === 3 &&
+        galleryState.homeCategoryPills === 0 &&
+        galleryState.hasCta &&
+        galleryState.ctaBelowCards,
+      'Homepage removes category pills and places "View All Templates" button cleanly below top 3 spotlight cards',
+      JSON.stringify(galleryState)
+    );
+    assert(galleryState.hasBlankCanvas, 'Homepage renders "Start Blank Canvas" entry card');
 
     // 4. Start Blank Project & Navigate to Editor
     console.log('\n🎨 4. Testing Blank Project Setup & Editor Navigation:');
@@ -300,16 +335,28 @@ function assert(condition, testName, detail) {
       const slideJumpBtn = await page.$('button[title*="Scroll directly to Slide 2"]');
       assert(Boolean(slideJumpBtn), 'Slide Quick Jump Navigator bar is rendered with direct slide jumping buttons');
 
-      // Test Templates tab shows "Templates coming soon"
+      // Test Templates tab displays interactive Creator Templates cards
       await page.evaluate(() => {
         const tmplBtn = Array.from(document.querySelectorAll('button')).find((b) => b.getAttribute('title')?.includes('Templates'));
         tmplBtn?.click();
       });
       await new Promise((r) => setTimeout(r, 250));
-      const editorTmplComingSoon = await page.evaluate(() =>
-        (document.querySelector('aside')?.textContent || '').toLowerCase().includes('templates coming soon')
+      const editorTmplStats = await page.evaluate(() => ({
+        cards: document.querySelectorAll('aside [data-template-card]').length,
+        hasCoquette: Boolean(document.querySelector('aside [data-template-card="coquette-ribbon-diary"]')),
+        hasPhotobooth: Boolean(document.querySelector('aside [data-template-card="photobooth-strip-diary"]')),
+        hasCouples: Boolean(document.querySelector('aside [data-template-card="ft-her-soft-launch"]')),
+        hasSingle: Boolean(document.querySelector('aside [data-template-card="single-digicam-story"]')),
+      }));
+      assert(
+        editorTmplStats.cards === 24 &&
+          editorTmplStats.hasCoquette &&
+          editorTmplStats.hasPhotobooth &&
+          editorTmplStats.hasCouples &&
+          editorTmplStats.hasSingle,
+        'Editor Templates tab displays all 24 interactive carousel & single-photo template cards',
+        JSON.stringify(editorTmplStats)
       );
-      assert(editorTmplComingSoon, 'Editor Templates tab displays "Templates coming soon"');
 
       // Test 3D LUT Filters genuinely process the photo into a graded image
       const origImgSrc = await page.evaluate(() => document.querySelector('[data-layer-id] img')?.getAttribute('src'));
@@ -489,7 +536,8 @@ function assert(condition, testName, detail) {
     // 7. Mobile Viewport Optimization Audit (iPhone / Android 375x667)
     console.log('\n📱 7. Testing Mobile Viewport Optimization (375x667):');
     await page.setViewport({ width: 375, height: 667, isMobile: true, hasTouch: true });
-    await new Promise((r) => setTimeout(r, 400));
+    await page.goto(`${BASE_URL}/editor?ratio=4:5&slides=1`, { waitUntil: 'networkidle2' });
+    await new Promise((r) => setTimeout(r, 350));
 
     // Verify mobile header quick settings pill & tutorial persistence
     const returningTutorialSuppressed = !(await page.$('[data-modal="tutorial"]'));
@@ -777,6 +825,700 @@ function assert(condition, testName, detail) {
       'GA4 runtime injects gtag.js safely and queues SPA page_view & export_carousel events',
       JSON.stringify(gaProbe)
     );
+
+    // 7c. Verify IndexedDB Project Persistence & Legacy localStorage Migration
+    const idbProbe = await page.evaluate(async () => {
+      const storage = await import('/src/utils/storage.ts');
+      const legacyId = 'legacy-migrated-proj';
+      localStorage.setItem(
+        'horizon_recent_projects_v1',
+        JSON.stringify([
+          {
+            id: legacyId,
+            title: 'Legacy Project',
+            aspectRatio: '4:5',
+            slideCount: 1,
+            backgroundColor: '#ffffff',
+            layerCount: 1,
+            updatedAt: 1000,
+            state: {
+              id: legacyId,
+              title: 'Legacy Project',
+              aspectRatio: '4:5',
+              slideCount: 1,
+              backgroundColor: '#ffffff',
+              layers: [{ id: 'l1', type: 'text', name: 'T', x: 0, y: 0, width: 100, height: 40, rotation: 0, opacity: 1, locked: false, visible: true, zIndex: 1, text: 'Hi', fontFamily: 'Inter', fontSize: 32, fontWeight: '700', fontStyle: 'normal', textDecoration: 'none', color: '#000', textAlign: 'left', letterSpacing: 0, lineHeight: 1.2, shadowBlur: 0, shadowColor: 'transparent' }],
+              selectedLayerId: null,
+              zoom: 0.45,
+              activeTab: 'photos',
+            },
+          },
+        ])
+      );
+      const listAfterMigration = await storage.loadSavedProjects();
+      const loadedState = await storage.loadSavedProjectById(legacyId);
+      const legacyKeyCleared = localStorage.getItem('horizon_recent_projects_v1') === null;
+      await storage.deleteSavedProject(legacyId);
+      const listAfterDelete = await storage.loadSavedProjects();
+      return {
+        migratedFound: listAfterMigration.some((p) => p.id === legacyId),
+        loadedOk: Boolean(loadedState && loadedState.id === legacyId),
+        legacyKeyCleared,
+        deletedCleanly: !listAfterDelete.some((p) => p.id === legacyId),
+      };
+    });
+    assert(
+      idbProbe.migratedFound && idbProbe.loadedOk && idbProbe.legacyKeyCleared && idbProbe.deletedCleanly,
+      'IndexedDB project store migrates legacy localStorage data cleanly and persists projects',
+      JSON.stringify(idbProbe)
+    );
+
+    // 7d. Verify 0-Slide Direct Photo Mode (Homepage Gallery CTA, Direct Canvas, & Photo Export)
+    console.log('\n🖼️ 7d. Testing 0-Slide Direct Photo Mode (Gallery Upload Without Slides):');
+    const os = require('os');
+    const fs = require('fs');
+    const path = require('path');
+    const directPage = await browser.newPage();
+    const tmpPhotoPath = path.join(os.tmpdir(), `horizon_direct_photo_${Date.now()}.png`);
+    try {
+      directPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      directPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+      await directPage.setViewport({ width: 1280, height: 800 });
+
+      // Generate a real 400x200 landscape PNG inside the browser to test real gallery file upload
+      const pngBase64 = await directPage.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 400;
+        c.height = 200;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(0, 0, 400, 200);
+        return c.toDataURL('image/png').split(',')[1];
+      });
+      fs.writeFileSync(tmpPhotoPath, Buffer.from(pngBase64, 'base64'));
+
+      await directPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+      await directPage.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll('button'));
+        const startBtn = btns.find((b) => b.textContent && b.textContent.includes('Start Blank Canvas'));
+        if (startBtn) startBtn.click();
+      });
+      await new Promise((r) => setTimeout(r, 250));
+
+      const modalDirectInfo = await directPage.evaluate(() => {
+        const directBtn = document.querySelector('[data-action="direct-photo-open"]');
+        const fileInput = document.querySelector('input[data-input="direct-photo-file"]');
+        const slideInput = document.querySelector('input[data-input="slide-count"]');
+        const openEditorBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Open Editor')
+        );
+        const directTop = directBtn ? directBtn.getBoundingClientRect().top : Infinity;
+        const openTop = openEditorBtn ? openEditorBtn.getBoundingClientRect().top : -Infinity;
+        return {
+          hasDirectBtn: Boolean(directBtn && directBtn.textContent?.includes('0 Slides')),
+          hasFileInput: Boolean(fileInput),
+          slideMin: slideInput ? slideInput.getAttribute('min') : null,
+          isAboveOpenEditor: directTop < openTop,
+        };
+      });
+      assert(
+        modalDirectInfo.hasDirectBtn &&
+          modalDirectInfo.hasFileInput &&
+          modalDirectInfo.slideMin === '0' &&
+          modalDirectInfo.isAboveOpenEditor,
+        'New Project modal provides "0 Slides" Direct Gallery Photo CTA above Open Editor & min=0 slide slider',
+        JSON.stringify(modalDirectInfo)
+      );
+
+      const fileInputHandle = await directPage.$('input[data-input="direct-photo-file"]');
+      assert(Boolean(fileInputHandle), 'Located direct gallery photo file input inside New Project modal');
+      if (fileInputHandle) {
+        await fileInputHandle.uploadFile(tmpPhotoPath);
+        await directPage.waitForFunction(
+          () => window.location.pathname === '/editor' && Boolean(document.querySelector('[data-layer-id]')),
+          { timeout: 10000 }
+        );
+        await new Promise((r) => setTimeout(r, 350));
+      }
+
+      const directEditorState = await directPage.evaluate(() => {
+        const text = document.body.textContent || '';
+        const layer = document.querySelector('[data-layer-id]');
+        return {
+          hasDirectLabel: text.includes('Direct Photo') && text.includes('1280 × 640 px') && text.includes('No Slides'),
+          hasUseSlidesToggle: text.includes('Use Slides'),
+          addSlideButtonsCount: document.querySelectorAll('[data-action="add-slide"]').length,
+          hasSwipePreview: Boolean(document.querySelector('button[title="Preview Swipeable Carousel"]')),
+          layerCount: document.querySelectorAll('[data-layer-id]').length,
+          layerWidth: layer ? Math.round(parseFloat(layer.style.width)) : 0,
+          layerHeight: layer ? Math.round(parseFloat(layer.style.height)) : 0,
+        };
+      });
+      assert(
+        directEditorState.hasDirectLabel &&
+          directEditorState.hasUseSlidesToggle &&
+          directEditorState.addSlideButtonsCount === 0 &&
+          !directEditorState.hasSwipePreview &&
+          directEditorState.layerCount === 1 &&
+          directEditorState.layerWidth === 1280 &&
+          directEditorState.layerHeight === 640,
+        'Direct Photo Mode auto-fits 2:1 photo (1280x640px) without carousel slide rails or Preview button',
+        JSON.stringify(directEditorState)
+      );
+
+      // Install mobile Share Sheet stub (simulating iOS/Android navigator.share({ files })) before opening Export modal
+      await directPage.evaluate(() => {
+        window.__sharedBlobs = [];
+        Object.defineProperty(navigator, 'canShare', {
+          configurable: true,
+          value: () => true,
+        });
+        Object.defineProperty(navigator, 'share', {
+          configurable: true,
+          value: async (payload) => {
+            if (payload && payload.files && payload.files.length > 0) {
+              for (const f of payload.files) {
+                const bmp = await createImageBitmap(f);
+                window.__sharedBlobs.push({
+                  type: f.type,
+                  size: f.size,
+                  width: bmp.width,
+                  height: bmp.height,
+                });
+                bmp.close?.();
+              }
+            }
+          },
+        });
+      });
+
+      // Verify Direct Photo Export Modal UI (single photo JPEG/PNG, no carousel ZIP)
+      await directPage.evaluate(() => {
+        const exportBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Export')
+        );
+        if (exportBtn) exportBtn.click();
+      });
+      await new Promise((r) => setTimeout(r, 350));
+      const directExportState = await directPage.evaluate(() => {
+        const text = document.body.textContent || '';
+        return {
+          hasPhotoHeading: text.includes('Export Your Photo'),
+          hasSavePhoto: text.includes('Save Edited Photo'),
+          hasLosslessPng: text.includes('Save Lossless PNG') || text.includes('Save Cutout as Transparent PNG'),
+          hasZipOption: text.includes('Save All Slides (ZIP)'),
+          hasIgHdLabel: text.includes('Instagram HD Share (1080×540)'),
+          hasIgTip: text.includes('Upload at highest quality'),
+        };
+      });
+      assert(
+        directExportState.hasPhotoHeading &&
+          directExportState.hasSavePhoto &&
+          directExportState.hasLosslessPng &&
+          !directExportState.hasZipOption &&
+          directExportState.hasIgHdLabel &&
+          directExportState.hasIgTip,
+        'Export modal switches cleanly to single-photo JPEG/PNG export and shows Instagram HD (1080px) Share toggle',
+        JSON.stringify(directExportState)
+      );
+
+      // Click Share Photo via Phone Share Sheet with Instagram HD ON (expect 1080x540), then OFF (expect 1280x640)
+      await directPage.evaluate(() => {
+        const shareBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Share Photo via Phone Share Sheet')
+        );
+        if (shareBtn) shareBtn.click();
+      });
+      await directPage.waitForFunction(() => window.__sharedBlobs.length >= 1, { timeout: 5000 });
+
+      await directPage.evaluate(() => {
+        const toggle = document.querySelector('[data-toggle="instagram-hd"]');
+        if (toggle) toggle.click();
+      });
+      await new Promise((r) => setTimeout(r, 100));
+      await directPage.evaluate(() => {
+        const shareBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Share Photo via Phone Share Sheet')
+        );
+        if (shareBtn) shareBtn.click();
+      });
+      await directPage.waitForFunction(() => window.__sharedBlobs.length >= 2, { timeout: 5000 });
+
+      const shareDims = await directPage.evaluate(() => window.__sharedBlobs);
+      assert(
+        shareDims[0].width === 1080 &&
+          shareDims[0].height === 540 &&
+          shareDims[0].type === 'image/jpeg' &&
+          shareDims[1].width === 1280 &&
+          shareDims[1].height === 640,
+        'Share Sheet honors Instagram HD (1080x540) when ON and full canvas resolution (1280x640) when toggled OFF',
+        JSON.stringify(shareDims)
+      );
+
+      // Verify empty 0-slide URL route offers direct empty-canvas gallery CTA
+      await directPage.goto(`${BASE_URL}/editor?slides=0`, { waitUntil: 'networkidle2' });
+      const emptyDirectState = await directPage.evaluate(() => ({
+        hasCanvasPickCta: Boolean(document.querySelector('[data-action="canvas-pick-direct-photo"]')),
+        addSlideCount: document.querySelectorAll('[data-action="add-slide"]').length,
+      }));
+      assert(
+        emptyDirectState.hasCanvasPickCta && emptyDirectState.addSlideCount === 0,
+        'Opening /editor?slides=0 directly presents empty-canvas Gallery Upload CTA with 0 slide rails',
+        JSON.stringify(emptyDirectState)
+      );
+    } finally {
+      if (fs.existsSync(tmpPhotoPath)) fs.unlinkSync(tmpPhotoPath);
+      await directPage.close();
+    }
+
+    // 7e. Real-Life Interruption Resilience (Swipe-Back, App Switch Mid-Drag, Background Kill, Cold Return)
+    console.log('\n🛟 7e. Testing Real-Life Interruption Recovery (Swipe-Back, Blur Mid-Drag, Kill & Cold Reopen):');
+    const interruptPage = await browser.newPage();
+    let savedInterruptUrl = '';
+    try {
+      interruptPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      interruptPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+      await interruptPage.setViewport({ width: 1280, height: 800 });
+      await interruptPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+
+      // Mark tutorial seen first so tutorial modal doesn't cover Editor canvas
+      await interruptPage.evaluate(() => localStorage.setItem('horizon_tutorial_seen_v1', '1'));
+
+      // #4: Configure New Project prefs (16:9 + 4 slides), reload home, confirm setup preferences persist
+      await interruptPage.evaluate(() => {
+        const startBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Start Blank Canvas')
+        );
+        if (startBtn) startBtn.click();
+      });
+      await new Promise((r) => setTimeout(r, 200));
+      await interruptPage.evaluate(() => {
+        const ratioBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('16:9')
+        );
+        if (ratioBtn) ratioBtn.click();
+      });
+      const slideSlider = await interruptPage.$('input[data-input="slide-count"]');
+      if (slideSlider) {
+        await slideSlider.focus();
+        await interruptPage.keyboard.press('ArrowRight');
+        await interruptPage.keyboard.press('ArrowRight');
+        await interruptPage.keyboard.press('ArrowRight');
+      }
+      await new Promise((r) => setTimeout(r, 150));
+
+      await interruptPage.reload({ waitUntil: 'networkidle2' });
+      await interruptPage.evaluate(() => {
+        const startBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Start Blank Canvas')
+        );
+        if (startBtn) startBtn.click();
+      });
+      await new Promise((r) => setTimeout(r, 200));
+      const prefsPersisted = await interruptPage.evaluate(() => ({
+        slides: document.querySelector('input[data-input="slide-count"]')?.value,
+        has16x9Selected: Array.from(document.querySelectorAll('button')).some(
+          (b) =>
+            b.textContent?.includes('16:9') &&
+            (b.className.includes('border-[#0492c2]') || b.className.includes('border-[#4ade80]'))
+        ),
+      }));
+      assert(
+        prefsPersisted.slides === '4' && prefsPersisted.has16x9Selected,
+        '#4 Setup modal remembers selected Ratio & Slides across accidental reloads/navigation',
+        JSON.stringify(prefsPersisted)
+      );
+
+      // Launch Editor, add a Star shape, verify ?projectId= auto-syncs into URL
+      await interruptPage.evaluate(() => {
+        const openBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.textContent?.includes('Open Editor')
+        );
+        if (openBtn) openBtn.click();
+      });
+      await interruptPage.waitForFunction(() => window.location.pathname === '/editor', { timeout: 8000 });
+      await interruptPage.waitForSelector('button[title*="Shapes"]', { timeout: 8000 });
+      await interruptPage.evaluate(() => {
+        const tab = Array.from(document.querySelectorAll('button')).find((b) => b.getAttribute('title')?.includes('Shapes'));
+        if (tab) tab.click();
+      });
+      await interruptPage.waitForSelector('aside [data-shape-kind="star"]', { timeout: 5000 });
+      await interruptPage.evaluate(() => {
+        document.querySelector('aside [data-shape-kind="star"]')?.click();
+      });
+      await interruptPage.waitForFunction(
+        () => window.location.search.includes('projectId=') && document.querySelectorAll('[data-layer-id]').length === 1,
+        { timeout: 6000 }
+      );
+
+      // #6 / #8: Interrupt mid-drag with window blur (simulating App Switch / Screen Time Lock without pointerup)
+      const beforeLeft = await interruptPage.evaluate(() => {
+        const layer = document.querySelector('[data-layer-id]');
+        if (!layer) return null;
+        const left = parseFloat(layer.style.left);
+        const r = layer.getBoundingClientRect();
+        const sx = r.left + r.width / 2;
+        const sy = r.top + r.height / 2;
+        const common = { bubbles: true, cancelable: true, pointerId: 33, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1 };
+        layer.dispatchEvent(new PointerEvent('pointerdown', { ...common, clientX: sx, clientY: sy }));
+        window.dispatchEvent(new PointerEvent('pointermove', { ...common, clientX: sx + 80, clientY: sy }));
+        return { left, sx, sy, common };
+      });
+      await new Promise((r) => setTimeout(r, 80));
+      const blurOutcome = await interruptPage.evaluate((ctx) => {
+        const layer = document.querySelector('[data-layer-id]');
+        const midLeft = layer ? parseFloat(layer.style.left) : null;
+        window.dispatchEvent(new Event('blur'));
+        // Any late pointermove arriving after app blur MUST NOT drag the layer further
+        window.dispatchEvent(new PointerEvent('pointermove', { ...ctx.common, clientX: ctx.sx + 300, clientY: ctx.sy }));
+        return midLeft;
+      }, beforeLeft);
+      await new Promise((r) => setTimeout(r, 100));
+      const finalAfterBlurLeft = await interruptPage.evaluate(() => {
+        const layer = document.querySelector('[data-layer-id]');
+        return layer ? parseFloat(layer.style.left) : null;
+      });
+      assert(
+        beforeLeft &&
+          blurOutcome > beforeLeft.left + 40 &&
+          finalAfterBlurLeft === blurOutcome,
+        '#6/#8 Window blur / OS lock mid-drag commits current move & detaches pointer listeners cleanly',
+        JSON.stringify({ before: beforeLeft?.left, committed: blurOutcome, afterPostBlurMove: finalAfterBlurLeft })
+      );
+
+      // #7 / #12: Add a second layer & trigger immediate pagehide within <50ms (before 600ms debounce timer!)
+      await interruptPage.evaluate(() => {
+        document.querySelector('aside [data-shape-kind="heart"]')?.click();
+      });
+      await interruptPage.waitForFunction(() => document.querySelectorAll('[data-layer-id]').length === 2, {
+        timeout: 4000,
+      });
+      const immediateCheckpoint = await interruptPage.evaluate(() => {
+        window.dispatchEvent(new Event('pagehide'));
+        const raw = localStorage.getItem('horizon_crash_checkpoint_v1');
+        return raw ? JSON.parse(raw) : null;
+      });
+      assert(
+        immediateCheckpoint && immediateCheckpoint.layerCount === 2,
+        '#7/#12 Sub-600ms edit flushes synchronous crash checkpoint immediately on pagehide (1% battery / iOS kill)',
+        JSON.stringify({ layerCount: immediateCheckpoint?.layerCount })
+      );
+
+      savedInterruptUrl = interruptPage.url();
+
+      // #4: Swipe back to HomePage -> verify Recent Projects lists 2-layer draft -> Forward back to Editor!
+      await interruptPage.goBack({ waitUntil: 'networkidle2' });
+      await new Promise((r) => setTimeout(r, 250));
+      const backHomeHasProject = await interruptPage.evaluate(() =>
+        (document.body.textContent || '').includes('2 Layers')
+      );
+      await interruptPage.goForward({ waitUntil: 'networkidle2' });
+      await interruptPage.waitForFunction(() => document.querySelectorAll('[data-layer-id]').length === 2, {
+        timeout: 6000,
+      });
+      assert(
+        backHomeHasProject,
+        '#4 Accidental back navigation preserves 2-layer draft in Homepage Recent Projects & Forward restores Editor cleanly'
+      );
+    } finally {
+      await interruptPage.close();
+    }
+
+    // #13: Open a completely fresh tab (simulating returning 3 days later to the exact Editor URL)
+    const returnPage = await browser.newPage();
+    try {
+      returnPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      returnPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+      await returnPage.setViewport({ width: 1280, height: 800 });
+      await returnPage.goto(savedInterruptUrl, { waitUntil: 'networkidle2' });
+      await returnPage.waitForFunction(() => document.querySelectorAll('[data-layer-id]').length === 2, {
+        timeout: 8000,
+      });
+      const restoredCount = await returnPage.evaluate(() => document.querySelectorAll('[data-layer-id]').length);
+      assert(
+        restoredCount === 2,
+        '#13 Reopening the same Editor URL in a fresh session (3 days later / after iOS kill) restores all layers cleanly',
+        `restored=${restoredCount}`
+      );
+    } finally {
+      await returnPage.close();
+    }
+
+    // 7f. Verify Single Classic Button + Invoke Doom Button Full Theme Transformation
+    console.log('\n🛡️ 7f. Testing Classic Button & Invoke Doom Full Theme Takeover:');
+    const lookPage = await browser.newPage();
+    try {
+      lookPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      lookPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+      await lookPage.setViewport({ width: 1280, height: 800 });
+      await lookPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+
+      const initialLook = await lookPage.evaluate(() => ({
+        lookAttr: document.documentElement.getAttribute('data-horizon-look'),
+        hasClassicBtn: Boolean(document.querySelector('[data-look-tab="classic"]')),
+        noDoomsdayNavTab: !document.querySelector('[data-look-tab="doomsday"]'),
+        hasInvokeDoomBtn: Boolean(document.querySelector('[data-action="doom-decree"]')),
+        posterSectionHiddenInitially: !document.querySelector('section[aria-label="Doomsday Edition Posters and Colors"]'),
+      }));
+      assert(
+        initialLook.lookAttr === 'classic' &&
+          initialLook.hasClassicBtn &&
+          initialLook.noDoomsdayNavTab &&
+          initialLook.hasInvokeDoomBtn &&
+          initialLook.posterSectionHiddenInitially,
+        'Initial site renders Classic Horizon with ONLY Classic button in nav + Invoke Doom trigger in Hero',
+        JSON.stringify(initialLook)
+      );
+
+      // Clicking "Invoke Doom" unleashes full Doomsday theme + "All Canvas Belongs to Doom." + Posters + Eldritch Burst
+      const beforeCards = await lookPage.evaluate(() => document.querySelectorAll('[data-template-id]').length);
+      await lookPage.click('[data-action="doom-decree"]');
+      await new Promise((r) => setTimeout(r, 350));
+
+      const invokedState = await lookPage.evaluate(() => {
+        const posterImgs = Array.from(
+          document.querySelectorAll('section[aria-label="Doomsday Edition Posters and Colors"] img')
+        );
+        return {
+          lookAttr: document.documentElement.getAttribute('data-horizon-look'),
+          decreeAttr: document.documentElement.getAttribute('data-doom-decree'),
+          hasVonDoomHeading: (document.querySelector('h1')?.textContent || '').includes('VON DOOM.'),
+          hasSovereignSub: (document.querySelector('h1')?.textContent || '').includes('All Canvas Belongs to Doom.'),
+          posterSectionVisible: Boolean(
+            document.querySelector('section[aria-label="Doomsday Edition Posters and Colors"]')
+          ),
+          posterCount: posterImgs.length,
+          allPostersLoaded: posterImgs.every((img) => img.complete && img.naturalWidth > 0),
+          hasEmeraldSwatch: (document.body.textContent || '').includes('Luminous Emerald'),
+          hasQuoteBanner: Boolean(document.querySelector('[data-doom-decree-banner]')),
+          afterCards: document.querySelectorAll('[data-template-id]').length,
+          hasBurst: Boolean(document.querySelector('[data-doom-burst="summon"]')),
+        };
+      });
+      assert(
+        invokedState.lookAttr === 'doomsday' &&
+          invokedState.decreeAttr === 'active' &&
+          invokedState.hasVonDoomHeading &&
+          invokedState.hasSovereignSub &&
+          invokedState.posterSectionVisible &&
+          invokedState.posterCount === 3 &&
+          invokedState.allPostersLoaded &&
+          invokedState.hasEmeraldSwatch &&
+          invokedState.hasQuoteBanner &&
+          invokedState.afterCards === beforeCards &&
+          invokedState.hasBurst,
+        'Invoke Doom unleashes full All Canvas Belongs to Doom theme, 3 posters, palette & Eldritch burst without vanishing cards',
+        JSON.stringify(invokedState)
+      );
+
+      // Clicking top-bar "Classic" button reverses cleanly back to Classic Horizon Look
+      await lookPage.click('[data-look-tab="classic"]');
+      await new Promise((r) => setTimeout(r, 350));
+      const restoredByClassicBtn = await lookPage.evaluate(() => ({
+        lookAttr: document.documentElement.getAttribute('data-horizon-look'),
+        decreeAttr: document.documentElement.getAttribute('data-doom-decree'),
+        hasHorizonHeading: (document.querySelector('h1')?.textContent || '').includes('HORIZON.'),
+        posterSectionHidden: !document.querySelector('section[aria-label="Doomsday Edition Posters and Colors"]'),
+        bannerClosed: !document.querySelector('[data-doom-decree-banner]'),
+        hasRewindBurst: Boolean(document.querySelector('[data-doom-burst="rewind"]')),
+      }));
+      assert(
+        restoredByClassicBtn.lookAttr === 'classic' &&
+          restoredByClassicBtn.decreeAttr === null &&
+          restoredByClassicBtn.hasHorizonHeading &&
+          restoredByClassicBtn.posterSectionHidden &&
+          restoredByClassicBtn.bannerClosed &&
+          restoredByClassicBtn.hasRewindBurst,
+        'Clicking top-bar Classic button rewinds back to Classic Horizon Studio cleanly',
+        JSON.stringify(restoredByClassicBtn)
+      );
+
+      // Also verify Time Platform reverse button works cleanly after re-invoking
+      await lookPage.click('[data-action="doom-decree"]');
+      await new Promise((r) => setTimeout(r, 300));
+      await lookPage.click('[data-action="doom-reverse"]');
+      await new Promise((r) => setTimeout(r, 300));
+      const restoredByTimePlatform = await lookPage.evaluate(() => ({
+        lookAttr: document.documentElement.getAttribute('data-horizon-look'),
+        decreeAttr: document.documentElement.getAttribute('data-doom-decree'),
+      }));
+      assert(
+        restoredByTimePlatform.lookAttr === 'classic' && restoredByTimePlatform.decreeAttr === null,
+        'Time Platform button reverses Invoke Doom back to Classic Horizon cleanly',
+        JSON.stringify(restoredByTimePlatform)
+      );
+    } finally {
+      await lookPage.close();
+    }
+
+    // 7g. Verify /templates Route, Full Filters, Template Launch & Mobile Responsiveness (375x667)
+    console.log('\n🎀 7g. Testing /templates Directory Page, Launches & Mobile Responsiveness:');
+    const tmplPage = await browser.newPage();
+    try {
+      tmplPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      tmplPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+      await tmplPage.setViewport({ width: 1280, height: 800 });
+      await tmplPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+      await tmplPage.evaluate(() => localStorage.setItem('scrl_tutorial_seen_v1', '1'));
+
+      // Click bottom "View All 24 Templates" CTA -> navigates cleanly to /templates
+      await tmplPage.click('[data-cta-all-templates]');
+      await tmplPage.waitForFunction(
+        () =>
+          window.location.pathname === '/templates' &&
+          document.title.includes('Templates') &&
+          Boolean(document.querySelector('[data-template-category-pill="All"]')),
+        { timeout: 6000 }
+      );
+
+      const totalOnTemplatesPage = await tmplPage.evaluate(
+        () => document.querySelectorAll('[data-template-id]').length
+      );
+      assert(totalOnTemplatesPage === 24, '/templates page displays all 24 creator templates', `Count=${totalOnTemplatesPage}`);
+
+      // Verify Couples category filter & Single Photo filter on /templates
+      await tmplPage.click('[data-template-category-pill="Couples"]');
+      await new Promise((r) => setTimeout(r, 150));
+      const couplesCount = await tmplPage.evaluate(
+        () => document.querySelectorAll('[data-template-id]').length
+      );
+      assert(couplesCount === 6, '/templates "Couples" filter displays 6 couple & partner templates', `Count=${couplesCount}`);
+
+      await tmplPage.click('[data-template-category-pill="All"]');
+      await tmplPage.click('[data-template-mode-tab="single"]');
+      await new Promise((r) => setTimeout(r, 150));
+      const singleOnlyCount = await tmplPage.evaluate(
+        () => document.querySelectorAll('[data-template-id]').length
+      );
+      assert(singleOnlyCount === 7, '/templates "Single Photo" tab filters to 7 single-photo templates', `Count=${singleOnlyCount}`);
+
+      // Verify Mobile Viewport Optimization (375x667) on BOTH Homepage and /templates
+      await tmplPage.setViewport({ width: 375, height: 667, hasTouch: true });
+      await tmplPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+      const mobileHomeMetrics = await tmplPage.evaluate(() => {
+        const doc = document.documentElement;
+        const cta = document.querySelector('[data-cta-all-templates]')?.getBoundingClientRect();
+        const featuresEl = document.querySelector('[data-section="features"]');
+        const blankCardEl = document.querySelector('[data-blank-canvas-card]');
+        const newNavRect = document.querySelector('[data-nav-new-project]')?.getBoundingClientRect();
+        const featuresHiddenMobile = Boolean(featuresEl && getComputedStyle(featuresEl).display === 'none');
+        const blankCardHiddenMobile = Boolean(blankCardEl && getComputedStyle(blankCardEl).display === 'none');
+        return {
+          noHorizontalOverflow: doc.scrollWidth <= window.innerWidth,
+          navNewFitsWidth: Boolean(newNavRect && newNavRect.right <= window.innerWidth),
+          scrollWidth: doc.scrollWidth,
+          innerWidth: window.innerWidth,
+          ctaHeight: cta ? Math.round(cta.height) : 0,
+          featuresHiddenMobile,
+          blankCardHiddenMobile,
+        };
+      });
+      assert(
+        mobileHomeMetrics.noHorizontalOverflow &&
+          mobileHomeMetrics.navNewFitsWidth &&
+          mobileHomeMetrics.ctaHeight >= 44 &&
+          mobileHomeMetrics.featuresHiddenMobile &&
+          mobileHomeMetrics.blankCardHiddenMobile,
+        'Mobile (375x667) Homepage hides Features & duplicate Blank Canvas card, fits full nav without clipping, and keeps bottom CTA (>=44px)',
+        JSON.stringify(mobileHomeMetrics)
+      );
+
+      // Scroll back up to Hero on 375x667 mobile and test Invoke Doom tap
+      await tmplPage.evaluate(() => window.scrollTo(0, 0));
+      await tmplPage.click('[data-action="doom-decree"]');
+      await new Promise((r) => setTimeout(r, 300));
+      const mobileDoomActive = await tmplPage.evaluate(
+        () =>
+          document.documentElement.getAttribute('data-doom-decree') === 'active' &&
+          document.documentElement.scrollWidth <= window.innerWidth &&
+          Boolean(document.querySelector('[data-doom-decree-banner]'))
+      );
+      assert(mobileDoomActive, 'Mobile (375x667) Invoke Doom Decree activates cleanly with 0 horizontal overflow');
+      await tmplPage.click('[data-action="doom-reverse"]');
+
+      await tmplPage.goto(`${BASE_URL}/templates`, { waitUntil: 'networkidle2' });
+      const mobileTemplatesMetrics = await tmplPage.evaluate(() => {
+        const doc = document.documentElement;
+        const modeSingleRect = document.querySelector('[data-template-mode-tab="single"]')?.getBoundingClientRect();
+        const couplesPillRect = document.querySelector('[data-template-category-pill="Couples"]')?.getBoundingClientRect();
+        return {
+          noHorizontalOverflow: doc.scrollWidth <= window.innerWidth,
+          scrollWidth: doc.scrollWidth,
+          innerWidth: window.innerWidth,
+          modeTabFitsWidth: Boolean(modeSingleRect && modeSingleRect.right <= window.innerWidth),
+          pillHeight: couplesPillRect ? Math.round(couplesPillRect.height) : 0,
+        };
+      });
+      assert(
+        mobileTemplatesMetrics.noHorizontalOverflow &&
+          mobileTemplatesMetrics.modeTabFitsWidth &&
+          mobileTemplatesMetrics.pillHeight >= 34,
+        'Mobile (375x667) /templates fits 3-tab switcher within viewport with 0 horizontal overflow',
+        JSON.stringify(mobileTemplatesMetrics)
+      );
+
+      // Restore desktop & launch Coquette Ribbon Diary Carousel from /templates
+      await tmplPage.setViewport({ width: 1280, height: 800 });
+      await tmplPage.click('[data-template-id="coquette-ribbon-diary"]');
+      await tmplPage.waitForFunction(() => window.location.pathname === '/editor', { timeout: 8000 });
+      await tmplPage.waitForFunction(() => document.querySelectorAll('[data-layer-id]').length >= 7, { timeout: 8000 });
+
+      await new Promise((r) => setTimeout(r, 1500));
+      const carouselCheck = await tmplPage.evaluate(() => {
+        const layers = document.querySelectorAll('[data-layer-id]').length;
+        const imgs = Array.from(document.querySelectorAll('[data-layer-id] img'));
+        const loadedImgs = imgs.filter((img) => img.complete && img.naturalWidth > 0).length;
+        const hasAddSlide = Boolean(document.querySelector('[data-action="add-slide"]'));
+        return { layers, imgCount: imgs.length, loadedImgs, hasAddSlide };
+      });
+      assert(
+        carouselCheck.layers >= 7 &&
+          carouselCheck.hasAddSlide &&
+          carouselCheck.imgCount >= 4 &&
+          carouselCheck.loadedImgs === carouselCheck.imgCount,
+        'Carousel template from /templates launches 4-slide Coquette layout with all photos loaded',
+        JSON.stringify(carouselCheck)
+      );
+
+      // Inside Editor: open Templates sidebar -> filter Single Photo -> switch to 0-slide Digicam Story
+      await tmplPage.evaluate(() => {
+        const tmplBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+          b.getAttribute('title')?.includes('Templates')
+        );
+        tmplBtn?.click();
+      });
+      await tmplPage.waitForSelector('aside [data-template-card="single-digicam-story"]', { timeout: 5000 });
+      await tmplPage.click('aside [data-template-card="single-digicam-story"]');
+      await new Promise((r) => setTimeout(r, 1200));
+
+      const singleSwitchCheck = await tmplPage.evaluate(() => {
+        const layers = document.querySelectorAll('[data-layer-id]').length;
+        const hasAddSlide = Boolean(document.querySelector('[data-action="add-slide"]'));
+        const imgs = Array.from(document.querySelectorAll('[data-layer-id] img'));
+        const loadedImgs = imgs.filter((img) => img.complete && img.naturalWidth > 0).length;
+        return { layers, hasAddSlide, imgCount: imgs.length, loadedImgs };
+      });
+      assert(
+        singleSwitchCheck.layers >= 4 &&
+          !singleSwitchCheck.hasAddSlide &&
+          singleSwitchCheck.imgCount >= 1 &&
+          singleSwitchCheck.loadedImgs === singleSwitchCheck.imgCount,
+        'Switching inside Editor Templates tab loads Single-Photo (0-slide) Digicam Story cleanly',
+        JSON.stringify(singleSwitchCheck)
+      );
+    } finally {
+      await tmplPage.close();
+    }
 
     // 8. Verify Console Error Ledger
     console.log('\n🛡️ 8. Testing Client Runtime Console Integrity:');

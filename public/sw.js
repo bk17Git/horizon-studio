@@ -1,4 +1,5 @@
-const CACHE_NAME = 'horizon-cache-v3';
+const CACHE_NAME = 'horizon-cache-v4';
+const NETWORK_TIMEOUT_MS = 3500;
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,6 +8,18 @@ const STATIC_ASSETS = [
   '/icons/icon-192.png',
   '/icons/horizon-mark.png',
 ];
+
+function fetchWithTimeout(request, timeoutMs) {
+  if (typeof AbortController === 'undefined') {
+    return Promise.race([
+      fetch(request),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Network timeout')), timeoutMs)),
+    ]);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -47,9 +60,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with same-origin cache fallback
+  // Network-first with fast Low Power Mode timeout and cache fallback
   event.respondWith(
-    fetch(event.request)
+    fetchWithTimeout(event.request, NETWORK_TIMEOUT_MS)
       .then((response) => {
         if (response.status === 200 && response.type === 'basic') {
           const responseToCache = response.clone();

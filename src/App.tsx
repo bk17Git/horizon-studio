@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
+import { TemplatesPage } from './pages/TemplatesPage';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from './utils/validation';
 import { initAnalytics, trackPageView } from './utils/analytics';
 import { HorizonLogo } from './components/Branding/HorizonLogo';
@@ -13,16 +14,24 @@ function AnalyticsTracker() {
   }, []);
 
   useLayoutEffect(() => {
+    window.scrollTo(0, 0);
     const isEditor = location.pathname.startsWith('/editor');
+    const isTemplates = location.pathname.startsWith('/templates');
     document.title = isEditor
-      ? 'Editor — Horizon Studio | LightWayCo'
-      : 'Horizon Studio — Free Seamless Carousel, Collage & Photo Editor | LightWayCo';
+      ? 'Editor | Horizon Studio by LightWayCo'
+      : isTemplates
+        ? 'Templates | Horizon Studio by LightWayCo'
+        : 'Horizon Studio | Free Carousel, Collage & Photo Editor | LightWayCo';
 
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
       canonical.setAttribute(
         'href',
-        isEditor ? 'https://horizon.lightwayco.space/editor' : 'https://horizon.lightwayco.space/'
+        isEditor
+          ? 'https://horizon.lightwayco.space/editor'
+          : isTemplates
+            ? 'https://horizon.lightwayco.space/templates'
+            : 'https://horizon.lightwayco.space/'
       );
     }
   }, [location.pathname]);
@@ -34,7 +43,7 @@ function AnalyticsTracker() {
   return null;
 }
 
-// Lazy-load the editor since it's heavy
+// Lazy-load only the heavy canvas editor workspace
 const EditorPageLazy = lazy(() => import('./pages/EditorPage').then(m => ({ default: m.EditorPage })));
 
 function EditorRoute() {
@@ -75,6 +84,7 @@ export default function App() {
       <AnalyticsTracker />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/editor" element={<EditorRoute />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

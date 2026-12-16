@@ -29,7 +29,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     badge: 'Step 1 of 4 · Canvas & Photos',
     title: 'Single Photo or Multi-Slide Carousel',
-    subtitle: 'Start simple with 1 frame or expand effortlessly into a seamless 10-slide Instagram panorama.',
+    subtitle: 'Start with 1 frame or expand up to 10 connected Instagram carousel slides.',
     icon: ImagePlus,
     accentClass: 'bg-sky-500/15 text-[#0492c2] dark:text-sky-400',
     tips: [
@@ -39,7 +39,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
       },
       {
         heading: 'Add or Delete Slides Anytime',
-        detail: 'Use "+ Add Slide" right above your canvas to turn a single photo into a seamless carousel, or "Delete Slide" to remove extra slides.',
+        detail: 'Use "+ Add Slide" above your canvas to turn one frame into a carousel, or "Delete Slide" to remove extra slides.',
       },
       {
         heading: 'Quick Canvas Settings',
@@ -55,12 +55,12 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     accentClass: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
     tips: [
       {
-        heading: 'Drag Anywhere — Even Across Slides',
-        detail: 'Drag any photo with 1 finger or mouse. Dragging near the left/right screen edge automatically scrolls between slides.',
+        heading: 'Drag Anywhere, Including Across Slides',
+        detail: 'Drag any photo with 1 finger or mouse. Dragging near the left or right screen edge scrolls between slides automatically.',
       },
       {
         heading: 'Resize & Two-Finger Pinch',
-        detail: 'Pull any blue corner/side handle to resize, or pinch and twist with two fingers on touch devices.',
+        detail: 'Pull any blue corner or side handle to resize, or pinch and twist with two fingers on touch devices.',
       },
       {
         heading: 'Crop, Rotate & Delete',
@@ -69,30 +69,30 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     ],
   },
   {
-    badge: 'Step 3 of 4 · Filters & Pro Tools',
-    title: 'Collage Grids, 3D LUTs & Darkroom Controls',
-    subtitle: 'All pro photo tools unlocked 100% free — with zero watermarks.',
+    badge: 'Step 3 of 4 · Filters & Adjustments',
+    title: 'Collage Grids, 3D LUTs & Photo Controls',
+    subtitle: 'All photo, filter, and layout tools work free with zero watermarks.',
     icon: Sparkles,
     accentClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
     tips: [
       {
         heading: 'Interactive Collage Grids',
-        detail: 'Open Grids to drop structured multi-photo layouts onto a slide, then tap any slot and press "Replace" to insert your photo.',
+        detail: 'Open Grids to place multi-photo layouts onto a slide, then tap any slot and press "Replace" to insert your photo.',
       },
       {
         heading: '20 Film Filters & Fine Adjustments',
-        detail: 'Apply 3D LUT color grades in Filters, and dial in Exposure, Highlights, Shadows, Warmth, Grain, or Vignette in Adjust.',
+        detail: 'Apply 3D LUT color grades in Filters, and adjust Exposure, Highlights, Shadows, Warmth, Grain, Vignette, or Chroma Key in Adjust.',
       },
       {
         heading: 'Slide Down Mobile Tool Sheet',
-        detail: 'Swipe down on the top grab handle bar of any mobile tool sheet (or tap ×) to tuck panels out of your way.',
+        detail: 'Swipe down on the top grab bar of any mobile tool sheet (or tap ×) to tuck panels out of your way.',
       },
     ],
   },
   {
     badge: 'Step 4 of 4 · Preview & Export',
     title: 'Preview Swipe Flow & Save All Slides',
-    subtitle: 'Check seamless alignment before posting and export crisp HD images.',
+    subtitle: 'Check slide alignment before posting and save high-resolution images.',
     icon: Download,
     accentClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
     tips: [
@@ -135,14 +135,15 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isFirstTime = fals
       aria-modal="true"
       aria-label="Horizon Quick Start Tutorial"
       data-modal="tutorial"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-150"
+      className="horizon-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 flex flex-col"
+        className="horizon-modal-card relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 flex flex-col"
       >
         {/* Top Header */}
+        <div key={stepIndex} className="horizon-panel-enter">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${current.accentClass}`}>
@@ -193,6 +194,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isFirstTime = fals
               </div>
             </div>
           ))}
+        </div>
         </div>
 
         {/* Progress Dots */}

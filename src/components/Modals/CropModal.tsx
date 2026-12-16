@@ -42,8 +42,20 @@ export const CropModal: React.FC<CropModalProps> = ({ layer, onApplyCrop, onClos
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
+    const clearDrag = () => {
+      dragRef.current = null;
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') clearDrag();
+    };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener('blur', clearDrag);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener('blur', clearDrag);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [onClose]);
 
   const applyAspectPreset = (opt: CropRatioOption) => {
@@ -163,6 +175,8 @@ export const CropModal: React.FC<CropModalProps> = ({ layer, onApplyCrop, onClos
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
+      ctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
       const croppedUrl = canvas.toDataURL('image/jpeg', 0.94);
       onApplyCrop(croppedUrl, sw, sh);
@@ -176,8 +190,8 @@ export const CropModal: React.FC<CropModalProps> = ({ layer, onApplyCrop, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-150">
-      <div className="relative max-w-lg w-full max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-4 sm:p-6 border border-slate-100 dark:border-slate-800 flex flex-col">
+    <div className="horizon-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-150">
+      <div className="horizon-modal-card relative max-w-lg w-full max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-4 sm:p-6 border border-slate-100 dark:border-slate-800 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between mb-3 sm:mb-4">
           <div className="flex items-center gap-2">

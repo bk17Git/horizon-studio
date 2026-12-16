@@ -50,6 +50,152 @@ export function needsPixelPass(adj: PhotoAdjustments): boolean {
   );
 }
 
+let cachedCanvasFilterSupport: boolean | null = null;
+
+/**
+ * Probe whether CanvasRenderingContext2D.filter actually processes pixels in this browser.
+ * Older iOS Safari and iOS WebKit WebViews accept assigning ctx.filter without throwing,
+ * yet silently ignore it during drawImage.
+ */
+export function supportsCanvasFilter(): boolean {
+  if (cachedCanvasFilterSupport !== null) return cachedCanvasFilterSupport;
+  if (typeof document === 'undefined') {
+    cachedCanvasFilterSupport = false;
+    return false;
+  }
+
+  try {
+    const probeSrc = document.createElement('canvas');
+    probeSrc.width = 1;
+    probeSrc.height = 1;
+    const sCtx = probeSrc.getContext('2d');
+    if (!sCtx) {
+      cachedCanvasFilterSupport = false;
+      return false;
+    }
+    sCtx.fillStyle = '#404040';
+    sCtx.fillRect(0, 0, 1, 1);
+
+    const probeDst = document.createElement('canvas');
+    probeDst.width = 1;
+    probeDst.height = 1;
+    const dCtx = probeDst.getContext('2d', { willReadFrequently: true });
+    if (!dCtx || !('filter' in dCtx)) {
+      cachedCanvasFilterSupport = false;
+      return false;
+    }
+
+    dCtx.filter = 'brightness(2)';
+    dCtx.drawImage(probeSrc, 0, 0);
+    const px = dCtx.getImageData(0, 0, 1, 1).data;
+    // #404040 (64) at brightness(2) should jump near 128; if unchanged (~64), filter is unsupported
+    cachedCanvasFilterSupport = px[0] > 95;
+    return cachedCanvasFilterSupport;
+  } catch {
+    cachedCanvasFilterSupport = false;
+    return false;
+  }
+}
+
+/**
+ * Pure-pixel CSS filter equivalent (Brightness, Exposure, Contrast, Saturation,
+ * Hue Rotate, Sepia, Grayscale) so iOS WebKit / WebViews match Desktop Chrome identically.
+ */
+export function applyCssFallbackToImageData(
+  imgData: ImageData,
+  adj: PhotoAdjustments
+): void {
+  const brightness = Math.max(0.1, 1 + (adj.brightness + adj.exposure * 0.8) / 100);
+  const contrast = Math.max(0.1, 1 + adj.contrast / 100);
+  const saturation = Math.max(0, 1 + (adj.saturation || 0) / 100);
+  const hueRad = ((adj.hue || 0) * Math.PI) / 180;
+  const sepiaAmt = Math.min(1, Math.max(0, (adj.sepia || 0) / 100));
+  const grayAmt = Math.min(1, Math.max(0, (adj.grayscale || 0) / 100));
+
+  if (
+    brightness === 1 &&
+    contrast === 1 &&
+    saturation === 1 &&
+    hueRad === 0 &&
+    sepiaAmt === 0 &&
+    grayAmt === 0
+  ) {
+    return;
+  }
+
+  const data = imgData.data;
+  const cosH = Math.cos(hueRad);
+  const sinH = Math.sin(hueRad);
+  const lumR = 0.2126;
+  const lumG = 0.7152;
+  const lumB = 0.0722;
+
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] === 0) continue;
+
+    let r = data[i];
+    let g = data[i + 1];
+    let b = data[i + 2];
+
+    if (brightness !== 1) {
+      r *= brightness;
+      g *= brightness;
+      b *= brightness;
+    }
+
+    if (contrast !== 1) {
+      r = (r - 127.5) * contrast + 127.5;
+      g = (g - 127.5) * contrast + 127.5;
+      b = (b - 127.5) * contrast + 127.5;
+    }
+
+    if (saturation !== 1) {
+      const lum = lumR * r + lumG * g + lumB * b;
+      r = lum + (r - lum) * saturation;
+      g = lum + (g - lum) * saturation;
+      b = lum + (b - lum) * saturation;
+    }
+
+    if (hueRad !== 0) {
+      const nr =
+        r * (lumR + cosH * (1 - lumR) + sinH * -lumR) +
+        g * (lumG + cosH * -lumG + sinH * -lumG) +
+        b * (lumB + cosH * -lumB + sinH * (1 - lumB));
+      const ng =
+        r * (lumR + cosH * -lumR + sinH * 0.143) +
+        g * (lumG + cosH * (1 - lumG) + sinH * 0.14) +
+        b * (lumB + cosH * -lumB + sinH * -0.283);
+      const nb =
+        r * (lumR + cosH * -lumR + sinH * -(1 - lumR)) +
+        g * (lumG + cosH * -lumG + sinH * lumG) +
+        b * (lumB + cosH * (1 - lumB) + sinH * lumB);
+      r = nr;
+      g = ng;
+      b = nb;
+    }
+
+    if (sepiaAmt > 0) {
+      const sr = r * 0.393 + g * 0.769 + b * 0.189;
+      const sg = r * 0.349 + g * 0.686 + b * 0.168;
+      const sb = r * 0.272 + g * 0.534 + b * 0.131;
+      r = r * (1 - sepiaAmt) + sr * sepiaAmt;
+      g = g * (1 - sepiaAmt) + sg * sepiaAmt;
+      b = b * (1 - sepiaAmt) + sb * sepiaAmt;
+    }
+
+    if (grayAmt > 0) {
+      const lum = lumR * r + lumG * g + lumB * b;
+      r = r * (1 - grayAmt) + lum * grayAmt;
+      g = g * (1 - grayAmt) + lum * grayAmt;
+      b = b * (1 - grayAmt) + lum * grayAmt;
+    }
+
+    data[i] = Math.min(255, Math.max(0, Math.round(r)));
+    data[i + 1] = Math.min(255, Math.max(0, Math.round(g)));
+    data[i + 2] = Math.min(255, Math.max(0, Math.round(b)));
+  }
+}
+
 /**
  * Parse a 3-digit or 6-digit hex color into [r, g, b]. Falls back to studio greenscreen #00b140.
  */
@@ -215,7 +361,17 @@ export function applyPixelAdjustmentsToImageData(
   const data = imgData.data;
   const len = data.length;
   const lutPixels = lutData?.data || null;
-  const lutWeight = (adj.lutIntensity ?? 100) / 100;
+  const lutWidth = lutData?.width || 512;
+  const lutHeight = lutData?.height || 512;
+  // Detect Hald CLUT cube geometry (standard 512x512 = Hald level 8 => 64x64x64 cube)
+  const haldLevel = lutPixels ? Math.round(Math.pow(lutWidth * lutHeight, 1 / 6)) : 8;
+  const cubeSize = Math.max(2, haldLevel * haldLevel);
+  const cubeMax = cubeSize - 1;
+  const colsPerRow = Math.max(1, Math.floor(lutWidth / cubeSize));
+  const hasValidLut = Boolean(
+    lutPixels && lutPixels.length >= lutWidth * lutHeight * 4 && lutWidth === haldLevel * cubeSize
+  );
+  const lutWeight = Math.min(1, Math.max(0, (adj.lutIntensity ?? 100) / 100));
 
   const warmth = adj.warmth || 0;
   const highlights = adj.highlights || 0;
@@ -224,7 +380,7 @@ export function applyPixelAdjustmentsToImageData(
   const hasGrain = includeGrainAndVignette && adj.grain > 0;
   const hasVignette = includeGrainAndVignette && adj.vignette > 0;
 
-  if (!lutPixels && warmth === 0 && highlights === 0 && shadows === 0 && vibrance === 0 && !hasGrain && !hasVignette) {
+  if (!hasValidLut && warmth === 0 && highlights === 0 && shadows === 0 && vibrance === 0 && !hasGrain && !hasVignette) {
     return;
   }
 
@@ -241,18 +397,83 @@ export function applyPixelAdjustmentsToImageData(
     let g = data[i + 1];
     let b = data[i + 2];
 
-    // 1. Hald 3D LUT color grading
-    if (lutPixels) {
-      const bIdx = Math.floor((b * 63) / 255);
-      const tileX = bIdx % 8;
-      const tileY = Math.floor(bIdx / 8);
-      const rIdx = Math.floor((r * 63) / 255);
-      const gIdx = Math.floor((g * 63) / 255);
-      const lutOffset = ((tileY * 64 + gIdx) * 512 + (tileX * 64 + rIdx)) * 4;
+    // 1. Hald 3D LUT color grading (standard linear [B][G][R] Hald CLUT layout with trilinear interpolation)
+    if (hasValidLut && lutPixels && lutWeight > 0) {
+      const rScaled = (r * cubeMax) / 255;
+      const gScaled = (g * cubeMax) / 255;
+      const bScaled = (b * cubeMax) / 255;
 
-      r = Math.round(r * (1 - lutWeight) + lutPixels[lutOffset] * lutWeight);
-      g = Math.round(g * (1 - lutWeight) + lutPixels[lutOffset + 1] * lutWeight);
-      b = Math.round(b * (1 - lutWeight) + lutPixels[lutOffset + 2] * lutWeight);
+      const r0 = Math.floor(rScaled);
+      const g0 = Math.floor(gScaled);
+      const b0 = Math.floor(bScaled);
+      const r1 = r0 < cubeMax ? r0 + 1 : cubeMax;
+      const g1 = g0 < cubeMax ? g0 + 1 : cubeMax;
+      const b1 = b0 < cubeMax ? b0 + 1 : cubeMax;
+
+      const fr = rScaled - r0;
+      const fg = gScaled - g0;
+      const fb = bScaled - b0;
+
+      const gx0 = (g0 % colsPerRow) * cubeSize;
+      const gx1 = (g1 % colsPerRow) * cubeSize;
+      const gy0 = b0 * haldLevel + Math.floor(g0 / colsPerRow);
+      const gy1 = b0 * haldLevel + Math.floor(g1 / colsPerRow);
+      const gy0b1 = b1 * haldLevel + Math.floor(g0 / colsPerRow);
+      const gy1b1 = b1 * haldLevel + Math.floor(g1 / colsPerRow);
+
+      const o000 = (gy0 * lutWidth + gx0 + r0) * 4;
+      const o100 = (gy0 * lutWidth + gx0 + r1) * 4;
+      const o010 = (gy1 * lutWidth + gx1 + r0) * 4;
+      const o110 = (gy1 * lutWidth + gx1 + r1) * 4;
+      const o001 = (gy0b1 * lutWidth + gx0 + r0) * 4;
+      const o101 = (gy0b1 * lutWidth + gx0 + r1) * 4;
+      const o011 = (gy1b1 * lutWidth + gx1 + r0) * 4;
+      const o111 = (gy1b1 * lutWidth + gx1 + r1) * 4;
+
+      const invR = 1 - fr;
+      const invG = 1 - fg;
+      const invB = 1 - fb;
+
+      const w000 = invR * invG * invB;
+      const w100 = fr * invG * invB;
+      const w010 = invR * fg * invB;
+      const w110 = fr * fg * invB;
+      const w001 = invR * invG * fb;
+      const w101 = fr * invG * fb;
+      const w011 = invR * fg * fb;
+      const w111 = fr * fg * fb;
+
+      const lutR =
+        lutPixels[o000] * w000 +
+        lutPixels[o100] * w100 +
+        lutPixels[o010] * w010 +
+        lutPixels[o110] * w110 +
+        lutPixels[o001] * w001 +
+        lutPixels[o101] * w101 +
+        lutPixels[o011] * w011 +
+        lutPixels[o111] * w111;
+      const lutG =
+        lutPixels[o000 + 1] * w000 +
+        lutPixels[o100 + 1] * w100 +
+        lutPixels[o010 + 1] * w010 +
+        lutPixels[o110 + 1] * w110 +
+        lutPixels[o001 + 1] * w001 +
+        lutPixels[o101 + 1] * w101 +
+        lutPixels[o011 + 1] * w011 +
+        lutPixels[o111 + 1] * w111;
+      const lutB =
+        lutPixels[o000 + 2] * w000 +
+        lutPixels[o100 + 2] * w100 +
+        lutPixels[o010 + 2] * w010 +
+        lutPixels[o110 + 2] * w110 +
+        lutPixels[o001 + 2] * w001 +
+        lutPixels[o101 + 2] * w101 +
+        lutPixels[o011 + 2] * w011 +
+        lutPixels[o111 + 2] * w111;
+
+      r = r * (1 - lutWeight) + lutR * lutWeight;
+      g = g * (1 - lutWeight) + lutG * lutWeight;
+      b = b * (1 - lutWeight) + lutB * lutWeight;
     }
 
     // 2. Color Temperature / Warmth (warmer amber-red vs cooler cobalt-blue)
@@ -335,6 +556,7 @@ export async function applyAdjustmentsToCanvas(
   if (!ctx) return sourceCanvas;
 
   const cssFilter = getCssFilterString(adj);
+  const useNativeFilter = cssFilter === 'none' || supportsCanvasFilter();
 
   // When Chroma Key is enabled, key against raw pixels first so CSS hue/sepia/brightness
   // edits never prevent green/blue/custom color background detection.
@@ -349,28 +571,58 @@ export async function applyAdjustmentsToCanvas(
       applyChromaKeyToImageData(rawData, adj);
       preCtx.putImageData(rawData, 0, 0);
       ctx.clearRect(0, 0, outCanvas.width, outCanvas.height);
-      ctx.filter = cssFilter;
+      if (useNativeFilter) ctx.filter = cssFilter;
       ctx.drawImage(preCanvas, 0, 0);
       ctx.filter = 'none';
     }
   } else {
-    // 1. Draw source with CSS filter pre-pass for hardware acceleration
-    ctx.filter = cssFilter;
+    // 1. Draw source with native CSS filter when supported (Android Chrome, Desktop, iOS 17.4+)
+    if (useNativeFilter) ctx.filter = cssFilter;
     ctx.drawImage(sourceCanvas, 0, 0);
     ctx.filter = 'none';
   }
 
-  // 2. If LUT, warmth, highlights, shadows, vibrance, grain, or vignette is active, perform pixel pass
-  if (needsPixelPass({ ...adj, chromaKeyEnabled: false }) || adj.grain > 0 || adj.vignette > 0) {
+  // 2. Run single unified pixel pass when LUT/tones/grain/vignette OR iOS WebKit CSS fallback is required
+  const needsTonePass =
+    needsPixelPass({ ...adj, chromaKeyEnabled: false }) || adj.grain > 0 || adj.vignette > 0;
+  const needsFallbackPass = !useNativeFilter && cssFilter !== 'none';
+
+  if (needsTonePass || needsFallbackPass) {
     const imgData = ctx.getImageData(0, 0, outCanvas.width, outCanvas.height);
 
-    let lutData: ImageData | null = null;
-    if (adj.activeLutId) {
-      lutData = await loadLutImageData(adj.activeLutId);
+    if (needsFallbackPass) {
+      applyCssFallbackToImageData(imgData, adj);
     }
 
-    applyPixelAdjustmentsToImageData(imgData, adj, lutData, outCanvas.width, outCanvas.height, true, true);
+    if (needsTonePass) {
+      let lutData: ImageData | null = null;
+      if (adj.activeLutId) {
+        lutData = await loadLutImageData(adj.activeLutId);
+      }
+      applyPixelAdjustmentsToImageData(imgData, adj, lutData, outCanvas.width, outCanvas.height, true, true);
+    }
+
     ctx.putImageData(imgData, 0, 0);
+
+    // Lightweight scale-stepped blur fallback when native ctx.filter blur isn't available on iOS WebKit
+    if (needsFallbackPass && adj.blur > 0) {
+      const blurFactor = Math.max(2, Math.min(24, Math.round(adj.blur * 1.4)));
+      const smallW = Math.max(1, Math.round(outCanvas.width / blurFactor));
+      const smallH = Math.max(1, Math.round(outCanvas.height / blurFactor));
+      const tmp = document.createElement('canvas');
+      tmp.width = smallW;
+      tmp.height = smallH;
+      const tCtx = tmp.getContext('2d');
+      if (tCtx) {
+        tCtx.imageSmoothingEnabled = true;
+        tCtx.imageSmoothingQuality = 'high';
+        tCtx.drawImage(outCanvas, 0, 0, smallW, smallH);
+        ctx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(tmp, 0, 0, outCanvas.width, outCanvas.height);
+      }
+    }
   }
 
   return outCanvas;

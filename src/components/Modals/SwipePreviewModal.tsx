@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ProjectState, ASPECT_RATIOS } from '../../types/scrl';
+import { ProjectState, getCanvasMetrics } from '../../types/scrl';
 import { renderFullPanoramaCanvas } from '../../utils/exporter';
 import { HorizonLogo } from '../Branding/HorizonLogo';
 import { X, ChevronLeft, ChevronRight, Play, Pause, Smartphone } from 'lucide-react';
@@ -17,8 +17,8 @@ export const SwipePreviewModal: React.FC<SwipePreviewModalProps> = ({ project, o
   const timerRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
 
-  const cfg = ASPECT_RATIOS[project.aspectRatio];
-  const totalSlides = project.slideCount;
+  const metrics = getCanvasMetrics(project);
+  const totalSlides = metrics.effectiveSlides;
 
   // Render high-res panorama for preview
   useEffect(() => {
@@ -67,8 +67,8 @@ export const SwipePreviewModal: React.FC<SwipePreviewModalProps> = ({ project, o
   }, [totalSlides]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200">
-      <div className="relative flex flex-col items-center max-w-lg w-full max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-4 sm:p-6 border border-slate-100 dark:border-slate-800 transition-colors">
+    <div className="horizon-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200">
+      <div className="horizon-modal-card relative flex flex-col items-center max-w-lg w-full max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-4 sm:p-6 border border-slate-100 dark:border-slate-800 transition-colors">
         {/* Header */}
         <div className="flex items-center justify-between w-full mb-3 sm:mb-4">
           <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ export const SwipePreviewModal: React.FC<SwipePreviewModalProps> = ({ project, o
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-900 leading-none">horizon.creator</p>
-                  <p className="text-[9px] text-slate-400">Seamless Panorama</p>
+                  <p className="text-[9px] text-slate-400">Carousel Preview</p>
                 </div>
               </div>
               <span className="text-slate-400 text-sm font-bold">•••</span>

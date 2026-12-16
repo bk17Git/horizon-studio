@@ -11,8 +11,18 @@ import {
   PhotoAdjustments,
   DEFAULT_ADJUSTMENTS,
   ASPECT_RATIOS,
+  getCanvasMetrics,
+  computeDirectPhotoCanvasSize,
 } from '../types/scrl';
-import { saveProjectToStorage, getSavedProjectById, hasSeenTutorial, markTutorialSeen } from '../utils/storage';
+import { consumePendingDirectPhoto } from '../platform/media';
+import {
+  saveProjectToStorage,
+  saveCrashCheckpointSync,
+  getSavedProjectByIdSync,
+  loadSavedProjectById,
+  hasSeenTutorial,
+  markTutorialSeen,
+} from '../utils/storage';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from '../utils/validation';
 import { loadScrlGridRects, getCollageSamplePhoto } from '../utils/gridLoader';
 import { Header } from '../components/Header/Header';
@@ -31,6 +41,7 @@ import { ExportModal } from '../components/Modals/ExportModal';
 import { CropModal } from '../components/Modals/CropModal';
 import { TutorialModal } from '../components/Modals/TutorialModal';
 import { GridTemplateAsset } from '../data/assetsManifest';
+import { buildTemplateProjectState } from '../data/templatePresets';
 import {
   LayoutTemplate,
   ImagePlus,
@@ -59,24 +70,81 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   backgroundColor: defaultBg = '#ffffff',
 }) => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const ratioParam = sanitizeAspectRatio(searchParams.get('ratio'), defaultRatio);
   const slidesParam = sanitizeSlideCount(searchParams.get('slides'), defaultSlides);
   const bgParam = sanitizeBackground(searchParams.get('bg'), defaultBg);
   const projectIdParam = searchParams.get('projectId');
+  const templateParam = searchParams.get('template');
 
   const [project, setProject] = useState<ProjectState>(() => {
     if (projectIdParam) {
-      const saved = getSavedProjectById(projectIdParam);
+      const saved = getSavedProjectByIdSync(projectIdParam);
       if (saved) return saved;
+    }
+
+    if (templateParam) {
+      const templated = buildTemplateProjectState(templateParam);
+      if (templated) return templated;
+    }
+
+    const initialSlides = Math.min(10, Math.max(0, slidesParam));
+    if (initialSlides === 0) {
+      const pending = consumePendingDirectPhoto();
+      if (pending) {
+        const dim = computeDirectPhotoCanvasSize(pending.width, pending.height);
+        const directImgId = `img-${Date.now()}`;
+        const directLayer: ImageLayer = {
+          id: directImgId,
+          type: 'image',
+          name: 'Photo 1',
+          x: 0,
+          y: 0,
+          width: dim.width,
+          height: dim.height,
+          rotation: 0,
+          opacity: 1,
+          locked: false,
+          visible: true,
+          zIndex: 1,
+          src: pending.src,
+          originalWidth: pending.width,
+          originalHeight: pending.height,
+          borderRadius: 0,
+          borderWidth: 0,
+          borderColor: '#ffffff',
+          borderStyle: 'solid',
+          isPolaroid: false,
+          shadowBlur: 0,
+          shadowColor: 'transparent',
+          shadowOffsetX: 0,
+          shadowOffsetY: 0,
+          flipH: false,
+          flipV: false,
+          adjustments: { ...DEFAULT_ADJUSTMENTS },
+        };
+        return {
+          id: `scrl-${Date.now()}`,
+          title: 'Direct Photo Edit',
+          aspectRatio: ratioParam,
+          slideCount: 0,
+          canvasWidth: dim.width,
+          canvasHeight: dim.height,
+          backgroundColor: bgParam,
+          selectedLayerId: directImgId,
+          zoom: 0.45,
+          activeTab: 'adjust',
+          layers: [directLayer],
+        };
+      }
     }
 
     return {
       id: `scrl-${Date.now()}`,
-      title: 'Untitled Carousel',
+      title: initialSlides === 0 ? 'Direct Photo Edit' : 'Untitled Carousel',
       aspectRatio: ratioParam,
-      slideCount: Math.min(10, Math.max(1, slidesParam)),
+      slideCount: initialSlides,
       backgroundColor: bgParam,
       selectedLayerId: null,
       zoom: 0.45,
@@ -85,13 +153,88 @@ export const EditorPage: React.FC<EditorPageProps> = ({
     };
   });
 
-  // Auto-save project to localStorage (debounced)
+  const [isHydratingDraft, setIsHydratingDraft] = useState(() =>
+    Boolean(projectIdParam && !getSavedProjectByIdSync(projectIdParam))
+  );
+
+  // Hydrate full project state from IndexedDB / checkpoint when opening or restoring a projectId
+  useEffect(() => {
+    if (!projectIdParam) {
+      setIsHydratingDraft(false);
+      return;
+    }
+    let active = true;
+    loadSavedProjectById(projectIdParam)
+      .then((saved) => {
+        if (!active) return;
+        setIsHydratingDraft(false);
+        if (!saved || projectRef.current.layers.length > 0) return;
+        projectRef.current = saved;
+        setProject(saved);
+        setHistory([saved]);
+        setHistoryIndex(0);
+      })
+      .catch(() => {
+        if (active) setIsHydratingDraft(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [projectIdParam]);
+
+  // Keep projectId synced into the URL once edits exist so reload, back/forward, iOS kill, or returning 3 days later restores this exact project
+  useEffect(() => {
+    if (project.layers.length === 0) return;
+    if (searchParams.get('projectId') === project.id) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('projectId', project.id);
+        next.delete('template');
+        return next;
+      },
+      { replace: true }
+    );
+  }, [project.id, project.layers.length, searchParams, setSearchParams]);
+
+  // Auto-save project to IndexedDB / fallback store (debounced) + immediate synchronous flush on lifecycle interruptions
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      saveProjectToStorage(project);
+      void saveProjectToStorage(project);
     }, 600);
     return () => window.clearTimeout(timer);
   }, [project]);
+
+  useEffect(() => {
+    const flushNow = () => {
+      const current = projectRef.current;
+      if (current.layers.length === 0) return;
+      saveCrashCheckpointSync(current);
+      void saveProjectToStorage(current);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushNow();
+      }
+    };
+
+    // Immediately checkpoint initial hydrated Direct Photo too so navigating or killing tab never loses uploaded asset
+    if (projectRef.current.layers.length > 0) {
+      flushNow();
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', flushNow);
+    window.addEventListener('beforeunload', flushNow);
+
+    return () => {
+      flushNow();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', flushNow);
+      window.removeEventListener('beforeunload', flushNow);
+    };
+  }, []);
 
   const [history, setHistory] = useState<ProjectState[]>([project]);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -102,7 +245,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [isFirstTimeTutorial, setIsFirstTimeTutorial] = useState(() => !hasSeenTutorial());
-  const [showTutorialModal, setShowTutorialModal] = useState(() => !hasSeenTutorial());
+  const [showTutorialModal, setShowTutorialModal] = useState(() => !hasSeenTutorial() && !templateParam);
   const [cropLayerId, setCropLayerId] = useState<string | null>(null);
   const [isChromaPicking, setIsChromaPicking] = useState(false);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
@@ -189,6 +332,21 @@ export const EditorPage: React.FC<EditorPageProps> = ({
     pushState({ ...projectRef.current });
   };
 
+  const handleApplyTemplate = (templateId: string) => {
+    const built = buildTemplateProjectState(templateId);
+    if (!built) return;
+    setActiveSlideIndex(0);
+    setCropLayerId(null);
+    setIsChromaPicking(false);
+    pushState({
+      ...built,
+      activeTab: projectRef.current.activeTab,
+    });
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      setIsDrawerOpen(false);
+    }
+  };
+
   const handleSelectLayer = (layerId: string | null) => {
     const base = projectRef.current;
     if (!layerId) {
@@ -270,21 +428,69 @@ export const EditorPage: React.FC<EditorPageProps> = ({
     pushState({ ...base, layers: clonedLayers });
   };
 
-  // Add Elements directly onto the currently viewed slide
+  // Add Elements directly onto the currently viewed slide (or auto-fit canvas in 0-slide Direct Photo Mode)
   const handleAddImage = (src: string, width: number, height: number) => {
     const base = projectRef.current;
     const maxZ = Math.max(...base.layers.map((l) => l.zIndex), 0);
-    const cfg = ASPECT_RATIOS[base.aspectRatio];
-    const defaultW = Math.min(width, Math.round(cfg.width * 0.72));
+
+    // If canvas is empty in 0-slide Direct Photo Mode, size the canvas edge-to-edge to this photo
+    if (base.slideCount === 0 && base.layers.length === 0) {
+      const dim = computeDirectPhotoCanvasSize(width, height);
+      const newLayer: ImageLayer = {
+        id: `img-${Date.now()}`,
+        type: 'image',
+        name: 'Photo 1',
+        x: 0,
+        y: 0,
+        width: dim.width,
+        height: dim.height,
+        rotation: 0,
+        opacity: 1,
+        locked: false,
+        visible: true,
+        zIndex: maxZ + 1,
+        src,
+        originalWidth: width,
+        originalHeight: height,
+        borderRadius: 0,
+        borderWidth: 0,
+        borderColor: '#ffffff',
+        borderStyle: 'solid',
+        isPolaroid: false,
+        shadowBlur: 0,
+        shadowColor: 'transparent',
+        shadowOffsetX: 0,
+        shadowOffsetY: 0,
+        flipH: false,
+        flipV: false,
+        adjustments: { ...DEFAULT_ADJUSTMENTS },
+      };
+
+      pushState({
+        ...base,
+        canvasWidth: dim.width,
+        canvasHeight: dim.height,
+        layers: [newLayer],
+        selectedLayerId: newLayer.id,
+        activeTab: 'adjust',
+      });
+      if (window.innerWidth < 640) {
+        setIsDrawerOpen(false);
+      }
+      return;
+    }
+
+    const metrics = getCanvasMetrics(base);
+    const defaultW = Math.min(width, Math.round(metrics.slideWidth * 0.72));
     const defaultH = Math.round((defaultW / (width || 1)) * (height || 1));
-    const targetSlide = Math.min(base.slideCount - 1, Math.max(0, activeSlideIndex));
+    const targetSlide = Math.min(metrics.effectiveSlides - 1, Math.max(0, activeSlideIndex));
 
     const newLayer: ImageLayer = {
       id: `img-${Date.now()}`,
       type: 'image',
       name: `Photo ${base.layers.filter((l) => l.type === 'image').length + 1}`,
-      x: Math.round(targetSlide * cfg.width + cfg.width / 2 - defaultW / 2),
-      y: Math.round(cfg.height / 2 - defaultH / 2),
+      x: Math.round(targetSlide * metrics.slideWidth + metrics.slideWidth / 2 - defaultW / 2),
+      y: Math.round(metrics.slideHeight / 2 - defaultH / 2),
       width: defaultW,
       height: defaultH,
       rotation: 0,
@@ -328,16 +534,16 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   ) => {
     const base = projectRef.current;
     const maxZ = Math.max(...base.layers.map((l) => l.zIndex), 0);
-    const cfg = ASPECT_RATIOS[base.aspectRatio];
-    const targetSlide = Math.min(base.slideCount - 1, Math.max(0, activeSlideIndex));
+    const metrics = getCanvasMetrics(base);
+    const targetSlide = Math.min(metrics.effectiveSlides - 1, Math.max(0, activeSlideIndex));
 
     const newLayer: TextLayer = {
       id: `text-${Date.now()}`,
       type: 'text',
       name: `Text ${base.layers.filter((l) => l.type === 'text').length + 1}`,
-      x: Math.round(targetSlide * cfg.width + cfg.width / 2 - 250),
-      y: Math.round(cfg.height / 2 - 50),
-      width: 500,
+      x: Math.round(targetSlide * metrics.slideWidth + metrics.slideWidth / 2 - 250),
+      y: Math.round(metrics.slideHeight / 2 - 50),
+      width: Math.min(500, Math.round(metrics.slideWidth * 0.85)),
       height: 100,
       rotation: 0,
       opacity: 1,
@@ -369,10 +575,15 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   };
 
   const handleApplyGrid = async (grid: GridTemplateAsset) => {
-    const cfg = ASPECT_RATIOS[project.aspectRatio];
+    const metrics = getCanvasMetrics(project);
     const maxZ = Math.max(...project.layers.map((l) => l.zIndex), 0);
-    const targetSlide = Math.min(project.slideCount - 1, Math.max(0, activeSlideIndex));
-    const rects = await loadScrlGridRects(grid, cfg.width, cfg.height, targetSlide * cfg.width);
+    const targetSlide = Math.min(metrics.effectiveSlides - 1, Math.max(0, activeSlideIndex));
+    const rects = await loadScrlGridRects(
+      grid,
+      metrics.slideWidth,
+      metrics.slideHeight,
+      targetSlide * metrics.slideWidth
+    );
 
     const newLayers: Layer[] = rects.map((r, i) => ({
       id: `grid-slot-${Date.now()}-${i}`,
@@ -457,17 +668,17 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   const handleAddShape = (kind: ShapeKind, preset?: Partial<ShapeLayer>) => {
     const base = projectRef.current;
     const maxZ = Math.max(...base.layers.map((l) => l.zIndex), 0);
-    const cfg = ASPECT_RATIOS[base.aspectRatio];
+    const metrics = getCanvasMetrics(base);
     const w = preset?.width || 240;
     const h = preset?.height || 240;
-    const targetSlide = Math.min(base.slideCount - 1, Math.max(0, activeSlideIndex));
+    const targetSlide = Math.min(metrics.effectiveSlides - 1, Math.max(0, activeSlideIndex));
 
     const newShape: ShapeLayer = {
       id: `shape-${Date.now()}`,
       type: 'shape',
       name: `${kind.charAt(0).toUpperCase() + kind.slice(1)} ${base.layers.filter((l) => l.type === 'shape').length + 1}`,
-      x: Math.round(targetSlide * cfg.width + cfg.width / 2 - w / 2),
-      y: Math.round(cfg.height / 2 - h / 2),
+      x: Math.round(targetSlide * metrics.slideWidth + metrics.slideWidth / 2 - w / 2),
+      y: Math.round(metrics.slideHeight / 2 - h / 2),
       width: w,
       height: h,
       rotation: 0,
@@ -546,15 +757,38 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         onUndo={handleUndo}
         onRedo={handleRedo}
         onUpdateAspectRatio={(r) => pushState({ ...project, aspectRatio: r })}
-        onUpdateSlideCount={(c) => pushState({ ...project, slideCount: c })}
+        onUpdateSlideCount={(c) => {
+          const base = projectRef.current;
+          if (c >= 1 && base.slideCount === 0) {
+            pushState({
+              ...base,
+              slideCount: c,
+              canvasWidth: undefined,
+              canvasHeight: undefined,
+            });
+          } else {
+            pushState({ ...base, slideCount: c });
+          }
+        }}
         onUpdateBackgroundColor={(col) => pushState({ ...project, backgroundColor: col })}
         onOpenPreview={() => setShowPreviewModal(true)}
-        onOpenExport={() => setShowExportModal(true)}
+        onOpenExport={() => {
+          const current = projectRef.current;
+          if (current.layers.length > 0) {
+            saveCrashCheckpointSync(current);
+            void saveProjectToStorage(current);
+          }
+          setShowExportModal(true);
+        }}
         onOpenHelp={() => {
           setIsFirstTimeTutorial(false);
           setShowTutorialModal(true);
         }}
-        onBack={() => navigate('/')}
+        onBack={async () => {
+          saveCrashCheckpointSync(projectRef.current);
+          await saveProjectToStorage(projectRef.current);
+          navigate('/');
+        }}
         onOpenPhotos={() => {
           setProject((p) => ({ ...p, activeTab: 'photos' }));
           setIsDrawerOpen(true);
@@ -563,8 +797,19 @@ export const EditorPage: React.FC<EditorPageProps> = ({
 
       {/* Main Workspace Body */}
       <div className="flex flex-1 overflow-hidden relative">
+        {isHydratingDraft && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/25 backdrop-blur-[2px]">
+            <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center gap-2.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <div className="w-3.5 h-3.5 border-2 border-scrl-primary border-t-transparent rounded-full animate-spin" />
+              <span>Restoring saved draft...</span>
+            </div>
+          </div>
+        )}
         {/* Leftmost Icon Bar */}
-        <div className="hidden sm:flex w-16 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col items-center py-4 space-y-3 z-30 shrink-0 transition-colors">
+        <div
+          data-doomsday-surface="panel"
+          className="hidden sm:flex w-16 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col items-center py-4 space-y-3 z-30 shrink-0 transition-colors"
+        >
           {NAV_TABS.map(({ id, label, icon: Icon }) => {
             const isActive = project.activeTab === id && isDrawerOpen;
             return (
@@ -591,6 +836,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         {/* Secondary Drawer / Mobile Bottom Sheet */}
         {isDrawerOpen && (
           <aside
+            data-doomsday-surface="panel"
             style={
               sheetDragY > 0
                 ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
@@ -634,8 +880,16 @@ export const EditorPage: React.FC<EditorPageProps> = ({
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y">
-              {project.activeTab === 'templates' && <TemplatesPanel />}
+            <div
+              key={project.activeTab}
+              className="flex-1 overflow-y-auto overscroll-contain touch-pan-y horizon-panel-enter"
+            >
+              {project.activeTab === 'templates' && (
+                <TemplatesPanel
+                  onApplyTemplate={handleApplyTemplate}
+                  activeSlideCount={project.slideCount}
+                />
+              )}
               {project.activeTab === 'photos' && <PhotosPanel onAddImage={handleAddImage} />}
               {project.activeTab === 'filters' && (
                 <FiltersPanel
@@ -745,7 +999,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         {isDrawerOpen && (
           <div
             onClick={() => setIsDrawerOpen(false)}
-            className="sm:hidden fixed inset-x-0 top-0 bottom-16 bg-slate-900/40 backdrop-blur-xs z-30"
+            className="sm:hidden fixed inset-x-0 top-0 bottom-16 bg-slate-900/40 backdrop-blur-xs z-30 horizon-modal-backdrop"
           />
         )}
 
@@ -764,6 +1018,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
           onRedo={handleRedo}
           onOpenCrop={(id) => setCropLayerId(id)}
           onActiveSlideChange={(idx) => setActiveSlideIndex(idx)}
+          onAddDirectImage={handleAddImage}
           isChromaPicking={isChromaPicking}
           onCancelChromaPick={() => setIsChromaPicking(false)}
           onPickChromaColor={(layerId, hex) => {
@@ -795,7 +1050,10 @@ export const EditorPage: React.FC<EditorPageProps> = ({
       </div>
 
       {/* Mobile Bottom Navigation Bar (< sm screens) */}
-      <div className="sm:hidden relative z-40 h-16 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-start overflow-x-auto scrollbar-none px-2.5 gap-1 touch-pan-x transition-colors">
+      <div
+        data-doomsday-surface="panel"
+        className="sm:hidden relative z-40 h-16 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-start overflow-x-auto scrollbar-none px-2.5 gap-1 touch-pan-x transition-colors"
+      >
         {NAV_TABS.map(({ id, label, icon: Icon }) => {
           const isActive = project.activeTab === id && isDrawerOpen;
           const isPhotosTab = id === 'photos';
@@ -851,6 +1109,36 @@ export const EditorPage: React.FC<EditorPageProps> = ({
           <CropModal
             layer={imgTarget}
             onApplyCrop={(croppedSrc, croppedW, croppedH) => {
+              const cur = projectRef.current;
+              const metrics = getCanvasMetrics(cur);
+              const isFullBleedDirect =
+                cur.slideCount === 0 &&
+                imgTarget.x === 0 &&
+                imgTarget.y === 0 &&
+                Math.abs(imgTarget.width - metrics.totalWidth) <= 4;
+
+              if (isFullBleedDirect) {
+                const dim = computeDirectPhotoCanvasSize(croppedW, croppedH);
+                pushState({
+                  ...cur,
+                  canvasWidth: dim.width,
+                  canvasHeight: dim.height,
+                  layers: cur.layers.map((l) =>
+                    l.id === imgTarget.id
+                      ? ({
+                          ...l,
+                          src: croppedSrc,
+                          originalWidth: croppedW,
+                          originalHeight: croppedH,
+                          width: dim.width,
+                          height: dim.height,
+                        } as Layer)
+                      : l
+                  ),
+                });
+                return;
+              }
+
               const newH = Math.round((imgTarget.width / croppedW) * croppedH);
               handleUpdateLayer(imgTarget.id, {
                 src: croppedSrc,

@@ -1,7 +1,7 @@
 {
-  "name": "Horizon Studio — Seamless Carousel Creator",
+  "name": "Horizon Studio | Carousel & Photo Editor",
   "short_name": "Horizon",
-  "description": "Create stunning seamless Instagram carousels and panoramic photo posts directly in your browser.",
+  "description": "Create multi-slide Instagram carousels, collage grids, and wide photo layouts directly in your browser.",
   "start_url": "/",
   "id": "/",
   "display": "standalone",

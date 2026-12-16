@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { ProjectState, ASPECT_RATIOS, AspectRatioType } from '../../types/scrl';
+import { ProjectState, ASPECT_RATIOS, AspectRatioType, getCanvasMetrics } from '../../types/scrl';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
+import { LookSwitcher } from '../ThemeToggle/LookSwitcher';
+import { useTheme } from '../../context/ThemeContext';
+import { DOOMSDAY_CANVAS_BACKGROUNDS } from '../../data/doomsdayAssets';
 import { HorizonLogo } from '../Branding/HorizonLogo';
 import {
   Download,
@@ -64,6 +67,11 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showMobileSettings, setShowMobileSettings] = useState(false);
+  const { isDoomsday } = useTheme();
+  const metrics = getCanvasMetrics(project);
+  const bgSwatches = isDoomsday
+    ? [...DOOMSDAY_CANVAS_BACKGROUNDS, '#ffffff']
+    : PRESET_BG_COLORS;
 
   useEffect(() => {
     const handleFsChange = () => {
@@ -83,7 +91,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="h-14 sm:h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-4 md:px-6 flex items-center justify-between z-30 select-none shadow-sm gap-1.5 sm:gap-2 transition-colors duration-200">
+      <header
+        data-doomsday-surface="panel"
+        className={`h-14 sm:h-16 border-b px-2 sm:px-4 md:px-6 flex items-center justify-between z-30 select-none shadow-sm gap-1.5 sm:gap-2 transition-colors duration-200 ${
+          isDoomsday
+            ? 'bg-[#070b08] border-[#585855]/40'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+        }`}
+      >
         {/* Left Section: Back + Brand + Undo/Redo */}
         <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
           {onBack && (
@@ -154,66 +169,94 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Quick Settings"
             className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition-colors"
           >
-            <span className="text-scrl-primary">{project.aspectRatio}</span>
-            <span className="text-slate-300 dark:text-slate-600">•</span>
-            <span>{project.slideCount}s</span>
+            {metrics.isDirectPhoto ? (
+              <>
+                <span className="text-scrl-primary">Photo</span>
+                <span className="text-slate-300 dark:text-slate-600">•</span>
+                <span className="truncate max-w-[78px]">{metrics.slideWidth}×{metrics.slideHeight}</span>
+              </>
+            ) : (
+              <>
+                <span className="text-scrl-primary">{project.aspectRatio}</span>
+                <span className="text-slate-300 dark:text-slate-600">•</span>
+                <span>{project.slideCount}s</span>
+              </>
+            )}
             <ChevronDown className="w-3 h-3 text-slate-400" />
           </button>
         </div>
 
         {/* Desktop Controls (>= md) */}
         <div className="hidden md:flex items-center gap-2 lg:gap-3 overflow-x-auto py-1 scrollbar-none">
-          {/* Aspect Ratio Selector */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0">
-            {(Object.keys(ASPECT_RATIOS) as AspectRatioType[]).map((r) => {
-              const isSelected = project.aspectRatio === r;
-              return (
+          {metrics.isDirectPhoto ? (
+            <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-xl shrink-0 text-xs">
+              <span className="font-bold text-scrl-primary">Direct Photo Mode</span>
+              <span className="text-slate-400 font-mono text-[11px]">
+                {metrics.slideWidth} × {metrics.slideHeight} px
+              </span>
+              <button
+                onClick={() => onUpdateSlideCount(1)}
+                title="Switch to slide-based carousel canvas"
+                className="ml-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[11px] hover:text-scrl-primary shadow-xs transition-colors"
+              >
+                Use Slides
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Aspect Ratio Selector */}
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0">
+                {(Object.keys(ASPECT_RATIOS) as AspectRatioType[]).map((r) => {
+                  const isSelected = project.aspectRatio === r;
+                  return (
+                    <button
+                      key={r}
+                      onClick={() => onUpdateAspectRatio(r)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                        isSelected
+                          ? 'bg-white dark:bg-slate-700 text-scrl-primary shadow-sm'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      {r}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="hidden lg:block h-5 w-px bg-slate-200 dark:bg-slate-800" />
+
+              {/* Slide Count Stepper */}
+              <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                <span className="text-[11px] text-slate-400 font-medium">Slides:</span>
                 <button
-                  key={r}
-                  onClick={() => onUpdateAspectRatio(r)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                    isSelected
-                      ? 'bg-white dark:bg-slate-700 text-scrl-primary shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                  }`}
+                  onClick={() => onUpdateSlideCount(Math.max(0, project.slideCount - 1))}
+                  disabled={project.slideCount <= 0}
+                  title={project.slideCount === 1 ? 'Switch to 0 Slides (Direct Photo)' : 'Remove Slide'}
+                  className="w-5 h-5 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30"
                 >
-                  {r}
+                  <Minus className="w-3 h-3" />
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="hidden lg:block h-5 w-px bg-slate-200 dark:bg-slate-800" />
-
-          {/* Slide Count Stepper */}
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">
-            <span className="text-[11px] text-slate-400 font-medium">Slides:</span>
-            <button
-              onClick={() => onUpdateSlideCount(Math.max(1, project.slideCount - 1))}
-              disabled={project.slideCount <= 1}
-              title="Remove Slide"
-              className="w-5 h-5 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30"
-            >
-              <Minus className="w-3 h-3" />
-            </button>
-            <span className="w-4 text-center font-extrabold text-scrl-primary">
-              {project.slideCount}
-            </span>
-            <button
-              onClick={() => onUpdateSlideCount(Math.min(10, project.slideCount + 1))}
-              disabled={project.slideCount >= 10}
-              title="Add Slide"
-              className="w-5 h-5 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30"
-            >
-              <Plus className="w-3 h-3" />
-            </button>
-          </div>
+                <span className="w-4 text-center font-extrabold text-scrl-primary">
+                  {project.slideCount}
+                </span>
+                <button
+                  onClick={() => onUpdateSlideCount(Math.min(10, project.slideCount + 1))}
+                  disabled={project.slideCount >= 10}
+                  title="Add Slide"
+                  className="w-5 h-5 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-30"
+                >
+                  <Plus className="w-3 h-3" />
+                </button>
+              </div>
+            </>
+          )}
 
           <div className="hidden xl:block h-5 w-px bg-slate-200 dark:bg-slate-800" />
 
           {/* Canvas Background Color */}
           <div className="hidden xl:flex items-center gap-1.5 shrink-0">
-            {PRESET_BG_COLORS.map((color) => (
+            {bgSwatches.map((color) => (
               <button
                 key={color}
                 onClick={() => onUpdateBackgroundColor(color)}
@@ -233,8 +276,12 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right Actions: Help, Theme Toggle, Preview, Export */}
+        {/* Right Actions: Look Switcher, Help, Theme Toggle, Preview, Export */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="hidden lg:block">
+            <LookSwitcher compact />
+          </div>
+
           {onOpenHelp && (
             <button
               onClick={onOpenHelp}
@@ -259,15 +306,17 @@ export const Header: React.FC<HeaderProps> = ({
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </button>
 
-          {/* Instagram Swipe Preview Button */}
-          <button
-            onClick={onOpenPreview}
-            title="Preview Carousel"
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors shrink-0"
-          >
-            <Smartphone className="w-3.5 h-3.5 text-scrl-primary" />
-            <span className="hidden sm:inline">Preview</span>
-          </button>
+          {/* Instagram Swipe Preview Button (carousel mode only) */}
+          {!metrics.isDirectPhoto && (
+            <button
+              onClick={onOpenPreview}
+              title="Preview Carousel"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors shrink-0"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-scrl-primary" />
+              <span className="hidden sm:inline">Preview</span>
+            </button>
+          )}
 
           {/* Export Button */}
           <button
@@ -305,19 +354,33 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             </div>
 
-            {/* Aspect Ratio Options */}
+            {/* Mode / Aspect Ratio Options */}
             <div>
               <label className="text-xs font-bold text-slate-600 dark:text-slate-400 block mb-2">
-                Aspect Ratio
+                Editing Mode &amp; Aspect Ratio
               </label>
+              <button
+                onClick={() => onUpdateSlideCount(0)}
+                className={`w-full mb-2.5 p-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${
+                  metrics.isDirectPhoto
+                    ? 'border-scrl-primary bg-scrl-light/40 dark:bg-scrl-dark/20 text-scrl-primary font-bold'
+                    : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                <span className="text-xs font-bold">Direct Photo Mode (0 Slides)</span>
+                <span className="text-[10px] opacity-80">{metrics.slideWidth}×{metrics.slideHeight}</span>
+              </button>
               <div className="grid grid-cols-3 gap-2">
                 {(Object.keys(ASPECT_RATIOS) as AspectRatioType[]).map((r) => {
-                  const isSelected = project.aspectRatio === r;
+                  const isSelected = !metrics.isDirectPhoto && project.aspectRatio === r;
                   const cfg = ASPECT_RATIOS[r];
                   return (
                     <button
                       key={r}
-                      onClick={() => onUpdateAspectRatio(r)}
+                      onClick={() => {
+                        if (metrics.isDirectPhoto) onUpdateSlideCount(1);
+                        onUpdateAspectRatio(r);
+                      }}
                       className={`p-2.5 rounded-xl border text-center transition-all ${
                         isSelected
                           ? 'border-scrl-primary bg-scrl-light/40 dark:bg-scrl-dark/20 text-scrl-primary font-bold'
@@ -333,31 +396,41 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Slide Count */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                  Carousel Slides ({project.slideCount})
-                </label>
+            {!metrics.isDirectPhoto && (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                    Carousel Slides ({project.slideCount})
+                  </label>
+                </div>
+                <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-800 p-2 rounded-2xl">
+                  <button
+                    onClick={() => onUpdateSlideCount(Math.max(0, project.slideCount - 1))}
+                    disabled={project.slideCount <= 0}
+                    className="w-9 h-9 rounded-xl bg-white dark:bg-slate-700 flex items-center justify-center shadow-sm disabled:opacity-30"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="text-base font-extrabold text-scrl-primary">
+                    {project.slideCount} Slides
+                  </span>
+                  <button
+                    onClick={() => onUpdateSlideCount(Math.min(10, project.slideCount + 1))}
+                    disabled={project.slideCount >= 10}
+                    className="w-9 h-9 rounded-xl bg-white dark:bg-slate-700 flex items-center justify-center shadow-sm disabled:opacity-30"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-800 p-2 rounded-2xl">
-                <button
-                  onClick={() => onUpdateSlideCount(Math.max(1, project.slideCount - 1))}
-                  disabled={project.slideCount <= 1}
-                  className="w-9 h-9 rounded-xl bg-white dark:bg-slate-700 flex items-center justify-center shadow-sm disabled:opacity-30"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="text-base font-extrabold text-scrl-primary">
-                  {project.slideCount} Slides
-                </span>
-                <button
-                  onClick={() => onUpdateSlideCount(Math.min(10, project.slideCount + 1))}
-                  disabled={project.slideCount >= 10}
-                  className="w-9 h-9 rounded-xl bg-white dark:bg-slate-700 flex items-center justify-center shadow-sm disabled:opacity-30"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
+            )}
+
+            {/* Theme Look Switcher on Mobile */}
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                App Look
+              </span>
+              <LookSwitcher compact />
             </div>
 
             {/* Canvas Background Color */}
@@ -366,7 +439,7 @@ export const Header: React.FC<HeaderProps> = ({
                 Canvas Background Color
               </label>
               <div className="flex items-center gap-2 flex-wrap">
-                {PRESET_BG_COLORS.map((color) => (
+                {bgSwatches.map((color) => (
                   <button
                     key={color}
                     onClick={() => onUpdateBackgroundColor(color)}

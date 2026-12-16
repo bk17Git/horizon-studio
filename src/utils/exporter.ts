@@ -1,16 +1,29 @@
 import JSZip from 'jszip';
-import { ProjectState, ASPECT_RATIOS, Layer, ImageLayer, TextLayer, ShapeLayer } from '../types/scrl';
+import { ProjectState, ASPECT_RATIOS, Layer, ImageLayer, TextLayer, ShapeLayer, getCanvasMetrics } from '../types/scrl';
 import { applyAdjustmentsToCanvas } from './filterEngine';
 import { POLYGON_SHAPES } from './shapes';
 
-// Helper to load image safely
+function enableHighQualitySmoothing(ctx: CanvasRenderingContext2D): void {
+  ctx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in ctx) {
+    ctx.imageSmoothingQuality = 'high';
+  }
+}
+
+// Helper to load and decode multi-megapixel images cleanly before rasterization
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     if (!src.startsWith('data:')) {
       img.crossOrigin = 'anonymous';
     }
-    img.onload = () => resolve(img);
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => undefined).finally(() => resolve(img));
+      } else {
+        resolve(img);
+      }
+    };
     img.onerror = (e) => reject(e);
     img.src = src;
   });
@@ -33,6 +46,7 @@ async function prepareAdjustedImageCanvas(
     const bCtx = buf.getContext('2d');
     if (!bCtx) return null;
 
+    enableHighQualitySmoothing(bCtx);
     if (layer.flipH || layer.flipV) {
       bCtx.translate(layer.flipH ? buf.width : 0, layer.flipV ? buf.height : 0);
       bCtx.scale(layer.flipH ? -1 : 1, layer.flipV ? -1 : 1);
@@ -49,7 +63,8 @@ async function prepareAdjustedImageCanvas(
 }
 
 /**
- * Draw image using CSS object-fit: cover math so exports match the live canvas pixel-for-pixel
+ * Draw image using CSS object-fit: cover math with progressive step-downsampling
+ * when shrinking multi-megapixel photos > 2x, keeping fine details crisp on iOS & Android.
  */
 function drawCoverImage(
   ctx: CanvasRenderingContext2D,
@@ -62,6 +77,8 @@ function drawCoverImage(
   const sw = source.width;
   const sh = source.height;
   if (!sw || !sh || !dw || !dh) return;
+
+  enableHighQualitySmoothing(ctx);
 
   const srcAspect = sw / sh;
   const dstAspect = dw / dh;
@@ -79,7 +96,46 @@ function drawCoverImage(
     sy = (sh - cropH) / 2;
   }
 
-  ctx.drawImage(source, sx, sy, cropW, cropH, dx, dy, dw, dh);
+  let currentSource: HTMLCanvasElement = source;
+  let curSx = sx;
+  let curSy = sy;
+  let curW = cropW;
+  let curH = cropH;
+
+  if (curW > dw * 2 || curH > dh * 2) {
+    const extractW = Math.max(1, Math.round(curW));
+    const extractH = Math.max(1, Math.round(curH));
+    let stepCanvas = document.createElement('canvas');
+    stepCanvas.width = extractW;
+    stepCanvas.height = extractH;
+    const firstCtx = stepCanvas.getContext('2d');
+    if (firstCtx) {
+      enableHighQualitySmoothing(firstCtx);
+      firstCtx.drawImage(currentSource, curSx, curSy, curW, curH, 0, 0, extractW, extractH);
+      currentSource = stepCanvas;
+      curSx = 0;
+      curSy = 0;
+      curW = extractW;
+      curH = extractH;
+
+      while (curW > dw * 2 || curH > dh * 2) {
+        const nextW = Math.max(Math.round(dw), Math.round(curW * 0.5));
+        const nextH = Math.max(Math.round(dh), Math.round(curH * 0.5));
+        const nextCanvas = document.createElement('canvas');
+        nextCanvas.width = nextW;
+        nextCanvas.height = nextH;
+        const nCtx = nextCanvas.getContext('2d');
+        if (!nCtx) break;
+        enableHighQualitySmoothing(nCtx);
+        nCtx.drawImage(currentSource, 0, 0, curW, curH, 0, 0, nextW, nextH);
+        currentSource = nextCanvas;
+        curW = nextW;
+        curH = nextH;
+      }
+    }
+  }
+
+  ctx.drawImage(currentSource, curSx, curSy, curW, curH, dx, dy, dw, dh);
 }
 
 /**
@@ -123,10 +179,10 @@ export async function renderSingleSlideCanvas(
   slideIndex: number,
   imageCache: Map<string, HTMLCanvasElement> = new Map()
 ): Promise<HTMLCanvasElement> {
-  const cfg = ASPECT_RATIOS[project.aspectRatio];
-  const slideWidth = cfg.width;
-  const slideHeight = cfg.height;
-  const totalWidth = slideWidth * project.slideCount;
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    await document.fonts.ready.catch(() => undefined);
+  }
+  const { slideWidth, slideHeight, totalWidth } = getCanvasMetrics(project);
   const slideStart = slideIndex * slideWidth;
   const slideEnd = slideStart + slideWidth;
 
@@ -135,6 +191,7 @@ export async function renderSingleSlideCanvas(
   canvas.height = slideHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not get 2D context for slide export');
+  enableHighQualitySmoothing(ctx);
 
   // Fill background continuous across full panorama coordinate space so gradients flow seamlessly
   ctx.save();
@@ -165,17 +222,17 @@ export async function renderFullPanoramaCanvas(
   project: ProjectState,
   onProgress?: (progress: number, status: string) => void
 ): Promise<HTMLCanvasElement> {
-  const cfg = ASPECT_RATIOS[project.aspectRatio];
-  const slideWidth = cfg.width;
-  const slideHeight = cfg.height;
-  const totalWidth = slideWidth * project.slideCount;
-  const totalHeight = slideHeight;
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    await document.fonts.ready.catch(() => undefined);
+  }
+  const { totalWidth, totalHeight } = getCanvasMetrics(project);
 
   const canvas = document.createElement('canvas');
   canvas.width = totalWidth;
   canvas.height = totalHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not get 2D context for export');
+  enableHighQualitySmoothing(ctx);
 
   onProgress?.(10, 'Rendering background...');
   fillCanvasBackground(ctx, project.backgroundColor || '#ffffff', totalWidth, totalHeight);
@@ -295,6 +352,9 @@ function renderTextLayer(ctx: CanvasRenderingContext2D, layer: TextLayer) {
   const fontSize = layer.fontSize || 32;
   ctx.fillStyle = layer.color || '#000000';
   ctx.font = `${layer.fontStyle === 'italic' ? 'italic ' : ''}${layer.fontWeight || '600'} ${fontSize}px "${layer.fontFamily || 'Inter'}", sans-serif`;
+  if ('letterSpacing' in ctx) {
+    (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${layer.letterSpacing || 0}px`;
+  }
   ctx.textAlign = layer.textAlign || 'left';
   ctx.textBaseline = 'top';
 
@@ -360,6 +420,10 @@ function fillCanvasBackground(
   w: number,
   h: number
 ) {
+  if (bg === 'transparent') {
+    ctx.clearRect(0, 0, w, h);
+    return;
+  }
   if (bg.startsWith('linear-gradient')) {
     const colors = bg.match(/#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)/g);
     if (colors && colors.length >= 2) {
@@ -539,6 +603,112 @@ export interface SlicedSlideOutput {
   filename: string;
   blob: Blob;
   dataUrl: string;
+  width: number;
+  height: number;
+}
+
+export interface InstagramTargetSize {
+  width: number;
+  height: number;
+  resized: boolean;
+}
+
+/**
+ * Compute Instagram's optimal native ingestion width (max 1080px) while preserving exact aspect ratio,
+ * preventing iOS Share Sheet and Android Instagram Share Extensions from forcing double downscaling.
+ */
+export function computeInstagramShareDimensions(
+  width: number,
+  height: number
+): InstagramTargetSize {
+  const safeW = Math.max(1, Math.round(width || 1080));
+  const safeH = Math.max(1, Math.round(height || 1080));
+  if (safeW <= 1080) {
+    return { width: safeW, height: safeH, resized: false };
+  }
+  const scaledH = Math.max(1, Math.round((safeH * 1080) / safeW));
+  return { width: 1080, height: scaledH, resized: true };
+}
+
+/**
+ * Apply subtle luminance-only edge crispness (0.12 strength) so resized photos stay sharp
+ * even after Instagram applies mobile upload re-compression on iOS or Android.
+ */
+export function applyLightOutputSharpen(
+  imgData: ImageData,
+  strength: number = 0.12
+): void {
+  const { width, height, data } = imgData;
+  if (width < 3 || height < 3 || strength <= 0) return;
+
+  const src = new Uint8ClampedArray(data);
+  const stride = width * 4;
+
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const idx = y * stride + x * 4;
+      if (src[idx + 3] === 0) continue;
+
+      const cLum = 0.299 * src[idx] + 0.587 * src[idx + 1] + 0.114 * src[idx + 2];
+      const top = idx - stride;
+      const bot = idx + stride;
+      const lft = idx - 4;
+      const rgt = idx + 4;
+
+      const avgLum =
+        0.25 *
+        ((0.299 * src[top] + 0.587 * src[top + 1] + 0.114 * src[top + 2]) +
+          (0.299 * src[bot] + 0.587 * src[bot + 1] + 0.114 * src[bot + 2]) +
+          (0.299 * src[lft] + 0.587 * src[lft + 1] + 0.114 * src[lft + 2]) +
+          (0.299 * src[rgt] + 0.587 * src[rgt + 1] + 0.114 * src[rgt + 2]));
+
+      const delta = (cLum - avgLum) * strength;
+      data[idx] = Math.min(255, Math.max(0, Math.round(src[idx] + delta)));
+      data[idx + 1] = Math.min(255, Math.max(0, Math.round(src[idx + 1] + delta)));
+      data[idx + 2] = Math.min(255, Math.max(0, Math.round(src[idx + 2] + delta)));
+    }
+  }
+}
+
+/**
+ * Downsample cleanly to Instagram native width (<= 1080px) with progressive smoothing & crispness.
+ */
+function renderInstagramOptimizedCanvas(sourceCanvas: HTMLCanvasElement): HTMLCanvasElement {
+  const target = computeInstagramShareDimensions(sourceCanvas.width, sourceCanvas.height);
+
+  let curCanvas = sourceCanvas;
+  let curW = sourceCanvas.width;
+  let curH = sourceCanvas.height;
+
+  while (curW > target.width * 2) {
+    const nextW = Math.max(target.width, Math.round(curW * 0.5));
+    const nextH = Math.max(target.height, Math.round(curH * 0.5));
+    const step = document.createElement('canvas');
+    step.width = nextW;
+    step.height = nextH;
+    const sCtx = step.getContext('2d');
+    if (!sCtx) break;
+    enableHighQualitySmoothing(sCtx);
+    sCtx.drawImage(curCanvas, 0, 0, nextW, nextH);
+    curCanvas = step;
+    curW = nextW;
+    curH = nextH;
+  }
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = target.width;
+  outCanvas.height = target.height;
+  const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return sourceCanvas;
+
+  enableHighQualitySmoothing(ctx);
+  ctx.drawImage(curCanvas, 0, 0, target.width, target.height);
+
+  const imgData = ctx.getImageData(0, 0, target.width, target.height);
+  applyLightOutputSharpen(imgData, target.resized ? 0.15 : 0.1);
+  ctx.putImageData(imgData, 0, 0);
+
+  return outCanvas;
 }
 
 /**
@@ -546,29 +716,74 @@ export interface SlicedSlideOutput {
  */
 export async function exportIndividualSlides(
   project: ProjectState,
-  onProgress?: (progress: number, status: string) => void
+  onProgress?: (progress: number, status: string) => void,
+  options?: { optimizeForInstagram?: boolean }
 ): Promise<SlicedSlideOutput[]> {
-  const slideCount = project.slideCount;
+  const metrics = getCanvasMetrics(project);
+  const slideCount = metrics.effectiveSlides;
   const results: SlicedSlideOutput[] = [];
   const imageCache = new Map<string, HTMLCanvasElement>();
 
   for (let i = 0; i < slideCount; i++) {
     onProgress?.(
       10 + Math.floor(((i + 1) / slideCount) * 88),
-      `Preparing slide ${i + 1} of ${slideCount}...`
+      metrics.isDirectPhoto ? 'Rendering HD photo...' : `Preparing slide ${i + 1} of ${slideCount}...`
     );
-    const slideCanvas = await renderSingleSlideCanvas(project, i, imageCache);
+    const rawSlideCanvas = await renderSingleSlideCanvas(project, i, imageCache);
+    const outputCanvas = options?.optimizeForInstagram
+      ? renderInstagramOptimizedCanvas(rawSlideCanvas)
+      : rawSlideCanvas;
+
     const blob = await new Promise<Blob>((resolve) => {
-      slideCanvas.toBlob((b) => resolve(b!), 'image/jpeg', 0.95);
+      outputCanvas.toBlob((b) => resolve(b!), 'image/jpeg', 0.95);
     });
     results.push({
       index: i + 1,
-      filename: `Horizon_Slide_${i + 1}_of_${slideCount}.jpg`,
+      filename: metrics.isDirectPhoto
+        ? `Horizon_Photo_${Date.now()}.jpg`
+        : `Horizon_Slide_${i + 1}_of_${slideCount}.jpg`,
       blob,
-      dataUrl: slideCanvas.toDataURL('image/jpeg', 0.85),
+      dataUrl: outputCanvas.toDataURL('image/jpeg', 0.88),
+      width: outputCanvas.width,
+      height: outputCanvas.height,
     });
   }
 
-  onProgress?.(100, `All ${slideCount} slides ready!`);
+  onProgress?.(100, metrics.isDirectPhoto ? 'Photo ready!' : `All ${slideCount} slides ready!`);
   return results;
+}
+
+/**
+ * Render Direct Photo Mode output as either high-quality JPEG or alpha-transparent PNG
+ * (preserving transparency automatically when Chroma Key is enabled on a default background).
+ */
+export async function exportDirectPhoto(
+  project: ProjectState,
+  format: 'jpeg' | 'png' = 'jpeg',
+  onProgress?: (progress: number, status: string) => void
+): Promise<SlicedSlideOutput> {
+  const hasChromaKey = project.layers.some(
+    (l) => l.type === 'image' && l.visible !== false && l.adjustments?.chromaKeyEnabled
+  );
+  const renderProject: ProjectState =
+    format === 'png' && hasChromaKey && project.backgroundColor === '#ffffff'
+      ? { ...project, backgroundColor: 'transparent' }
+      : project;
+
+  const canvas = await renderFullPanoramaCanvas(renderProject, onProgress);
+  const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+  const ext = format === 'png' ? 'png' : 'jpg';
+
+  const blob = await new Promise<Blob>((resolve) => {
+    canvas.toBlob((b) => resolve(b!), mime, format === 'png' ? undefined : 0.95);
+  });
+
+  return {
+    index: 1,
+    filename: `Horizon_Photo_${Date.now()}.${ext}`,
+    blob,
+    dataUrl: canvas.toDataURL(mime, format === 'png' ? undefined : 0.9),
+    width: canvas.width,
+    height: canvas.height,
+  };
 }

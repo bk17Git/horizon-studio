@@ -19,21 +19,24 @@ export function sanitizeAspectRatio(
 }
 
 /**
- * Clamp slide count strictly within [1..10], falling back on NaN/non-finite input.
+ * Clamp slide count within [0..10] (where 0 = Direct Photo Mode), falling back on negative/NaN input.
  */
 export function sanitizeSlideCount(
   raw: string | number | null | undefined,
   fallback: number = 1
 ): number {
-  const parsed = typeof raw === 'number' ? raw : Number(raw);
-  if (!Number.isFinite(parsed) || parsed < 1) {
-    return Math.min(10, Math.max(1, fallback));
+  if (raw === null || raw === undefined || raw === '') {
+    return Math.min(10, Math.max(0, fallback));
   }
-  return Math.min(10, Math.max(1, Math.round(parsed)));
+  const parsed = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return Math.min(10, Math.max(0, fallback));
+  }
+  return Math.min(10, Math.max(0, Math.round(parsed)));
 }
 
 /**
- * Allow only safe CSS hex colors, rgb()/rgba(), or constrained linear-gradient() values.
+ * Allow only safe CSS hex colors, rgb()/rgba(), 'transparent', or constrained linear-gradient() values.
  * Blocks url(...), expression(...), semicolons, braces, and HTML characters from query params.
  */
 export function sanitizeBackground(
@@ -44,6 +47,7 @@ export function sanitizeBackground(
   const trimmed = raw.trim();
   if (trimmed.length > 180) return fallback;
   const lower = trimmed.toLowerCase();
+  if (lower === 'transparent') return 'transparent';
   if (
     lower.includes('url(') ||
     lower.includes('expression(') ||
@@ -58,7 +62,7 @@ export function sanitizeBackground(
 }
 
 /**
- * Validate untrusted localStorage ProjectState snapshots before hydrating the Editor.
+ * Validate untrusted localStorage / IndexedDB ProjectState snapshots before hydrating the Editor.
  */
 export function isSafeProjectState(candidate: unknown): candidate is ProjectState {
   if (!candidate || typeof candidate !== 'object') return false;
@@ -67,7 +71,13 @@ export function isSafeProjectState(candidate: unknown): candidate is ProjectStat
   if (!p.aspectRatio || !Object.prototype.hasOwnProperty.call(ASPECT_RATIOS, p.aspectRatio)) {
     return false;
   }
-  if (typeof p.slideCount !== 'number' || !Number.isFinite(p.slideCount) || p.slideCount < 1 || p.slideCount > 10) {
+  if (typeof p.slideCount !== 'number' || !Number.isFinite(p.slideCount) || p.slideCount < 0 || p.slideCount > 10) {
+    return false;
+  }
+  if (p.canvasWidth !== undefined && (typeof p.canvasWidth !== 'number' || !Number.isFinite(p.canvasWidth) || p.canvasWidth < 1 || p.canvasWidth > 8192)) {
+    return false;
+  }
+  if (p.canvasHeight !== undefined && (typeof p.canvasHeight !== 'number' || !Number.isFinite(p.canvasHeight) || p.canvasHeight < 1 || p.canvasHeight > 8192)) {
     return false;
   }
   if (!Array.isArray(p.layers)) return false;

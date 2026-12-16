@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <defs>
+    <radialGradient id="voidCore" cx="50%" cy="48%" r="68%">
+      <stop offset="0%" stop-color="#1D761C" stop-opacity="0.7"/>
+      <stop offset="35%" stop-color="#152416" stop-opacity="0.85"/>
+      <stop offset="80%" stop-color="#070a08"/>
+      <stop offset="100%" stop-color="#050606"/>
+    </radialGradient>
+    <radialGradient id="riftFlare" cx="50%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#d1fae5"/>
+      <stop offset="18%" stop-color="#4ade80"/>
+      <stop offset="48%" stop-color="#1D761C" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#050606" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steelShard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DBD8CC" stop-opacity="0.75"/>
+      <stop offset="45%" stop-color="#585855" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0b100c"/>
+    </linearGradient>
+    <filter id="riftGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="28" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1080" height="1350" fill="url(#voidCore)"/>
+
+  <!-- Shattered Cosmic Stone Plates -->
+  <g fill="#070908" stroke="#585855" stroke-width="1.5" stroke-opacity="0.38">
+    <polygon points="0,0 440,0 320,310 0,470"/>
+    <polygon points="1080,0 650,0 740,340 1080,450"/>
+    <polygon points="0,1350 0,880 350,980 420,1350"/>
+    <polygon points="1080,1350 1080,860 725,990 640,1350"/>
+    <polygon points="0,510 265,435 305,745 0,835"/>
+    <polygon points="1080,490 815,435 775,750 1080,825"/>
+  </g>
+
+  <!-- Central Emerald Multiverse Incursion -->
+  <ellipse cx="540" cy="645" rx="340" ry="440" fill="url(#riftFlare)" filter="url(#riftGlow)" opacity="0.88"/>
+
+  <!-- Fractured Rift Lightning Arcs -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#riftGlow)">
+    <path d="M540 90 L515 280 L575 390 L495 535 L560 660 L490 825 L555 1010 L535 1265" stroke="#4ade80" stroke-width="8"/>
+    <path d="M540 90 L515 280 L575 390 L495 535 L560 660 L490 825 L555 1010 L535 1265" stroke="#ecfdf5" stroke-width="3"/>
+    <path d="M540 450 L370 340 L235 365 L120 265" stroke="#22c55e" stroke-width="4"/>
+    <path d="M540 520 L710 385 L845 365 L955 245" stroke="#22c55e" stroke-width="4"/>
+    <path d="M530 745 L350 865 L195 855 L95 965" stroke="#1D761C" stroke-width="4"/>
+    <path d="M545 775 L745 875 L885 865 L985 985" stroke="#1D761C" stroke-width="4"/>
+  </g>
+
+  <!-- Metallic Rift Debris Shards -->
+  <g fill="url(#steelShard)" stroke="#DBD8CC" stroke-opacity="0.3" stroke-width="1">
+    <polygon points="340,260 390,235 375,295"/>
+    <polygon points="735,280 785,250 760,315"/>
+    <polygon points="275,650 325,620 305,695"/>
+    <polygon points="795,625 840,660 770,690"/>
+    <polygon points="390,1040 435,1010 420,1075"/>
+    <polygon points="685,1030 735,1055 690,1095"/>
+  </g>
+
+  <!-- Subtle Bronze & Emerald Floating Embers -->
+  <g fill="#B07D37" opacity="0.85">
+    <circle cx="420" cy="495" r="3"/>
+    <circle cx="670" cy="560" r="3.5"/>
+    <circle cx="460" cy="830" r="2.5"/>
+    <circle cx="635" cy="790" r="3"/>
+    <circle cx="520" cy="1125" r="3"/>
+  </g>
+  <g fill="#4ade80" opacity="0.9">
+    <circle cx="485" cy="310" r="3"/>
+    <circle cx="620" cy="335" r="2.5"/>
+    <circle cx="385" cy="610" r="3.5"/>
+    <circle cx="705" cy="655" r="3"/>
+  </g>
+
+  <rect x="28" y="28" width="1024" height="1294" rx="8" fill="none" stroke="#1D761C" stroke-opacity="0.45" stroke-width="1.5"/>
+</svg>

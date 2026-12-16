@@ -1,8 +1,16 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { ProjectState, ASPECT_RATIOS, Layer, ImageLayer, TextLayer, ShapeLayer } from '../../types/scrl';
+import {
+  ProjectState,
+  Layer,
+  ImageLayer,
+  TextLayer,
+  ShapeLayer,
+  getCanvasMetrics,
+} from '../../types/scrl';
 import { LiveLutImage } from './LiveLutImage';
 import { ShapeGraphic } from './ShapeGraphic';
 import { sampleCoverColorAtLayerPoint } from '../../utils/filterEngine';
+import { readImageFileAsset } from '../../platform/media';
 import {
   Plus,
   Trash2,
@@ -53,6 +61,7 @@ interface PanoramaCanvasProps {
   isChromaPicking?: boolean;
   onPickChromaColor?: (layerId: string, hex: string) => void;
   onCancelChromaPick?: () => void;
+  onAddDirectImage?: (src: string, width: number, height: number) => void;
 }
 
 export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
@@ -73,19 +82,24 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
   isChromaPicking = false,
   onPickChromaColor,
   onCancelChromaPick,
+  onAddDirectImage,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasBoxRef = useRef<HTMLDivElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
+  const directUploadInputRef = useRef<HTMLInputElement>(null);
   const [showSafeGrid, setShowSafeGrid] = useState(false);
   const [compareOriginal, setCompareOriginal] = useState(false);
   const [isOverviewMode, setIsOverviewMode] = useState(false);
 
-  const cfg = ASPECT_RATIOS[project.aspectRatio];
-  const slideWidth = cfg.width;
-  const slideHeight = cfg.height;
-  const totalWidth = slideWidth * project.slideCount;
-  const totalHeight = slideHeight;
+  const {
+    isDirectPhoto,
+    slideWidth,
+    slideHeight,
+    totalWidth,
+    totalHeight,
+    effectiveSlides,
+  } = getCanvasMetrics(project);
 
   // Zoom and pan state
   const [scale, setScale] = useState(0.45);
@@ -118,7 +132,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
   const scrollToSlide = useCallback(
     (slideIndex: number) => {
       if (!containerRef.current) return;
-      const safeIndex = Math.min(project.slideCount - 1, Math.max(0, slideIndex));
+      const safeIndex = Math.min(effectiveSlides - 1, Math.max(0, slideIndex));
       setCurrentSlide(safeIndex);
       onActiveSlideChange?.(safeIndex);
       const targetX = safeIndex * slideWidth * scale;
@@ -129,7 +143,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
         behavior: 'smooth',
       });
     },
-    [project.slideCount, slideWidth, scale, onActiveSlideChange]
+    [effectiveSlides, slideWidth, scale, onActiveSlideChange]
   );
 
   const handleContainerScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -139,7 +153,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
     if (slidePixelW > 0) {
       const centerScroll = scrollLeft + containerW / 2 - slidePixelW / 2;
       const idx = Math.min(
-        project.slideCount - 1,
+        effectiveSlides - 1,
         Math.max(0, Math.round(centerScroll / slidePixelW))
       );
       if (idx !== currentSlide) {
@@ -152,7 +166,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
   const handleFitToSlide = useCallback(
     (layer: Layer) => {
       const targetSlide = Math.min(
-        project.slideCount - 1,
+        effectiveSlides - 1,
         Math.max(0, Math.floor((layer.x + layer.width / 2) / slideWidth))
       );
       onUpdateLayer(
@@ -166,7 +180,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
         true
       );
     },
-    [project.slideCount, slideWidth, slideHeight, onUpdateLayer]
+    [effectiveSlides, slideWidth, slideHeight, onUpdateLayer]
   );
 
   const dragRef = useRef<{
@@ -209,11 +223,11 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
   );
 
   useEffect(() => {
-    if (currentSlide >= project.slideCount) {
-      setCurrentSlide(Math.max(0, project.slideCount - 1));
+    if (currentSlide >= effectiveSlides) {
+      setCurrentSlide(Math.max(0, effectiveSlides - 1));
     }
     fitToScreen();
-  }, [project.aspectRatio, project.slideCount, fitToScreen, currentSlide]);
+  }, [project.aspectRatio, project.slideCount, project.canvasWidth, project.canvasHeight, effectiveSlides, fitToScreen, currentSlide]);
 
   // Re-fit smoothly on phone rotation, browser address bar show/hide, or sidebar toggle
   useEffect(() => {
@@ -557,26 +571,28 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
         let snapY: { pos: number; label: string } | undefined;
 
         const SNAP_DIST = 16;
+        const curEffectiveSlides = curProject.slideCount === 0 ? 1 : Math.min(10, Math.max(1, curProject.slideCount));
+        const curDirect = curProject.slideCount === 0;
 
-        for (let i = 0; i <= curProject.slideCount; i++) {
+        for (let i = 0; i <= curEffectiveSlides; i++) {
           const divX = i * curSlideWidth;
           if (Math.abs(newX - divX) < SNAP_DIST) {
             newX = divX;
-            snapX = { pos: divX, label: i === 0 ? 'Start' : i === curProject.slideCount ? 'End' : `Slide ${i} Seam` };
+            snapX = { pos: divX, label: i === 0 ? 'Start' : i === curEffectiveSlides ? 'End' : `Slide ${i} Seam` };
           } else if (Math.abs(newX + layer.width - divX) < SNAP_DIST) {
             newX = divX - layer.width;
-            snapX = { pos: divX, label: `Slide ${i} Boundary` };
+            snapX = { pos: divX, label: curDirect ? 'Right Edge' : `Slide ${i} Boundary` };
           } else if (Math.abs(newX + layer.width / 2 - divX) < SNAP_DIST) {
             newX = divX - layer.width / 2;
-            snapX = { pos: divX, label: `Slide ${i} Seam Center` };
+            snapX = { pos: divX, label: curDirect ? 'Edge' : `Slide ${i} Seam Center` };
           }
         }
 
-        for (let i = 0; i < curProject.slideCount; i++) {
+        for (let i = 0; i < curEffectiveSlides; i++) {
           const slideMidX = i * curSlideWidth + curSlideWidth / 2;
           if (Math.abs(newX + layer.width / 2 - slideMidX) < SNAP_DIST) {
             newX = slideMidX - layer.width / 2;
-            snapX = { pos: slideMidX, label: `Slide ${i + 1} Center` };
+            snapX = { pos: slideMidX, label: curDirect ? 'Center X' : `Slide ${i + 1} Center` };
           }
         }
 
@@ -678,96 +694,151 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
       }
     };
 
+    const handleGestureInterruption = () => {
+      const drag = dragRef.current;
+      if (drag) {
+        if (drag.capturedTarget && drag.pointerId !== undefined) {
+          try {
+            drag.capturedTarget.releasePointerCapture(drag.pointerId);
+          } catch {}
+        }
+        if (drag.hasMoved) {
+          onCommitRef.current?.();
+        }
+        dragRef.current = null;
+        setActiveSnapGuides({});
+      }
+
+      if (touchStateRef.current) {
+        if (touchStateRef.current.mode === 'layer' && touchStateRef.current.hasChanged) {
+          onCommitRef.current?.();
+        }
+        touchStateRef.current = null;
+      }
+
+      if (isPanningRef.current) {
+        isPanningRef.current = false;
+        setIsPanning(false);
+      }
+    };
+
+    const handleVisibilityInterrupt = () => {
+      if (document.visibilityState === 'hidden') {
+        handleGestureInterruption();
+      }
+    };
+
     window.addEventListener('pointermove', onWindowPointerMove);
     window.addEventListener('pointerup', onWindowPointerUp);
     window.addEventListener('pointercancel', onWindowPointerUp);
+    window.addEventListener('blur', handleGestureInterruption);
+    document.addEventListener('visibilitychange', handleVisibilityInterrupt);
     return () => {
       window.removeEventListener('pointermove', onWindowPointerMove);
       window.removeEventListener('pointerup', onWindowPointerUp);
       window.removeEventListener('pointercancel', onWindowPointerUp);
+      window.removeEventListener('blur', handleGestureInterruption);
+      document.removeEventListener('visibilitychange', handleVisibilityInterrupt);
     };
   }, []);
 
   return (
     <div className="flex flex-col flex-1 h-full overflow-hidden relative">
       {/* Top Slide Navigator & Canvas Sub-Header Bar (clean, docked, zero-overlap) */}
-      <div className="w-full flex items-center justify-between px-2.5 sm:px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shrink-0 z-20 transition-colors gap-1.5">
-        {/* Left: Slide Selector & Step Navigator */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <span className="text-[11px] sm:text-xs font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-scrl-primary inline-block" />
-            <span>
-              {currentSlide + 1}/{project.slideCount}
+      <div
+        data-doomsday-surface="panel"
+        className="w-full flex items-center justify-between px-2.5 sm:px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shrink-0 z-20 transition-colors gap-1.5"
+      >
+        {isDirectPhoto ? (
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-scrl-light dark:bg-scrl-dark/40 text-scrl-primary dark:text-scrl-accent text-[11px] sm:text-xs font-extrabold shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-scrl-primary inline-block" />
+              <span>Direct Photo</span>
             </span>
-          </span>
-          <div className="flex items-center gap-0.5">
-            <button
-              onClick={() => scrollToSlide(currentSlide - 1)}
-              disabled={currentSlide === 0}
-              title="Previous Slide"
-              className="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 disabled:opacity-20 transition-colors"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => scrollToSlide(currentSlide + 1)}
-              disabled={currentSlide >= project.slideCount - 1}
-              title="Next Slide"
-              className="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 disabled:opacity-20 transition-colors"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            <span className="text-[11px] font-mono text-slate-400 truncate hidden min-[420px]:inline">
+              {slideWidth} × {slideHeight} px · No Slides
+            </span>
           </div>
-        </div>
+        ) : (
+          <>
+            {/* Left: Slide Selector & Step Navigator */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <span className="text-[11px] sm:text-xs font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-scrl-primary inline-block" />
+                <span>
+                  {currentSlide + 1}/{project.slideCount}
+                </span>
+              </span>
+              <div className="flex items-center gap-0.5">
+                <button
+                  onClick={() => scrollToSlide(currentSlide - 1)}
+                  disabled={currentSlide === 0}
+                  title="Previous Slide"
+                  className="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 disabled:opacity-20 transition-colors"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => scrollToSlide(currentSlide + 1)}
+                  disabled={currentSlide >= project.slideCount - 1}
+                  title="Next Slide"
+                  className="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 disabled:opacity-20 transition-colors"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
 
-        {/* Center: Direct Slide Jump Pills + Clearly Visible Add / Delete Slide Actions */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 min-w-0">
-          {Array.from({ length: project.slideCount }).map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => {
-                setIsOverviewMode(false);
-                scrollToSlide(idx);
-              }}
-              title={`Scroll directly to Slide ${idx + 1}`}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shrink-0 ${
-                currentSlide === idx
-                  ? 'bg-scrl-primary text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              Slide {idx + 1}
-            </button>
-          ))}
-          {project.slideCount < 10 && (
-            <button
-              onClick={() => onAddSlide('right')}
-              data-action="add-slide"
-              title="Add another slide (Turn into a multi-slide carousel)"
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-scrl-light dark:bg-scrl-dark/40 text-scrl-primary dark:text-scrl-accent border border-scrl-primary/25 hover:bg-scrl-primary hover:text-white transition-all text-[11px] font-bold shrink-0 active:scale-95"
-            >
-              <Plus className="w-3 h-3" />
-              <span>Add Slide</span>
-            </button>
-          )}
-          {onDeleteSlide && project.slideCount > 1 && (
-            <button
-              onClick={() => onDeleteSlide(currentSlide)}
-              data-action="delete-slide"
-              title={`Delete Slide ${currentSlide + 1}`}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-500 hover:text-white transition-all text-[11px] font-bold shrink-0 active:scale-95"
-            >
-              <Trash2 className="w-3 h-3" />
-              <span className="sm:hidden">Delete</span>
-              <span className="hidden sm:inline">Delete Slide</span>
-            </button>
-          )}
-        </div>
+            {/* Center: Direct Slide Jump Pills + Clearly Visible Add / Delete Slide Actions */}
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 min-w-0">
+              {Array.from({ length: project.slideCount }).map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    setIsOverviewMode(false);
+                    scrollToSlide(idx);
+                  }}
+                  title={`Scroll directly to Slide ${idx + 1}`}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shrink-0 ${
+                    currentSlide === idx
+                      ? 'bg-scrl-primary text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  Slide {idx + 1}
+                </button>
+              ))}
+              {project.slideCount < 10 && (
+                <button
+                  onClick={() => onAddSlide('right')}
+                  data-action="add-slide"
+                  title="Add another slide (Turn into a multi-slide carousel)"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-scrl-light dark:bg-scrl-dark/40 text-scrl-primary dark:text-scrl-accent border border-scrl-primary/25 hover:bg-scrl-primary hover:text-white transition-all text-[11px] font-bold shrink-0 active:scale-95"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Slide</span>
+                </button>
+              )}
+              {onDeleteSlide && project.slideCount > 1 && (
+                <button
+                  onClick={() => onDeleteSlide(currentSlide)}
+                  data-action="delete-slide"
+                  title={`Delete Slide ${currentSlide + 1}`}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 hover:bg-rose-500 hover:text-white transition-all text-[11px] font-bold shrink-0 active:scale-95"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span className="sm:hidden">Delete</span>
+                  <span className="hidden sm:inline">Delete Slide</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
 
         {/* Right: Overview Toggle, Safe Grid, Scale & Fit */}
         <div className="flex items-center gap-1 shrink-0">
           {/* Mobile Panorama All-Slides Overview Toggle */}
-          {project.slideCount > 1 && (
+          {!isDirectPhoto && project.slideCount > 1 && (
             <button
               onClick={() => {
                 const next = !isOverviewMode;
@@ -836,6 +907,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
       {/* Floating Action Menu for Selected Layer (Docked cleanly OUTSIDE containerRef so it NEVER scrolls offscreen!) */}
       {selectedLayer && !isChromaPicking && (
         <div
+          data-doomsday-chrome
           onClick={(e) => e.stopPropagation()}
           className="absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-40 max-w-[96vw] overflow-x-auto scrollbar-none flex items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-tool border border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-1.5 sm:py-2 gap-1.5 sm:gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 animate-in fade-in slide-in-from-top-2 duration-150 transition-colors shrink-0"
         >
@@ -872,25 +944,19 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => {
+                onChange={async (e) => {
                   const file = e.target.files?.[0];
-                  if (!file || !selectedLayer || !file.type.startsWith('image/')) return;
-                  const reader = new FileReader();
-                  reader.onload = (ev) => {
-                    const src = ev.target?.result as string;
-                    if (!src || !src.startsWith('data:image/')) return;
-                    const img = new Image();
-                    img.onload = () => {
-                      onUpdateLayer(selectedLayer.id, {
-                        src,
-                        originalWidth: img.naturalWidth || selectedLayer.width,
-                        originalHeight: img.naturalHeight || selectedLayer.height,
-                      });
-                    };
-                    img.src = src;
-                  };
-                  reader.readAsDataURL(file);
+                  const targetLayer = selectedLayer;
                   e.target.value = '';
+                  if (!file || !targetLayer) return;
+                  const asset = await readImageFileAsset(file);
+                  if (asset) {
+                    onUpdateLayer(targetLayer.id, {
+                      src: asset.src,
+                      originalWidth: asset.width || targetLayer.width,
+                      originalHeight: asset.height || targetLayer.height,
+                    });
+                  }
                 }}
               />
               <button
@@ -1093,6 +1159,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
       {/* Main Scrollable Canvas Workspace (native momentum panning on mobile background!) */}
       <div
         ref={containerRef}
+        data-doomsday-surface="canvas"
         onScroll={handleContainerScroll}
         onWheel={handleWheel}
         onTouchStart={handleTouchStart}
@@ -1109,7 +1176,10 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
         }}
       >
         {/* Desktop-only secondary Zoom toolbar */}
-        <div className="hidden sm:flex fixed bottom-6 right-6 z-30 items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-tool border border-slate-200 dark:border-slate-800 px-3 py-1.5 gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
+        <div
+          data-doomsday-chrome
+          className="hidden sm:flex fixed bottom-6 right-6 z-30 items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-tool border border-slate-200 dark:border-slate-800 px-3 py-1.5 gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors"
+        >
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -1136,7 +1206,10 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
         </div>
 
         {/* Desktop Canvas Help Hint */}
-        <div className="hidden lg:flex fixed bottom-6 left-96 z-20 items-center gap-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/80 dark:border-slate-800 px-3.5 py-1.5 rounded-full text-[11px] text-slate-500 dark:text-slate-400 font-medium shadow-sm transition-colors">
+        <div
+          data-doomsday-chrome
+          className="hidden lg:flex fixed bottom-6 left-96 z-20 items-center gap-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/80 dark:border-slate-800 px-3.5 py-1.5 rounded-full text-[11px] text-slate-500 dark:text-slate-400 font-medium shadow-sm transition-colors"
+        >
           <span>
             <kbd className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 font-mono text-[10px] text-slate-700 dark:text-slate-300">
               Space
@@ -1168,18 +1241,21 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
             }
           }}
         >
-          {/* Left Add Slide Button (desktop) */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onAddSlide('left');
-            }}
-            title="Add Slide to Left"
-            className="hidden sm:flex flex-col items-center justify-center w-8 md:w-10 h-24 md:h-32 mr-3 rounded-xl md:rounded-2xl bg-white/80 dark:bg-slate-900/80 hover:bg-scrl-primary hover:text-white dark:hover:bg-scrl-primary text-scrl-primary dark:text-scrl-accent border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-200 shrink-0"
-          >
-            <Plus className="w-4 md:w-5 h-4 md:h-5 group-hover:scale-110 transition-transform" />
-            <span className="text-[9px] md:text-[10px] font-bold mt-1 uppercase tracking-wider">Add</span>
-          </button>
+          {/* Left Add Slide Button (desktop, Carousel Mode only) */}
+          {!isDirectPhoto && (
+            <button
+              data-doomsday-chrome
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddSlide('left');
+              }}
+              title="Add Slide to Left"
+              className="hidden sm:flex flex-col items-center justify-center w-8 md:w-10 h-24 md:h-32 mr-3 rounded-xl md:rounded-2xl bg-white/80 dark:bg-slate-900/80 hover:bg-scrl-primary hover:text-white dark:hover:bg-scrl-primary text-scrl-primary dark:text-scrl-accent border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-200 shrink-0"
+            >
+              <Plus className="w-4 md:w-5 h-4 md:h-5 group-hover:scale-110 transition-transform" />
+              <span className="text-[9px] md:text-[10px] font-bold mt-1 uppercase tracking-wider">Add</span>
+            </button>
+          )}
 
           {/* Outer Interactive Canvas Frame (overflow-visible so handles NEVER clip at slide boundaries!) */}
           <div
@@ -1231,11 +1307,50 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
                   </div>
                 )}
 
-                {/* Slide Divider Seams */}
-                {Array.from({ length: project.slideCount }).map((_, idx) => (
+                {/* Empty Direct Photo Prompt (when 0 slides & 0 layers yet) */}
+                {isDirectPhoto && project.layers.length === 0 && (
+                  <div
+                    className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center z-20"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      ref={directUploadInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file || !onAddDirectImage) return;
+                        const asset = await readImageFileAsset(file);
+                        if (asset) onAddDirectImage(asset.src, asset.width, asset.height);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      data-action="canvas-pick-direct-photo"
+                      onClick={() => directUploadInputRef.current?.click()}
+                      style={{ transform: `scale(${Math.min(2.2, 1 / Math.max(0.25, scale))})` }}
+                      className="flex flex-col items-center gap-2.5 px-6 py-5 rounded-3xl border-2 border-dashed border-scrl-primary/50 bg-white/90 dark:bg-slate-900/90 hover:border-scrl-primary shadow-xl transition-all"
+                    >
+                      <ImagePlus className="w-8 h-8 text-scrl-primary" />
+                      <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        Choose Photo From Gallery
+                      </span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        Canvas resizes automatically to your photo
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Slide Divider Seams & Rule-of-Thirds Safe Grid */}
+                {Array.from({ length: effectiveSlides }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="absolute top-0 pointer-events-none h-full border-r-2 border-dashed border-scrl-primary/40"
+                    className={`absolute top-0 pointer-events-none h-full ${
+                      !isDirectPhoto ? 'border-r-2 border-dashed border-scrl-primary/40' : ''
+                    }`}
                     style={{
                       left: `${idx * slideWidth}px`,
                       width: `${slideWidth}px`,
@@ -1390,6 +1505,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
                               backgroundColor: (layer as TextLayer).backgroundColor || 'transparent',
                               borderRadius: `${(layer as TextLayer).borderRadius || 0}px`,
                               padding: `${(layer as TextLayer).backgroundPadding || 0}px`,
+                              whiteSpace: 'pre-wrap',
                             }}
                           >
                             {(layer as TextLayer).text}
@@ -1490,39 +1606,42 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
             )}
           </div>
 
-          {/* Right Add / Delete Slide Stack (desktop) */}
-          <div className="hidden sm:flex flex-col items-center gap-2 ml-3 shrink-0">
-            {project.slideCount < 10 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAddSlide('right');
-                }}
-                title="Add Slide to Right"
-                className="flex flex-col items-center justify-center w-10 md:w-12 h-20 md:h-24 rounded-xl md:rounded-2xl bg-white/85 dark:bg-slate-900/85 hover:bg-scrl-primary hover:text-white dark:hover:bg-scrl-primary text-scrl-primary dark:text-scrl-accent border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-200"
-              >
-                <Plus className="w-4 md:w-5 h-4 md:h-5" />
-                <span className="text-[9px] font-bold mt-1 uppercase tracking-wider leading-tight text-center">
-                  Add
-                  <br />
-                  Slide
-                </span>
-              </button>
-            )}
-            {onDeleteSlide && project.slideCount > 1 && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDeleteSlide(currentSlide);
-                }}
-                title={`Delete Slide ${currentSlide + 1}`}
-                className="flex flex-col items-center justify-center w-10 md:w-12 h-14 rounded-xl md:rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 shadow-sm transition-all duration-200"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span className="text-[8px] font-bold mt-0.5 uppercase tracking-wider">Del</span>
-              </button>
-            )}
-          </div>
+          {/* Right Add / Delete Slide Stack (desktop, Carousel Mode only) */}
+          {!isDirectPhoto && (
+            <div className="hidden sm:flex flex-col items-center gap-2 ml-3 shrink-0">
+              {project.slideCount < 10 && (
+                <button
+                  data-doomsday-chrome
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAddSlide('right');
+                  }}
+                  title="Add Slide to Right"
+                  className="flex flex-col items-center justify-center w-10 md:w-12 h-20 md:h-24 rounded-xl md:rounded-2xl bg-white/85 dark:bg-slate-900/85 hover:bg-scrl-primary hover:text-white dark:hover:bg-scrl-primary text-scrl-primary dark:text-scrl-accent border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-200"
+                >
+                  <Plus className="w-4 md:w-5 h-4 md:h-5" />
+                  <span className="text-[9px] font-bold mt-1 uppercase tracking-wider leading-tight text-center">
+                    Add
+                    <br />
+                    Slide
+                  </span>
+                </button>
+              )}
+              {onDeleteSlide && project.slideCount > 1 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDeleteSlide(currentSlide);
+                  }}
+                  title={`Delete Slide ${currentSlide + 1}`}
+                  className="flex flex-col items-center justify-center w-10 md:w-12 h-14 rounded-xl md:rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 shadow-sm transition-all duration-200"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span className="text-[8px] font-bold mt-0.5 uppercase tracking-wider">Del</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
