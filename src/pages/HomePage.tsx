@@ -389,7 +389,7 @@ export const HomePage: React.FC = () => {
               <span className="hidden sm:inline">Help</span>
             </button>
 
-            {/* Account / Cloud Draft Sync */}
+            {/* Account */}
             <AuthButton />
 
             {/* Dark / Light Theme Toggle */}

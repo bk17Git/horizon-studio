@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { fetchCloudProjectCount } from '../../platform/auth';
-import { X, CloudUpload, LogOut, Trash2, CheckCircle2, AlertCircle, User } from 'lucide-react';
+import { loadSavedProjects } from '../../utils/storage';
+import { loadSavedVideoProjects } from '../../utils/videoStorage';
+import { X, HardDrive, LogOut, Trash2, AlertCircle, User } from 'lucide-react';
 
 export const AccountSheet: React.FC = () => {
   const {
@@ -12,21 +13,21 @@ export const AccountSheet: React.FC = () => {
     closeAccountSheet,
     signOut,
     deleteAccount,
-    syncLocalDrafts,
   } = useAuth();
   const { isDoomsday } = useTheme();
 
-  const [cloudCount, setCloudCount] = useState<number | null>(null);
-  const [syncing, setSyncing] = useState(false);
+  const [localDraftCount, setLocalDraftCount] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!showAccountSheet || !user?.id) return;
-    setFeedback(null);
+    setErrorMsg(null);
     setConfirmDelete(false);
-    fetchCloudProjectCount(user.id).then(setCloudCount);
+    Promise.all([loadSavedProjects(), loadSavedVideoProjects()])
+      .then(([photos, videos]) => setLocalDraftCount(photos.length + videos.length))
+      .catch(() => setLocalDraftCount(0));
   }, [showAccountSheet, user?.id]);
 
   if (!showAccountSheet || !user) return null;
@@ -42,26 +43,13 @@ export const AccountSheet: React.FC = () => {
       ? user.user_metadata.avatar_url
       : null;
 
-  const handleSync = async () => {
-    setSyncing(true);
-    setFeedback(null);
-    const res = await syncLocalDrafts();
-    setSyncing(false);
-    if (res.ok) {
-      setFeedback({ type: 'ok', text: `Synced ${res.syncedCount} local draft(s) to cloud.` });
-      fetchCloudProjectCount(user.id).then(setCloudCount);
-    } else {
-      setFeedback({ type: 'err', text: res.error || 'Sync failed.' });
-    }
-  };
-
   const handleDelete = async () => {
     setDeleting(true);
-    setFeedback(null);
+    setErrorMsg(null);
     const res = await deleteAccount();
     setDeleting(false);
     if (!res.ok) {
-      setFeedback({ type: 'err', text: res.error || 'Could not delete account yet.' });
+      setErrorMsg(res.error || 'Could not delete account yet.');
     }
   };
 
@@ -102,37 +90,27 @@ export const AccountSheet: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 mb-4 flex items-center justify-between text-xs">
-          <span className="font-semibold text-slate-600 dark:text-slate-300">Cloud Drafts</span>
-          <span className="font-mono font-bold">{cloudCount === null ? '...' : cloudCount}</span>
+        <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 mb-4 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+              <HardDrive className="w-3.5 h-3.5 text-[#0492c2]" />
+              Stored on This Device
+            </span>
+            <span className="font-mono font-bold">{localDraftCount === null ? '...' : localDraftCount}</span>
+          </div>
+          <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+            Your photos, videos, and drafts stay only on your device and are never uploaded to our cloud. Keep your own copies—if you delete local files or clear browser data, they cannot be recovered.
+          </p>
         </div>
 
-        {feedback && (
-          <div
-            className={`mb-4 flex items-start gap-2 p-3 rounded-xl border text-xs ${
-              feedback.type === 'ok'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300'
-            }`}
-          >
-            {feedback.type === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-            <span>{feedback.text}</span>
+        {errorMsg && (
+          <div className="mb-4 flex items-start gap-2 p-3 rounded-xl border text-xs bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
           </div>
         )}
 
         <div className="space-y-2.5">
-          <button
-            type="button"
-            disabled={syncing}
-            onClick={handleSync}
-            className={`w-full py-3 rounded-2xl font-bold text-xs text-white flex items-center justify-center gap-2 transition-opacity disabled:opacity-60 ${
-              isDoomsday ? 'bg-[#1D761C] hover:bg-[#155e14]' : 'bg-[#0492c2] hover:bg-[#037ea8]'
-            }`}
-          >
-            <CloudUpload className="w-4 h-4" />
-            {syncing ? 'Backing up...' : 'Back Up Local Drafts'}
-          </button>
-
           <button
             type="button"
             onClick={() => void signOut()}
@@ -154,7 +132,7 @@ export const AccountSheet: React.FC = () => {
           ) : (
             <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2">
               <p className="text-[11px] text-rose-600 dark:text-rose-300 font-semibold">
-                Permanently delete your account &amp; cloud drafts? Local device drafts stay safe.
+                Permanently delete your Horizon Studio account? Photos, videos, and drafts stored on this device stay on your device.
               </p>
               <div className="flex gap-2">
                 <button

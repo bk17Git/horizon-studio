@@ -19,7 +19,7 @@ export const TermsOfServicePage: React.FC = () => {
       <section>
         <h2>1. The service</h2>
         <p>
-          Horizon Studio provides browser-based creative tools for editing, designing, creating carousels and other visual content, backing up projects, and exporting creative work. Some features may be available to guests, while account, backup, sync, or other features may require sign-in.
+          Horizon Studio provides local-first creative tools for editing photos and videos, designing carousels and other visual content, saving drafts on your device, and exporting creative work. You can use editing tools as a guest, and accounts are optional for managing your Horizon Studio profile. Horizon Studio does not provide cloud storage or cloud backup for your photos, videos, or project drafts.
         </p>
         <p>
           We may add, change, suspend, or remove features at any time. We do not guarantee that every feature will always be available or error-free.
@@ -38,18 +38,15 @@ export const TermsOfServicePage: React.FC = () => {
       </section>
 
       <section>
-        <h2>3. Your content</h2>
+        <h2>3. Your content and local-only storage</h2>
         <p>
-          You retain ownership of images, designs, text, projects, and other content you create or upload to Horizon Studio (&ldquo;Your Content&rdquo;).
+          You retain full ownership of images, videos, designs, text, projects, and other content you create or open in Horizon Studio (&ldquo;Your Content&rdquo;).
         </p>
         <p>
-          You grant us a limited, non-exclusive, worldwide, royalty-free license to host, store, copy, process, transmit, back up, and display Your Content only as necessary to operate, secure, and provide Horizon Studio to you, including saving drafts, syncing projects, generating thumbnails or exports, and restoring backups.
+          Your Content is processed locally on your device and is <strong>not uploaded to Horizon Studio&rsquo;s cloud servers</strong>. We do not claim ownership of Your Content and do not receive a license to store or copy Your Content on our servers.
         </p>
         <p>
-          You are responsible for Your Content and for ensuring you have all rights, licenses, permissions, and consents needed to upload, edit, store, share, and export it. Do not upload content that infringes another person&rsquo;s copyright, trademark, privacy, publicity, or other rights.
-        </p>
-        <p>
-          We do not claim ownership of Your Content. We may remove or restrict content that violates these Terms or applicable law.
+          You are responsible for Your Content and for ensuring you have all rights, licenses, permissions, and consents needed to open, edit, store, share, and export it. Do not create or export content that infringes another person&rsquo;s copyright, trademark, privacy, publicity, or other rights.
         </p>
       </section>
 
@@ -58,9 +55,9 @@ export const TermsOfServicePage: React.FC = () => {
         <p>You agree not to:</p>
         <ul>
           <li>Use Horizon Studio for unlawful, harmful, fraudulent, deceptive, or abusive purposes;</li>
-          <li>Upload or create content that is illegal, infringing, harassing, hateful, sexually exploitative, or otherwise violates the rights of others;</li>
-          <li>Attempt to gain unauthorized access to accounts, systems, data, or private media;</li>
-          <li>Bypass authentication, rate limits, bot protection, storage limits, or other security measures;</li>
+          <li>Create or distribute content that is illegal, infringing, harassing, hateful, sexually exploitative, or otherwise violates the rights of others;</li>
+          <li>Attempt to gain unauthorized access to accounts, systems, or data;</li>
+          <li>Bypass authentication, rate limits, bot protection, or other security measures;</li>
           <li>Interfere with or disrupt Horizon Studio, its infrastructure, or other users;</li>
           <li>Scrape, crawl, reverse engineer, or exploit the service except as permitted by law or our written permission;</li>
           <li>Upload malware or code intended to damage or gain unauthorized control of systems or data;</li>
@@ -84,17 +81,17 @@ export const TermsOfServicePage: React.FC = () => {
       <section>
         <h2>6. Third-party services</h2>
         <p>
-          Horizon Studio may integrate with or link to third-party services, including Google Sign-In, Google Analytics 4, Google Fonts, Unsplash, Supabase, Cloudflare Turnstile, Resend, and Netlify. Your use of those services may be subject to their own terms and privacy policies. We are not responsible for third-party services we do not control.
+          Horizon Studio may integrate with or link to third-party services, including Google Sign-In, Google Analytics 4, Google Fonts, Unsplash, Supabase (for account authentication only), Cloudflare Turnstile, Resend, and Netlify. Your use of those services may be subject to their own terms and privacy policies. We are not responsible for third-party services we do not control.
         </p>
       </section>
 
       <section>
-        <h2>7. Availability, backups, and data loss</h2>
+        <h2>7. Device storage, reinstall, and data loss</h2>
         <p>
-          Horizon Studio may be unavailable during maintenance, outages, security incidents, or events beyond our reasonable control. Guest drafts stored only in your browser may be lost if browser data is cleared or your device changes.
+          All photos, videos, drafts, and projects are stored only on your own device—never in our cloud. If you uninstall and reinstall a mobile app while your original media files remain saved on your device, you may still be able to access those files where supported by your operating system. On web browsers, clearing browser or site data, using private browsing, or changing devices may remove local drafts.
         </p>
         <p>
-          While we aim to protect account-backed projects and media, you are responsible for keeping your own copies of important work. To the fullest extent permitted by law, we are not liable for loss of content caused by your device, browser storage, account compromise, third-party outages, or events beyond our reasonable control.
+          <strong>If you delete or lose your original files, videos, photos, or local browser storage, everything associated with them is permanently lost and cannot be recovered by Horizon Studio.</strong> You are solely responsible for keeping your own backups of important files and exports. To the fullest extent permitted by law, we are not liable for any loss of photos, videos, drafts, or projects caused by lost/deleted files, device damage, browser storage clearing, uninstalling the app, account compromise, third-party outages, or events beyond our reasonable control.
         </p>
       </section>
 
@@ -108,11 +105,11 @@ export const TermsOfServicePage: React.FC = () => {
       <section>
         <h2>9. Account deletion and termination</h2>
         <p>
-          You may stop using Horizon Studio at any time. Where available, you may delete projects or your account through the service, or contact{' '}
+          You may stop using Horizon Studio at any time. Where available, you may delete local projects directly in Horizon Studio or delete your account from the Account menu, or contact{' '}
           <a href="mailto:bastav@lightwayco.space">bastav@lightwayco.space</a> for help.
         </p>
         <p>
-          We may suspend or terminate your access if you violate these Terms, misuse the service, create security or legal risk, or if we discontinue Horizon Studio. Upon termination, your right to use the service ends. Sections that by their nature should survive termination will survive, including content licenses already granted for operation of the service, intellectual-property provisions, disclaimers, liability limits, and dispute provisions.
+          We may suspend or terminate your access if you violate these Terms, misuse the service, create security or legal risk, or if we discontinue Horizon Studio. Upon termination, your right to use the service ends. Sections that by their nature should survive termination will survive, including intellectual-property provisions, disclaimers, liability limits, and dispute provisions.
         </p>
       </section>
 
@@ -122,14 +119,14 @@ export const TermsOfServicePage: React.FC = () => {
           Horizon Studio is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;, without warranties of any kind, whether express, implied, or statutory, including warranties of merchantability, fitness for a particular purpose, title, and non-infringement, to the fullest extent permitted by law.
         </p>
         <p>
-          We do not warrant that Horizon Studio will be uninterrupted, secure, error-free, or that exports or backups will always be available or preserved.
+          We do not warrant that Horizon Studio will be uninterrupted, secure, error-free, or that local drafts, files, or exports will always be preserved.
         </p>
       </section>
 
       <section>
         <h2>11. Limitation of liability</h2>
         <p>
-          To the fullest extent permitted by law, LightWayCo and its operators, contributors, and service providers will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of profits, revenue, goodwill, data, or creative work arising from your use of or inability to use Horizon Studio.
+          To the fullest extent permitted by law, LightWayCo and its operators, contributors, and service providers will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of profits, revenue, goodwill, data, photos, videos, or creative work arising from your use of or inability to use Horizon Studio.
         </p>
         <p>
           To the fullest extent permitted by law, our total liability for claims arising from Horizon Studio will not exceed the greater of the amount you paid us for Horizon Studio in the 12 months before the claim or INR 1,000.

@@ -7,8 +7,6 @@ import {
 } from '../utils/authValidation';
 import { getPref, removePref, setPref } from './storage';
 import { getRuntimePlatform } from './env';
-import { loadSavedProjects } from '../utils/storage';
-import { loadSavedVideoProjects } from '../utils/videoStorage';
 
 const RETURN_TO_KEY = 'horizon_auth_return_to_v1';
 
@@ -21,12 +19,6 @@ export interface AuthConfig {
 
 export interface AuthActionResult {
   ok: boolean;
-  error?: string;
-}
-
-export interface SyncResult {
-  ok: boolean;
-  syncedCount: number;
   error?: string;
 }
 
@@ -206,71 +198,5 @@ export async function deleteCurrentAccount(): Promise<AuthActionResult> {
     return { ok: true };
   } catch (err: unknown) {
     return { ok: false, error: err instanceof Error ? err.message : 'Account deletion failed.' };
-  }
-}
-
-/**
- * Push local IndexedDB photo/carousel & video timeline metadata into Supabase public.projects.
- * Never uploads raw video/audio blobs silently; only JSON metadata.
- */
-export async function syncLocalDraftsToCloud(userId: string): Promise<SyncResult> {
-  const client = getSupabaseClient();
-  if (!client) return { ok: false, syncedCount: 0, error: 'Supabase Auth is not configured.' };
-  if (!userId) return { ok: false, syncedCount: 0, error: 'Sign in required to sync drafts.' };
-
-  try {
-    const [photoDrafts, videoDrafts] = await Promise.all([
-      loadSavedProjects(),
-      loadSavedVideoProjects(),
-    ]);
-
-    const rows = [
-      ...photoDrafts.map((p) => ({
-        id: p.id,
-        user_id: userId,
-        kind: p.slideCount === 0 ? 'photo' : 'carousel',
-        title: p.title,
-        aspect_ratio: p.aspectRatio,
-        data: p.state,
-        updated_at: new Date(p.updatedAt || Date.now()).toISOString(),
-      })),
-      ...videoDrafts.map((v) => ({
-        id: v.id,
-        user_id: userId,
-        kind: 'video',
-        title: v.title,
-        aspect_ratio: v.aspectRatio,
-        data: v.state,
-        updated_at: new Date(v.updatedAt || Date.now()).toISOString(),
-      })),
-    ];
-
-    if (rows.length === 0) {
-      return { ok: true, syncedCount: 0 };
-    }
-
-    const { error } = await client.from('projects').upsert(rows, {
-      onConflict: 'user_id,id',
-    });
-    if (error) return { ok: false, syncedCount: 0, error: error.message };
-    return { ok: true, syncedCount: rows.length };
-  } catch (err: unknown) {
-    return { ok: false, syncedCount: 0, error: err instanceof Error ? err.message : 'Sync failed.' };
-  }
-}
-
-export async function fetchCloudProjectCount(userId: string): Promise<number> {
-  const client = getSupabaseClient();
-  if (!client || !userId) return 0;
-  try {
-    const { count, error } = await client
-      .from('projects')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .is('deleted_at', null);
-    if (error) return 0;
-    return count ?? 0;
-  } catch {
-    return 0;
   }
 }

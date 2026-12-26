@@ -1,7 +1,7 @@
 -- =============================================================================
--- Horizon Studio — Supabase Auth & Cloud Sync Schema (RLS-Hardened)
--- Run this in Supabase SQL Editor (or via Supabase CLI migration) once your
--- Horizon Studio Supabase project is selected/created.
+-- Horizon Studio — Supabase Auth Schema (Account Only · Local-Only Media)
+-- User photos, videos, and project drafts stay strictly on the user's device.
+-- No cloud media storage bucket or project-sync table is granted to clients.
 -- =============================================================================
 
 -- 1. Profiles table (1:1 with auth.users; never stores auth roles in user_metadata)
@@ -61,74 +61,3 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
-
--- 2. Cloud Projects table (Photo, Carousel, and Video metadata JSON)
-create table if not exists public.projects (
-  id text not null,
-  user_id uuid references auth.users (id) on delete cascade not null default auth.uid(),
-  kind text not null check (kind in ('photo', 'carousel', 'video')),
-  title text not null default 'Untitled Project',
-  aspect_ratio text not null default '4:5',
-  data jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  deleted_at timestamptz,
-  primary key (user_id, id)
-);
-
-create index if not exists projects_user_updated_idx
-  on public.projects (user_id, updated_at desc)
-  where deleted_at is null;
-
-grant select, insert, update, delete on public.projects to authenticated;
-revoke all on public.projects from anon;
-
-alter table public.projects enable row level security;
-
-create policy "Users can view own projects"
-  on public.projects for select
-  to authenticated
-  using ((select auth.uid()) = user_id);
-
-create policy "Users can insert own projects"
-  on public.projects for insert
-  to authenticated
-  with check ((select auth.uid()) = user_id);
-
-create policy "Users can update own projects"
-  on public.projects for update
-  to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
-
-create policy "Users can delete own projects"
-  on public.projects for delete
-  to authenticated
-  using ((select auth.uid()) = user_id);
-
--- 3. Private Storage Bucket for future opt-in media backup
-insert into storage.buckets (id, name, public)
-values ('user-media', 'user-media', false)
-on conflict (id) do nothing;
-
--- Storage upsert requires SELECT + INSERT + UPDATE; DELETE allows cleanup.
-create policy "Users can read own media"
-  on storage.objects for select
-  to authenticated
-  using (bucket_id = 'user-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
-create policy "Users can upload own media"
-  on storage.objects for insert
-  to authenticated
-  with check (bucket_id = 'user-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
-create policy "Users can update own media"
-  on storage.objects for update
-  to authenticated
-  using (bucket_id = 'user-media' and (storage.foldername(name))[1] = (select auth.uid())::text)
-  with check (bucket_id = 'user-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
-create policy "Users can delete own media"
-  on storage.objects for delete
-  to authenticated
-  using (bucket_id = 'user-media' and (storage.foldername(name))[1] = (select auth.uid())::text);

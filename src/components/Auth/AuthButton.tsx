@@ -45,7 +45,7 @@ export const AuthButton: React.FC = () => {
       data-nav-signin
       onClick={() => openAuthModal()}
       aria-label="Sign in"
-      title="Sign in to sync drafts"
+      title="Sign in to your account"
       className={`inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 ${
         isDoomsday
           ? 'text-[#a3aba2] hover:text-[#4ade80] hover:bg-[#152416]'

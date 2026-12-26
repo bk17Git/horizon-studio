@@ -939,6 +939,17 @@ assert(
   'AuthCallbackPage awaits initialize() instead of double-exchanging PKCE ?code= with detectSessionInUrl: true'
 );
 
+const platformAuthSrc = fs.readFileSync(path.join(process.cwd(), 'src/platform/auth.ts'), 'utf8');
+const accountSheetSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AccountSheet.tsx'), 'utf8');
+assert(
+  !platformAuthSrc.includes(".from('projects')") &&
+    !platformAuthSrc.includes('.storage') &&
+    !accountSheetSrc.includes('Back Up Local Drafts') &&
+    !accountSheetSrc.includes('Cloud Drafts') &&
+    accountSheetSrc.includes('Stored on This Device'),
+  'Horizon Studio keeps all photos, videos, and drafts local-only with zero cloud upload paths'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

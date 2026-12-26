@@ -1827,6 +1827,8 @@ function assert(condition, testName, detail) {
             text.includes('Google Analytics 4') &&
             text.includes('Google Fonts') &&
             text.includes('Unsplash') &&
+            text.includes('permanently lost') &&
+            text.includes('do not upload') &&
             text.includes('bastav@lightwayco.space'),
           noLoginWall: !document.querySelector('[data-modal="auth"]'),
         };

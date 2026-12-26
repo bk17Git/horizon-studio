@@ -45,7 +45,7 @@ function AnalyticsTracker() {
       metaDesc.setAttribute(
         'content',
         isPrivacy
-          ? 'Read the Horizon Studio Privacy Policy covering guest editing, local storage, Google Sign-In, Supabase, Cloudflare Turnstile, Resend, Netlify, and Google Analytics 4.'
+          ? 'Read the Horizon Studio Privacy Policy: photos, videos, and drafts stay locally on your device only; accounts use Supabase Auth, Google Sign-In, Turnstile, Resend, Netlify, and GA4.'
           : isTerms
             ? 'Read the Terms of Service for Horizon Studio by LightWayCo, covering guest and account usage, content ownership, acceptable use, and service terms.'
             : 'Create Instagram carousels, photo collages, 3D LUT film grades, Chroma Key cutouts, and single-photo edits free in your browser. Zero watermarks, offline PWA.'

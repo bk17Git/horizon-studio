@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import type { User } from '@supabase/supabase-js';
 import {
   AuthActionResult,
-  SyncResult,
   deleteCurrentAccount,
   getAuthConfig,
   getSupabaseClient,
@@ -10,7 +9,6 @@ import {
   sendEmailOtpCode,
   signInWithOAuthProvider,
   signOutAccount,
-  syncLocalDraftsToCloud,
   verifyEmailOtpCode,
 } from '../platform/auth';
 import { sanitizeRedirectPath } from '../utils/authValidation';
@@ -36,7 +34,6 @@ interface AuthContextValue {
   verifyEmailOtp: (email: string, code: string) => Promise<AuthActionResult>;
   signOut: () => Promise<AuthActionResult>;
   deleteAccount: () => Promise<AuthActionResult>;
-  syncLocalDrafts: () => Promise<SyncResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -142,11 +139,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res;
   }, []);
 
-  const syncLocalDrafts = useCallback(async (): Promise<SyncResult> => {
-    if (!user?.id) return { ok: false, syncedCount: 0, error: 'Please sign in first.' };
-    return syncLocalDraftsToCloud(user.id);
-  }, [user?.id]);
-
   return (
     <AuthContext.Provider
       value={{
@@ -168,7 +160,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         verifyEmailOtp,
         signOut,
         deleteAccount,
-        syncLocalDrafts,
       }}
     >
       {children}

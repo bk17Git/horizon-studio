@@ -180,7 +180,7 @@ export const AuthModal: React.FC = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {step === 'otp'
               ? 'Check your inbox (and spam folder) for your one-time sign-in code.'
-              : 'Back up and sync photo, carousel, and video drafts across devices. Editing works without an account too.'}
+              : 'Sign in to manage your Horizon Studio account. Your photos, videos, and drafts stay only on your device—nothing is uploaded to our cloud. Editing works without an account too.'}
           </p>
         </div>
 
