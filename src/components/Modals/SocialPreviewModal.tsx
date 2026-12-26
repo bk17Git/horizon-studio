@@ -506,14 +506,24 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
 
             {isCarousel && (
               <>
-                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-sm text-[10px] font-bold text-white z-10">
+                <span
+                  className={`absolute px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-sm text-[10px] font-bold text-white z-20 ${
+                    isFullBleedVertical && showOverlay
+                      ? 'top-12 left-3'
+                      : 'top-2.5 right-2.5'
+                  }`}
+                >
                   {currentSlide + 1}/{totalSlides}
                 </span>
                 <button
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous slide"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/85 text-slate-800 shadow flex items-center justify-center hover:scale-110 transition-transform z-10"
+                  className={`absolute left-2 w-6 h-6 rounded-full bg-white/85 text-slate-800 shadow flex items-center justify-center hover:scale-110 transition-transform z-20 ${
+                    isFullBleedVertical && showOverlay
+                      ? 'top-[40%] -translate-y-1/2'
+                      : 'top-1/2 -translate-y-1/2'
+                  }`}
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -521,7 +531,11 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                   type="button"
                   onClick={handleNext}
                   aria-label="Next slide"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/85 text-slate-800 shadow flex items-center justify-center hover:scale-110 transition-transform z-10"
+                  className={`absolute w-6 h-6 rounded-full bg-white/85 text-slate-800 shadow flex items-center justify-center hover:scale-110 transition-transform z-20 ${
+                    isFullBleedVertical && showOverlay
+                      ? 'right-12 top-[40%] -translate-y-1/2'
+                      : 'right-2 top-1/2 -translate-y-1/2'
+                  }`}
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -699,38 +713,40 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
               )}
 
               {showOverlay && isVideo && (
-                <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between bg-gradient-to-b from-black/45 via-transparent to-black/65">
-                  <div className="flex items-center justify-between px-4 pt-3.5 text-white">
+                <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
+                  <div className="flex items-center justify-between px-4 pt-3.5 pb-6 bg-gradient-to-b from-black/55 to-transparent text-white">
                     <span className="text-sm font-extrabold drop-shadow">Reels</span>
                     <Camera className="w-4 h-4 drop-shadow" />
                   </div>
-                  <div className="flex items-end justify-between px-3 pb-3 gap-2">
-                    <div className="min-w-0 flex-1 space-y-1.5 text-white">
-                      <div className="flex items-center gap-2">
-                        <AvatarCircle size="w-7 h-7" ring />
-                        <span className="text-xs font-bold truncate">{handle}</span>
-                        <span className="px-2 py-0.5 rounded-md border border-white/70 text-[9px] font-bold">
-                          Follow
-                        </span>
+                  <div className="mt-auto bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-10">
+                    <div className="flex items-end justify-between px-3 pb-3 gap-2">
+                      <div className="min-w-0 flex-1 space-y-1.5 text-white">
+                        <div className="flex items-center gap-2">
+                          <AvatarCircle size="w-7 h-7" ring />
+                          <span className="text-xs font-bold truncate drop-shadow">{handle}</span>
+                          <span className="px-2 py-0.5 rounded-md border border-white/75 text-[9px] font-bold">
+                            Follow
+                          </span>
+                        </div>
+                        <p className="text-[11px] leading-snug line-clamp-2 drop-shadow">{caption}</p>
+                        <p className="text-[10px] text-white/90 flex items-center gap-1 truncate drop-shadow">
+                          <Music2 className="w-3 h-3 shrink-0" />
+                          <span className="truncate">Original audio · {handle}</span>
+                        </p>
                       </div>
-                      <p className="text-[11px] leading-snug line-clamp-2 drop-shadow">{caption}</p>
-                      <p className="text-[10px] text-white/90 flex items-center gap-1 truncate">
-                        <Music2 className="w-3 h-3 shrink-0" />
-                        <span className="truncate">Original audio · {handle}</span>
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-center gap-3 text-white text-[9px] font-bold shrink-0 pb-1">
-                      <div className="flex flex-col items-center gap-0.5"><Heart className="w-5 h-5" /><span>12.4K</span></div>
-                      <div className="flex flex-col items-center gap-0.5"><MessageCircle className="w-5 h-5" /><span>318</span></div>
-                      <div className="flex flex-col items-center gap-0.5"><Send className="w-5 h-5" /><span>94</span></div>
-                      <MoreHorizontal className="w-4 h-4" />
-                      <div className="w-6 h-6 rounded-md border border-white/70 overflow-hidden bg-slate-800 flex items-center justify-center">
-                        <Music2 className="w-3 h-3" />
+                      <div className="flex flex-col items-center gap-3 text-white text-[9px] font-bold shrink-0 pb-0.5 drop-shadow">
+                        <div className="flex flex-col items-center gap-0.5"><Heart className="w-5 h-5" /><span>12.4K</span></div>
+                        <div className="flex flex-col items-center gap-0.5"><MessageCircle className="w-5 h-5" /><span>318</span></div>
+                        <div className="flex flex-col items-center gap-0.5"><Send className="w-5 h-5" /><span>94</span></div>
+                        <MoreHorizontal className="w-4 h-4" />
+                        <div className="w-6 h-6 rounded-md border border-white/70 overflow-hidden bg-slate-800 flex items-center justify-center">
+                          <Music2 className="w-3 h-3" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="h-[2px] w-full bg-white/25">
-                    <div className="h-full bg-white" style={{ width: `${progressPct}%` }} />
+                    <div className="h-[2px] w-full bg-white/25">
+                      <div className="h-full bg-white" style={{ width: `${progressPct}%` }} />
+                    </div>
                   </div>
                 </div>
               )}
@@ -843,8 +859,8 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                 )}
 
                 {showOverlay && (
-                  <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between bg-gradient-to-b from-black/45 via-transparent to-black/70">
-                    <div className="flex items-center justify-between px-4 pt-3.5 text-white text-[11px] font-bold">
+                  <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
+                    <div className="flex items-center justify-between px-4 pt-3.5 pb-6 bg-gradient-to-b from-black/55 to-transparent text-white text-[11px] font-bold">
                       <span className="w-4" />
                       <div className="flex items-center gap-3 drop-shadow">
                         <span className="text-white/65">Following</span>
@@ -853,37 +869,39 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                       <Search className="w-4 h-4 drop-shadow" />
                     </div>
 
-                    <div className="flex items-end justify-between px-3 pb-2.5 gap-2">
-                      <div className="min-w-0 flex-1 space-y-1 text-white">
-                        <p className="text-xs font-extrabold drop-shadow">@{handle}</p>
-                        <p className="text-[11px] leading-snug line-clamp-2 drop-shadow">{caption}</p>
-                        <p className="text-[10px] text-white/90 flex items-center gap-1 truncate">
-                          <Music2 className="w-3 h-3 shrink-0" />
-                          <span className="truncate">original sound - {handle}</span>
-                        </p>
-                      </div>
-                      <div className="flex flex-col items-center gap-2.5 text-white text-[9px] font-bold shrink-0">
-                        <div className="relative mb-1">
-                          <AvatarCircle size="w-9 h-9" />
-                          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] font-black">
-                            +
-                          </span>
+                    <div className="mt-auto bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-10">
+                      <div className="flex items-end justify-between px-3 pb-2.5 gap-2">
+                        <div className="min-w-0 flex-1 space-y-1 text-white">
+                          <p className="text-xs font-extrabold drop-shadow">@{handle}</p>
+                          <p className="text-[11px] leading-snug line-clamp-2 drop-shadow">{caption}</p>
+                          <p className="text-[10px] text-white/90 flex items-center gap-1 truncate drop-shadow">
+                            <Music2 className="w-3 h-3 shrink-0" />
+                            <span className="truncate">original sound - {handle}</span>
+                          </p>
                         </div>
-                        <div className="flex flex-col items-center gap-0.5"><Heart className="w-5 h-5" /><span>24.8K</span></div>
-                        <div className="flex flex-col items-center gap-0.5"><MessageCircle className="w-5 h-5" /><span>412</span></div>
-                        <div className="flex flex-col items-center gap-0.5"><Bookmark className="w-5 h-5" /><span>1.9K</span></div>
-                        <div className="flex flex-col items-center gap-0.5"><Share2 className="w-5 h-5" /><span>506</span></div>
-                        <div className="w-7 h-7 rounded-full bg-slate-900 border-[4px] border-slate-700 flex items-center justify-center animate-spin" style={{ animationDuration: '6s' }}>
-                          <Music2 className="w-2.5 h-2.5 text-white" />
+                        <div className="flex flex-col items-center gap-2.5 text-white text-[9px] font-bold shrink-0 drop-shadow">
+                          <div className="relative mb-1">
+                            <AvatarCircle size="w-9 h-9" />
+                            <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] font-black">
+                              +
+                            </span>
+                          </div>
+                          <div className="flex flex-col items-center gap-0.5"><Heart className="w-5 h-5" /><span>24.8K</span></div>
+                          <div className="flex flex-col items-center gap-0.5"><MessageCircle className="w-5 h-5" /><span>412</span></div>
+                          <div className="flex flex-col items-center gap-0.5"><Bookmark className="w-5 h-5" /><span>1.9K</span></div>
+                          <div className="flex flex-col items-center gap-0.5"><Share2 className="w-5 h-5" /><span>506</span></div>
+                          <div className="w-7 h-7 rounded-full bg-slate-900 border-[4px] border-slate-700 flex items-center justify-center animate-spin" style={{ animationDuration: '6s' }}>
+                            <Music2 className="w-2.5 h-2.5 text-white" />
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {isVideo && (
-                      <div className="h-[2px] w-full bg-white/25">
-                        <div className="h-full bg-white" style={{ width: `${progressPct}%` }} />
-                      </div>
-                    )}
+                      {isVideo && (
+                        <div className="h-[2px] w-full bg-white/25">
+                          <div className="h-full bg-white" style={{ width: `${progressPct}%` }} />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -912,37 +930,39 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
               )}
 
               {showOverlay && (
-                <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between bg-gradient-to-b from-black/45 via-transparent to-black/70">
-                  <div className="flex items-center justify-between px-4 pt-3.5 text-white">
+                <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
+                  <div className="flex items-center justify-between px-4 pt-3.5 pb-6 bg-gradient-to-b from-black/55 to-transparent text-white">
                     <span className="text-sm font-extrabold drop-shadow">Shorts</span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 drop-shadow">
                       <Search className="w-4 h-4" />
                       <MoreVertical className="w-4 h-4" />
                     </div>
                   </div>
-                  <div className="flex items-end justify-between px-3 pb-3 gap-2">
-                    <div className="min-w-0 flex-1 space-y-1.5 text-white">
-                      <div className="flex items-center gap-2">
-                        <AvatarCircle size="w-7 h-7" />
-                        <span className="text-xs font-bold truncate">@{handle}</span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-white text-black text-[9px] font-extrabold">
-                          Subscribe
-                        </span>
+                  <div className="mt-auto bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-10">
+                    <div className="flex items-end justify-between px-3 pb-3 gap-2">
+                      <div className="min-w-0 flex-1 space-y-1.5 text-white">
+                        <div className="flex items-center gap-2">
+                          <AvatarCircle size="w-7 h-7" />
+                          <span className="text-xs font-bold truncate drop-shadow">@{handle}</span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-white text-black text-[9px] font-extrabold shrink-0">
+                            Subscribe
+                          </span>
+                        </div>
+                        <p className="text-[11px] leading-snug line-clamp-2 drop-shadow">{caption}</p>
                       </div>
-                      <p className="text-[11px] leading-snug line-clamp-2 drop-shadow">{caption}</p>
-                    </div>
-                    <div className="flex flex-col items-center gap-3 text-white text-[9px] font-bold shrink-0">
-                      <div className="flex flex-col items-center gap-0.5"><ThumbsUp className="w-5 h-5" /><span>18K</span></div>
-                      <div className="flex flex-col items-center gap-0.5"><ThumbsDown className="w-5 h-5" /><span>Dislike</span></div>
-                      <div className="flex flex-col items-center gap-0.5"><MessageCircle className="w-5 h-5" /><span>290</span></div>
-                      <div className="flex flex-col items-center gap-0.5"><Share2 className="w-5 h-5" /><span>Share</span></div>
-                      <div className="w-7 h-7 rounded-md border border-white/70 bg-slate-800 overflow-hidden flex items-center justify-center">
-                        <Music2 className="w-3.5 h-3.5" />
+                      <div className="flex flex-col items-center gap-3 text-white text-[9px] font-bold shrink-0 drop-shadow">
+                        <div className="flex flex-col items-center gap-0.5"><ThumbsUp className="w-5 h-5" /><span>18K</span></div>
+                        <div className="flex flex-col items-center gap-0.5"><ThumbsDown className="w-5 h-5" /><span>Dislike</span></div>
+                        <div className="flex flex-col items-center gap-0.5"><MessageCircle className="w-5 h-5" /><span>290</span></div>
+                        <div className="flex flex-col items-center gap-0.5"><Share2 className="w-5 h-5" /><span>Share</span></div>
+                        <div className="w-7 h-7 rounded-md border border-white/70 bg-slate-800 overflow-hidden flex items-center justify-center">
+                          <Music2 className="w-3.5 h-3.5" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="h-[2.5px] w-full bg-white/25">
-                    <div className="h-full bg-red-600" style={{ width: `${isVideo ? progressPct : 35}%` }} />
+                    <div className="h-[2.5px] w-full bg-white/25">
+                      <div className="h-full bg-red-600" style={{ width: `${isVideo ? progressPct : 35}%` }} />
+                    </div>
                   </div>
                 </div>
               )}
