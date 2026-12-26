@@ -951,7 +951,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
       />
 
       {/* Top Studio Header */}
-      <header className="h-12 sm:h-14 px-2 sm:px-4 border-b flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 bg-[#0b101b] border-slate-800">
+      <header className="h-11 sm:h-14 px-2 sm:px-4 border-b flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 bg-[#0b101b] border-slate-800">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -1083,10 +1083,10 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         </aside>
 
         {/* Live Hybrid Preview Stage */}
-        <main className="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-5 min-w-0 min-h-0 relative bg-[radial-gradient(ellipse_at_center,rgba(30,41,59,0.35),rgba(8,12,20,1))]">
+        <main className="flex-1 flex flex-col items-center justify-center px-1 pt-1 pb-0.5 sm:p-5 min-w-0 min-h-0 relative bg-[radial-gradient(ellipse_at_center,rgba(30,41,59,0.35),rgba(8,12,20,1))]">
           <div className="flex-1 w-full flex items-center justify-center min-h-[160px] relative">
             <div
-              className="relative max-h-full max-w-full shadow-2xl rounded-2xl overflow-hidden border border-white/10"
+              className="relative max-h-full max-w-full shadow-2xl rounded-xl sm:rounded-2xl overflow-hidden border border-white/10"
               style={{
                 aspectRatio: `${previewDims.width} / ${previewDims.height}`,
                 height: '100%',
@@ -1180,14 +1180,14 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
           </div>
 
           {/* Transport Bar */}
-          <div className="w-full max-w-lg flex items-center justify-between gap-2 pt-2 sm:pt-3 px-1 shrink-0">
+          <div className="w-full max-w-lg flex items-center justify-between gap-2 py-1 sm:pt-3 sm:pb-0 px-1.5 sm:px-1 shrink-0">
             <div className="flex items-center gap-1 text-[11px] font-mono text-slate-300 min-w-[92px]">
               <span ref={timecodeDomRef} className={accentText}>{formatTimeUs(playheadUs)}</span>
               <span className="text-slate-600">/</span>
               <span>{formatTimeUs(project.timeline.durationUs)}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -1196,7 +1196,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                   updatePlayheadVisuals(0);
                 }}
                 aria-label="Jump to start"
-                className="p-2 rounded-full hover:bg-white/10 text-slate-300"
+                className="p-1.5 sm:p-2 rounded-full hover:bg-white/10 text-slate-300"
               >
                 <SkipBack className="w-4 h-4" />
               </button>
@@ -1206,7 +1206,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                 onClick={handleTogglePlay}
                 disabled={project.timeline.durationUs <= 0}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className={`w-11 h-11 rounded-full text-white flex items-center justify-center shadow-lg disabled:opacity-40 transition-transform active:scale-95 ${accentBg}`}
+                className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full text-white flex items-center justify-center shadow-lg disabled:opacity-40 transition-transform active:scale-95 ${accentBg}`}
               >
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
               </button>
@@ -1218,7 +1218,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                   updatePlayheadVisuals(project.timeline.durationUs);
                 }}
                 aria-label="Jump to end"
-                className="p-2 rounded-full hover:bg-white/10 text-slate-300"
+                className="p-1.5 sm:p-2 rounded-full hover:bg-white/10 text-slate-300"
               >
                 <SkipForward className="w-4 h-4" />
               </button>
@@ -1356,7 +1356,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
       {/* Mobile Bottom Tool Bar (safe-area aware) */}
       <nav
         aria-label="Mobile video tools"
-        className="md:hidden flex items-center justify-around border-t py-1.5 px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shrink-0 overflow-x-auto scrollbar-none bg-[#0b101b] border-slate-800"
+        className="md:hidden flex items-center justify-around border-t py-1 px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shrink-0 overflow-x-auto scrollbar-none bg-[#0b101b] border-slate-800"
       >
         {TOOL_TABS.map((tab) => {
           const Icon = tab.icon;

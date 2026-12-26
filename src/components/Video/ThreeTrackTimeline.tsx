@@ -171,7 +171,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
   return (
     <div className="border-t flex flex-col select-none shrink-0 bg-[#0d1320] border-slate-800">
       {/* Simple-First Action Toolbar */}
-      <div className="flex items-center justify-between gap-2 px-2 sm:px-4 py-1.5 border-b border-slate-800/80 overflow-x-auto scrollbar-none touch-pan-x">
+      <div className="flex items-center justify-between gap-2 px-2 sm:px-4 py-1 sm:py-1.5 border-b border-slate-800/80 overflow-x-auto scrollbar-none touch-pan-x">
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
@@ -310,19 +310,27 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
       </div>
 
       {/* Scrollable Tracks */}
-      <div className="flex min-h-[156px] sm:min-h-[172px] max-h-[210px]">
+      <div className="flex max-h-[210px]">
         {/* Fixed Left Track Headers */}
-        <div className="w-11 sm:w-20 shrink-0 border-r border-slate-800/80 flex flex-col bg-slate-950/60">
-          <div className="h-6 border-b border-slate-800/80" />
-          <div className="h-[54px] sm:h-[58px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/50">
+        <div className="w-10 sm:w-20 shrink-0 border-r border-slate-800/80 flex flex-col bg-slate-950/60">
+          <div className="h-5 sm:h-6 border-b border-slate-800/80" />
+          <div className="h-[62px] sm:h-[60px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/50">
             <Film className={`w-3.5 h-3.5 ${accentText}`} />
             <span className="hidden sm:inline">Main</span>
           </div>
-          <div className="h-[36px] sm:h-[40px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/50">
+          <div
+            className={`${
+              project.timeline.overlays.length > 0 ? 'h-[36px]' : 'h-[28px]'
+            } sm:h-[40px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/50`}
+          >
             <Type className="w-3.5 h-3.5 text-violet-400" />
             <span className="hidden sm:inline">Text</span>
           </div>
-          <div className="h-[40px] sm:h-[44px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+          <div
+            className={`${
+              project.timeline.audio.length > 0 ? 'h-[38px]' : 'h-[28px]'
+            } sm:h-[44px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400`}
+          >
             <Music className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden sm:inline">Audio</span>
           </div>
@@ -332,14 +340,14 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
         <div
           ref={scrollRef}
           style={{ WebkitOverflowScrolling: 'touch' }}
-          className="flex-1 overflow-x-auto overflow-y-hidden relative touch-pan-x"
+          className="flex-1 overflow-x-auto overflow-y-hidden relative touch-pan-x scrollbar-none"
         >
           <div className="relative h-full" style={{ width: `${totalWidthPx}px` }}>
             {/* Timecode Ruler */}
             <div
               data-timeline-ruler
               onPointerDown={startScrub}
-              className="h-6 border-b border-slate-800/80 relative cursor-ew-resize bg-slate-900/40 touch-none"
+              className="h-5 sm:h-6 border-b border-slate-800/80 relative cursor-ew-resize bg-slate-900/40 touch-none"
             >
               {Array.from({ length: tickCount }).map((_, idx) => {
                 const sec = idx * tickStepSec;
@@ -361,7 +369,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
 
             {/* Track 1: Main Video/Photo Track */}
             <div
-              className="h-[54px] sm:h-[58px] relative border-b border-slate-800/50 flex items-center"
+              className="h-[62px] sm:h-[60px] relative border-b border-slate-800/50 flex items-center"
               onClick={() => onSelect(null)}
             >
               {project.timeline.main.length === 0 ? (
@@ -427,12 +435,12 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                         </div>
 
                         {/* Top label & duration badge (pad inward when trim handles are visible) */}
-                        <div className={`relative z-[2] h-full flex flex-col justify-between py-1 bg-gradient-to-t from-black/70 via-transparent to-black/50 pointer-events-none ${isSel ? 'px-6 sm:px-4' : 'px-1.5'}`}>
-                          <span className="text-[9px] font-bold text-white truncate drop-shadow px-1">
+                        <div className={`relative z-[2] h-full flex flex-col justify-between py-1 pointer-events-none ${isSel ? 'px-6 sm:px-4' : 'px-1.5'}`}>
+                          <span className="self-start max-w-full text-[9px] font-bold text-white truncate bg-black/55 backdrop-blur-[2px] px-1.5 py-0.5 rounded">
                             {asset?.name || seg.name}
                           </span>
-                          <div className="flex items-center justify-between gap-1 px-0.5">
-                            <span className="text-[8px] font-mono text-white/95 bg-black/60 px-1 rounded">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[8px] font-mono text-white/95 bg-black/65 px-1.5 py-0.5 rounded">
                               {formatTimeUs(durUs)}
                             </span>
                             {seg.speed !== 1 && (
@@ -518,7 +526,12 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             </div>
 
             {/* Track 2: Timed Overlays (Text & Shapes) */}
-            <div className="h-[36px] sm:h-[40px] relative border-b border-slate-800/50" onClick={() => onSelect(null)}>
+            <div
+              className={`${
+                project.timeline.overlays.length > 0 ? 'h-[36px]' : 'h-[28px]'
+              } sm:h-[40px] relative border-b border-slate-800/50`}
+              onClick={() => onSelect(null)}
+            >
               {project.timeline.overlays.map((ov: TimedOverlayItem) => {
                 const left = TRACK_ORIGIN_OFFSET_PX + usToPx(ov.startUs);
                 const width = Math.max(40, usToPx(ov.endUs - ov.startUs));
@@ -599,7 +612,12 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             </div>
 
             {/* Track 3: Audio (Music / Voiceover / SFX) */}
-            <div className="h-[40px] sm:h-[44px] relative" onClick={() => onSelect(null)}>
+            <div
+              className={`${
+                project.timeline.audio.length > 0 ? 'h-[38px]' : 'h-[28px]'
+              } sm:h-[44px] relative`}
+              onClick={() => onSelect(null)}
+            >
               {project.timeline.audio.map((clip) => {
                 const durUs = getAudioTimelineDurationUs(clip);
                 const left = TRACK_ORIGIN_OFFSET_PX + usToPx(clip.timelineStartUs);
