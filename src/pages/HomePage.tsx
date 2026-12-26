@@ -5,6 +5,7 @@ import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle';
 import { LookSwitcher } from '../components/ThemeToggle/LookSwitcher';
 import { AuthButton } from '../components/Auth/AuthButton';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 import { PWAInstallPrompt } from '../components/PWA/PWAInstallPrompt';
 import {
   loadSavedProjects,
@@ -104,6 +105,20 @@ const ScrollRevealCard: React.FC<{
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { isDoomsday, setSiteLook } = useTheme();
+  const { status: authStatus, openAuthModal } = useAuth();
+  const isSignedIn = authStatus === 'authenticated';
+
+  const requireAuth = (action: () => void, returnTo?: string) => {
+    if (!isSignedIn) {
+      openAuthModal(returnTo);
+      return;
+    }
+    action();
+  };
+
+  const goProtected = (path: string) => {
+    requireAuth(() => navigate(path), path);
+  };
   const initialDraftPrefs = readNewProjectDraftPrefs();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -184,13 +199,16 @@ export const HomePage: React.FC = () => {
     .filter((item): item is TemplateCatalogItem => Boolean(item));
 
   const handleOpenTemplate = (tmpl: TemplateCatalogItem) => {
-    trackEvent('open_template', {
-      template_id: tmpl.id,
-      mode: tmpl.mode,
-      category: tmpl.category,
-      slides: tmpl.slides,
-    });
-    navigate(`/editor?template=${encodeURIComponent(tmpl.id)}`);
+    const target = `/editor?template=${encodeURIComponent(tmpl.id)}`;
+    requireAuth(() => {
+      trackEvent('open_template', {
+        template_id: tmpl.id,
+        mode: tmpl.mode,
+        category: tmpl.category,
+        slides: tmpl.slides,
+      });
+      navigate(target);
+    }, target);
   };
 
   useEffect(() => {
@@ -229,10 +247,15 @@ export const HomePage: React.FC = () => {
   const directPhotoInputRef = useRef<HTMLInputElement>(null);
 
   const handleCreateBlank = () => {
-    setShowCreateModal(true);
+    requireAuth(() => setShowCreateModal(true), '/editor');
   };
 
   const handleDirectPhotoPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isSignedIn) {
+      e.target.value = '';
+      openAuthModal('/editor?slides=0');
+      return;
+    }
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -251,13 +274,17 @@ export const HomePage: React.FC = () => {
         slides: '0',
         bg: bgColor,
       });
-      navigate(`/editor?${params.toString()}`);
+      goProtected(`/editor?${params.toString()}`);
     } finally {
       setIsLoadingDirectPhoto(false);
     }
   };
 
   const handleStartProject = () => {
+    if (!isSignedIn) {
+      openAuthModal('/editor');
+      return;
+    }
     setPendingDirectPhoto(null);
     trackEvent('start_project', {
       aspect_ratio: slideCount === 0 ? 'direct' : selectedRatio,
@@ -268,10 +295,14 @@ export const HomePage: React.FC = () => {
       slides: String(slideCount),
       bg: bgColor,
     });
-    navigate(`/editor?${params.toString()}`);
+    goProtected(`/editor?${params.toString()}`);
   };
 
   const handleOpenDoomsdayPoster = async (poster: DoomsdayPosterAsset, slides: number = 0) => {
+    if (!isSignedIn) {
+      openAuthModal(slides === 0 ? '/editor?slides=0' : `/editor?ratio=4:5&slides=${slides}`);
+      return;
+    }
     setOpeningPosterId(poster.id);
     try {
       const asset = await loadImageDimensions(poster.file);
@@ -353,7 +384,7 @@ export const HomePage: React.FC = () => {
             <LookSwitcher compact />
 
             <button
-              onClick={() => navigate('/video')}
+              onClick={() => goProtected('/video')}
               data-nav-video
               className={`hidden md:inline-flex items-center gap-1.5 text-sm font-semibold transition-colors px-3 py-1.5 ${isDoomsday
                 ? 'text-[#a3aba2] hover:text-[#4ade80]'
@@ -365,7 +396,7 @@ export const HomePage: React.FC = () => {
             </button>
 
             <button
-              onClick={() => navigate('/templates')}
+              onClick={() => goProtected('/templates')}
               data-nav-templates
               className={`hidden md:inline-flex text-sm font-semibold transition-colors px-3 py-1.5 ${isDoomsday
                 ? 'text-[#a3aba2] hover:text-[#DBD8CC]'
@@ -496,7 +527,7 @@ export const HomePage: React.FC = () => {
                   Create New Project
                 </button>
                 <button
-                  onClick={() => navigate('/templates')}
+                  onClick={() => goProtected('/templates')}
                   className={`group flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-base transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.96] border ${isDoomsday
                     ? 'bg-[#0d130e] hover:bg-[#152416] text-[#DBD8CC] border-[#585855]/45'
                     : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border-transparent'
@@ -736,7 +767,7 @@ export const HomePage: React.FC = () => {
                           slides: '1',
                           bg: swatch.canvasBg,
                         });
-                        navigate(`/editor?${params.toString()}`);
+                        goProtected(`/editor?${params.toString()}`);
                       }}
                       className="p-2.5 rounded-xl border border-[#585855]/40 hover:border-[#4ade80]/70 bg-[#050606] text-left transition-all flex items-center gap-2.5 group cursor-pointer"
                     >
@@ -825,7 +856,7 @@ export const HomePage: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate('/templates')}
+                      onClick={() => goProtected('/templates')}
                       className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm border transition-all hover:-translate-y-0.5 ${isDoomsday
                         ? 'bg-[#090d0a] border-[#585855]/45 text-[#DBD8CC] hover:border-[#4ade80]/60'
                         : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -909,7 +940,7 @@ export const HomePage: React.FC = () => {
                     <button
                       type="button"
                       data-action="section-open-video"
-                      onClick={() => navigate('/video?ratio=9:16')}
+                      onClick={() => goProtected('/video?ratio=9:16')}
                       className={`horizon-cta-shine inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-white font-bold text-sm shadow-lg transition-all hover:-translate-y-0.5 active:scale-[0.97] ${isDoomsday
                         ? 'bg-[#1D761C] hover:bg-[#155e14] border border-[#4ade80]/35'
                         : 'bg-[#0492c2] hover:bg-[#037ea8]'
@@ -920,7 +951,7 @@ export const HomePage: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate('/video?ratio=16:9')}
+                      onClick={() => goProtected('/video?ratio=16:9')}
                       className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all hover:-translate-y-0.5"
                     >
                       <Monitor className="w-4 h-4" />
@@ -1004,7 +1035,7 @@ export const HomePage: React.FC = () => {
                 {recentVideos.map((vid, idx) => (
                   <div
                     key={`vid-${vid.id}`}
-                    onClick={() => navigate(`/video?projectId=${encodeURIComponent(vid.id)}`)}
+                    onClick={() => goProtected(`/video?projectId=${encodeURIComponent(vid.id)}`)}
                     style={{ animationDelay: `${Math.min(idx, 5) * 60}ms` }}
                     className={`horizon-stagger group relative min-w-[240px] sm:min-w-0 p-4 rounded-2xl border hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 cursor-pointer flex items-center justify-between gap-3 ${isDoomsday
                       ? 'border-[#1D761C]/50 bg-[#0b100c] hover:border-[#4ade80]'
@@ -1059,7 +1090,7 @@ export const HomePage: React.FC = () => {
                         aspect_ratio: proj.aspectRatio,
                         slide_count: proj.slideCount,
                       });
-                      navigate(`/editor?projectId=${proj.id}`);
+                      goProtected(`/editor?projectId=${proj.id}`);
                     }}
                     style={{ animationDelay: `${Math.min(idx, 5) * 60}ms` }}
                     className={`horizon-stagger group relative min-w-[240px] sm:min-w-0 p-4 rounded-2xl border hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 cursor-pointer flex items-center justify-between gap-3 ${isDoomsday
@@ -1249,7 +1280,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 data-cta-all-templates
-                onClick={() => navigate('/templates')}
+                onClick={() => goProtected('/templates')}
                 className={`horizon-cta-shine group w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl font-bold text-sm border transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.96] ${isDoomsday
                   ? 'bg-[#152416] hover:bg-[#1D761C] text-[#DBD8CC] border-[#4ade80]/40'
                   : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent hover:opacity-95 shadow-lg'

@@ -84,9 +84,21 @@ export const AccountSheet: React.FC = () => {
               <User className="w-6 h-6" />
             </div>
           )}
-          <div className="min-w-0">
-            <h2 className="text-base font-extrabold truncate">{displayName}</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base font-extrabold truncate">{displayName}</h2>
+              <span
+                data-account-plan="free"
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border shrink-0 ${
+                  isDoomsday
+                    ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/60'
+                    : 'bg-[#0492c2]/10 text-[#0492c2] dark:text-sky-300 border-[#0492c2]/25'
+                }`}
+              >
+                Free Plan
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{user.email}</p>
           </div>
         </div>
 

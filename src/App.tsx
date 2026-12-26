@@ -7,6 +7,7 @@ import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsOfServicePage } from './pages/TermsOfServicePage';
 import { AuthModal } from './components/Auth/AuthModal';
 import { AccountSheet } from './components/Auth/AccountSheet';
+import { AuthGate } from './components/Auth/AuthGate';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from './utils/validation';
 import { initAnalytics, trackPageView } from './utils/analytics';
 import { HorizonLogo } from './components/Branding/HorizonLogo';
@@ -133,9 +134,30 @@ export default function App() {
       <AnalyticsTracker />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/templates" element={<TemplatesPage />} />
-        <Route path="/editor" element={<EditorRoute />} />
-        <Route path="/video" element={<VideoRoute />} />
+        <Route
+          path="/templates"
+          element={
+            <AuthGate>
+              <TemplatesPage />
+            </AuthGate>
+          }
+        />
+        <Route
+          path="/editor"
+          element={
+            <AuthGate>
+              <EditorRoute />
+            </AuthGate>
+          }
+        />
+        <Route
+          path="/video"
+          element={
+            <AuthGate>
+              <VideoRoute />
+            </AuthGate>
+          }
+        />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsOfServicePage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />

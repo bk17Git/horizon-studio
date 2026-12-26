@@ -19,7 +19,7 @@ export const TermsOfServicePage: React.FC = () => {
       <section>
         <h2>1. The service</h2>
         <p>
-          Horizon Studio provides local-first creative tools for editing photos and videos, designing carousels and other visual content, saving drafts on your device, and exporting creative work. You can use editing tools as a guest, and accounts are optional for managing your Horizon Studio profile. Horizon Studio does not provide cloud storage or cloud backup for your photos, videos, or project drafts.
+          Horizon Studio provides local-first creative tools for editing photos and videos, designing carousels and other visual content, saving drafts on your device, and exporting creative work. Signing in with an account is required to access and use Horizon Studio&rsquo;s editing tools. Horizon Studio does not provide cloud storage or cloud backup for your photos, videos, or project drafts.
         </p>
         <p>
           We may add, change, suspend, or remove features at any time. We do not guarantee that every feature will always be available or error-free.
@@ -29,7 +29,7 @@ export const TermsOfServicePage: React.FC = () => {
       <section>
         <h2>2. Eligibility and accounts</h2>
         <p>
-          You must be legally able to enter into these Terms and meet the minimum age required in your country to use online services. If you create an account, you agree to provide accurate information, keep your sign-in method secure, and accept responsibility for activity under your account.
+          You must be legally able to enter into these Terms and meet the minimum age required in your country to use online services. An account is required to use Horizon Studio&rsquo;s editing features. When creating an account, you agree to provide accurate information, keep your sign-in method secure, and accept responsibility for activity under your account.
         </p>
         <p>
           You may sign in using an email one-time code or Google Sign-In where available. Notify us promptly at{' '}

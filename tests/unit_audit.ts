@@ -941,6 +941,8 @@ assert(
 
 const platformAuthSrc = fs.readFileSync(path.join(process.cwd(), 'src/platform/auth.ts'), 'utf8');
 const accountSheetSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AccountSheet.tsx'), 'utf8');
+const authFormSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AuthForm.tsx'), 'utf8');
+const appSrc = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
 assert(
   !platformAuthSrc.includes(".from('projects')") &&
     !platformAuthSrc.includes('.storage') &&
@@ -948,6 +950,13 @@ assert(
     !accountSheetSrc.includes('Cloud Drafts') &&
     accountSheetSrc.includes('Stored on This Device'),
   'Horizon Studio keeps all photos, videos, and drafts local-only with zero cloud upload paths'
+);
+assert(
+  !authFormSrc.includes('Continue as Guest') &&
+    appSrc.includes('<AuthGate>') &&
+    accountSheetSrc.includes('Free Plan') &&
+    accountSheetSrc.includes('data-account-plan="free"'),
+  'Mandatory sign-in AuthGate protects workspaces (no guest bypass) and AccountSheet renders default Free Plan tag'
 );
 
 console.log('\n----------------------------------------------------');

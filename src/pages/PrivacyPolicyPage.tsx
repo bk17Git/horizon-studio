@@ -28,7 +28,7 @@ export const PrivacyPolicyPage: React.FC = () => {
           If original files remain on your device (for example, if you uninstall and reinstall a mobile app while the files are still saved on your phone), you may still access them where supported by your operating system. On web browsers, clearing browser or site data, using private browsing, or changing devices may remove locally stored drafts. <strong>If you delete or lose the original files on your device or clear your browser storage, your photos, videos, and projects are permanently lost and cannot be recovered by Horizon Studio.</strong>
         </p>
         <p>
-          You can use Horizon Studio editing features without creating an account. Signing in is used only to manage your Horizon Studio account—it does not upload your photos, videos, or project drafts to our cloud.
+          Signing in with Google or an email one-time code is required to access and use Horizon Studio&rsquo;s editing tools. Your account is used only for authentication and account management—it does not upload your photos, videos, or project drafts to our cloud.
         </p>
       </section>
 
