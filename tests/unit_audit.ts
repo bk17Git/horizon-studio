@@ -961,6 +961,17 @@ assert(
   'Dedicated /onboarding and /login pages guard all workspaces via AuthGate with no guest bypass and Free Plan tag'
 );
 
+const otpInputSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AnimatedOtpInput.tsx'), 'utf8');
+assert(
+  otpInputSrc.includes('autoComplete="one-time-code"') &&
+    otpInputSrc.includes('otp-fold-left') &&
+    otpInputSrc.includes('otp-fold-right') &&
+    otpInputSrc.includes('otp-spring-windup') &&
+    otpInputSrc.includes('otp-bang-pop') &&
+    authFormSrc.includes('AnimatedOtpInput'),
+  'AnimatedOtpInput implements 3-3 split capsule OTP with spring checking, red "!" error, fold-into-checkmark, and real autofill input'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

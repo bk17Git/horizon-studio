@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import {
   AuthActionResult,
@@ -31,7 +31,12 @@ interface AuthContextValue {
   signInWithGoogle: (returnTo?: string) => Promise<AuthActionResult>;
   signInWithApple: (returnTo?: string) => Promise<AuthActionResult>;
   sendEmailOtp: (email: string, returnTo?: string, captchaToken?: string) => Promise<AuthActionResult>;
-  verifyEmailOtp: (email: string, code: string) => Promise<AuthActionResult>;
+  verifyEmailOtp: (
+    email: string,
+    code: string,
+    options?: { deferCommit?: boolean }
+  ) => Promise<AuthActionResult>;
+  commitAuthSession: () => Promise<void>;
   signOut: () => Promise<AuthActionResult>;
   deleteAccount: () => Promise<AuthActionResult>;
 }
@@ -45,6 +50,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authReturnTo, setAuthReturnTo] = useState('/');
   const [showAccountSheet, setShowAccountSheet] = useState(false);
+  // Lets the OTP verified fold-into-checkmark animation finish before AuthGate/AuthModal unmounts
+  const holdAuthCommitRef = useRef(false);
 
   useEffect(() => {
     const client = getSupabaseClient();
@@ -56,8 +63,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     let alive = true;
     const hydrate = async () => {
+      if (holdAuthCommitRef.current) return;
       const verified = await getVerifiedAuthUser();
-      if (!alive) return;
+      if (!alive || holdAuthCommitRef.current) return;
       setUser(verified);
       setStatus(verified ? 'authenticated' : 'guest');
     };
@@ -66,10 +74,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       if (!alive) return;
       if (!session) {
+        holdAuthCommitRef.current = false;
         setUser(null);
         setStatus('guest');
         return;
       }
+      if (holdAuthCommitRef.current) return;
       // Verify identity via getClaims/getUser on auth transitions
       void hydrate();
     });
@@ -108,16 +118,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [authReturnTo]
   );
 
-  const verifyEmailOtp = useCallback(async (email: string, code: string) => {
-    const res = await verifyEmailOtpCode(email, code);
-    if (res.ok) {
-      const verified = await getVerifiedAuthUser();
-      setUser(verified);
-      setStatus(verified ? 'authenticated' : 'guest');
-      setShowAuthModal(false);
-    }
-    return res;
+  const commitAuthSession = useCallback(async () => {
+    holdAuthCommitRef.current = false;
+    const verified = await getVerifiedAuthUser();
+    setUser(verified);
+    setStatus(verified ? 'authenticated' : 'guest');
+    setShowAuthModal(false);
   }, []);
+
+  const verifyEmailOtp = useCallback(
+    async (email: string, code: string, options?: { deferCommit?: boolean }) => {
+      if (options?.deferCommit) {
+        holdAuthCommitRef.current = true;
+      }
+      const res = await verifyEmailOtpCode(email, code);
+      if (!res.ok) {
+        holdAuthCommitRef.current = false;
+        return res;
+      }
+      if (!options?.deferCommit) {
+        await commitAuthSession();
+      }
+      return res;
+    },
+    [commitAuthSession]
+  );
 
   const signOut = useCallback(async () => {
     const res = await signOutAccount();
@@ -158,6 +183,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signInWithApple,
         sendEmailOtp,
         verifyEmailOtp,
+        commitAuthSession,
         signOut,
         deleteAccount,
       }}

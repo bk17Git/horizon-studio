@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -10,7 +10,8 @@ import {
   normalizeOtpCode,
 } from '../../utils/authValidation';
 import { TurnstileWidget, TurnstileWidgetHandle } from './TurnstileWidget';
-import { Mail, ShieldCheck, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AnimatedOtpInput, OtpAnimationPhase } from './AnimatedOtpInput';
+import { Mail, ShieldCheck, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, ClipboardPaste } from 'lucide-react';
 
 const EMAIL_DRAFT_KEY = 'horizon_auth_email_draft_v1';
 // Flip to true once Apple Developer Services ID & .p8 key are configured in Supabase (iOS launch).
@@ -22,7 +23,7 @@ interface AuthFormProps {
 }
 
 /**
- * Shared sign-in form used by both AuthModal (on "/") and AuthGate (on protected routes).
+ * Shared sign-in form used by both AuthModal (on "/") and LoginPage (/login).
  * Enforces mandatory sign-in (no guest bypass). All user photos, videos, and drafts stay local-only.
  */
 export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }) => {
@@ -35,12 +36,15 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     signInWithApple,
     sendEmailOtp,
     verifyEmailOtp,
+    commitAuthSession,
   } = useAuth();
   const { theme, isDoomsday } = useTheme();
 
-  const [step, setStep] = useState<'email' | 'otp'>('email');
+  const [step, setStep] = useState<'email' | 'otp' | 'verified'>('email');
   const [email, setEmail] = useState(() => getPref(EMAIL_DRAFT_KEY) || '');
   const [otp, setOtp] = useState('');
+  const [otpPhase, setOtpPhase] = useState<OtpAnimationPhase>('idle');
+  const [lastFailedCode, setLastFailedCode] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState('');
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -48,6 +52,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [cooldownSec, setCooldownSec] = useState(0);
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
+  const errorResetTimerRef = useRef<number | null>(null);
+  const verifyAdvanceTimerRef = useRef<number | null>(null);
+  const verifyingRef = useRef(false);
 
   useEffect(() => {
     if (email) setPref(EMAIL_DRAFT_KEY, email);
@@ -59,6 +66,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     const t = window.setTimeout(() => setCooldownSec((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearTimeout(t);
   }, [cooldownSec]);
+
+  useEffect(() => {
+    return () => {
+      if (errorResetTimerRef.current) window.clearTimeout(errorResetTimerRef.current);
+      if (verifyAdvanceTimerRef.current) window.clearTimeout(verifyAdvanceTimerRef.current);
+    };
+  }, []);
 
   const widgetTheme: 'light' | 'dark' = isDoomsday || theme === 'dark' ? 'dark' : 'light';
   const accentBtn = isDoomsday
@@ -103,7 +117,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     setLoading(true);
     const res = await sendEmailOtp(email.trim(), authReturnTo, captchaToken || undefined);
     setLoading(false);
-    // Turnstile tokens are single-use — always reset after submit attempt
     turnstileRef.current?.reset();
     setCaptchaToken(null);
 
@@ -112,39 +125,104 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
       return;
     }
 
+    setOtp('');
+    setOtpPhase('idle');
+    setLastFailedCode(null);
     setStep('otp');
     setCooldownSec(60);
     setInfoMsg(`We sent a 6-digit code to ${email.trim()}.`);
   };
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
+  const runVerifyOtp = useCallback(
+    async (rawCode: string) => {
+      const normalized = normalizeOtpCode(rawCode);
+      if (verifyingRef.current || !isValidOtpCode(normalized)) return;
+
+      verifyingRef.current = true;
+      if (errorResetTimerRef.current) window.clearTimeout(errorResetTimerRef.current);
+      setErrorMsg(null);
+      setInfoMsg(null);
+      setLastFailedCode(null);
+      setLoading(true);
+      setOtpPhase('checking');
+
+      // Ensure the spring wind-up animation is clearly perceptible even on very fast networks
+      const minSpin = new Promise((r) => window.setTimeout(r, 520));
+      const [res] = await Promise.all([
+        verifyEmailOtp(email.trim(), normalized, { deferCommit: true }),
+        minSpin,
+      ]);
+      setLoading(false);
+      verifyingRef.current = false;
+
+      if (!res.ok) {
+        setOtpPhase('error');
+        const formatted = `${normalized.slice(0, 3)}-${normalized.slice(3, 6)}`;
+        setLastFailedCode(formatted);
+        setErrorMsg(res.error || 'Incorrect or expired code.');
+        // Keep the wrong code readable briefly, then reset to dots so the user can retry cleanly
+        errorResetTimerRef.current = window.setTimeout(() => {
+          setOtp('');
+          setOtpPhase('idle');
+        }, 1200);
+        return;
+      }
+
+      // Success: trigger signature fold-into-checkmark animation!
+      removePref(EMAIL_DRAFT_KEY);
+      setOtpPhase('verified');
+      verifyAdvanceTimerRef.current = window.setTimeout(() => {
+        setStep('verified');
+      }, 650);
+    },
+    [email, verifyEmailOtp]
+  );
+
+  const handleVerifySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
     if (!isValidOtpCode(otp)) {
       setErrorMsg('Enter the 6-digit code from your email.');
       return;
     }
-    setLoading(true);
-    const res = await verifyEmailOtp(email.trim(), normalizeOtpCode(otp));
-    setLoading(false);
-    if (!res.ok) {
-      setErrorMsg(res.error || 'Invalid or expired code.');
-      return;
+    void runVerifyOtp(otp);
+  };
+
+  const handlePasteClipboard = async () => {
+    if (otpPhase === 'checking' || otpPhase === 'verified') return;
+    try {
+      const clip = await navigator.clipboard.readText();
+      const digits = normalizeOtpCode(clip).slice(0, 6);
+      if (digits.length > 0) {
+        setOtpPhase('idle');
+        setErrorMsg(null);
+        setLastFailedCode(null);
+        setOtp(digits);
+      }
+    } catch {
+      setErrorMsg('Clipboard access blocked—just tap the boxes and paste directly.');
     }
-    removePref(EMAIL_DRAFT_KEY);
-    setOtp('');
-    setStep('email');
+  };
+
+  const handleContinueVerified = async () => {
+    await commitAuthSession();
     onSuccess?.(authReturnTo);
+  };
+
+  const formatCooldown = (sec: number) => {
+    const mins = Math.floor(sec / 60);
+    const rem = sec % 60;
+    return `${mins}:${String(rem).padStart(2, '0')}`;
   };
 
   return (
     <div>
+      {/* Header */}
       <div className="mb-5">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
               isDoomsday
-                ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/50'
+                ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/60'
                 : 'bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20'
             }`}
           >
@@ -162,37 +240,44 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
             Free Plan
           </span>
         </div>
-        <h2 className="text-xl font-extrabold tracking-tight">
-          {step === 'otp' ? 'Enter your code' : 'Sign in to Horizon'}
+
+        <h2 className="text-xl font-extrabold tracking-tight transition-all duration-300">
+          {step === 'verified'
+            ? 'Verified'
+            : step === 'otp'
+              ? 'Enter verification code'
+              : 'Sign in to Horizon'}
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          {step === 'otp'
-            ? 'Check your inbox (and spam folder) for your one-time sign-in code.'
-            : 'Sign in is required to use Horizon Studio. Your photos, videos, and drafts stay only on your device—nothing is uploaded to our cloud.'}
+          {step === 'verified'
+            ? "You're signed in to Horizon Studio. Your files stay on this device."
+            : step === 'otp'
+              ? `Enter the 6-digit code we sent to ${email.trim()}.`
+              : 'Sign in is required to use Horizon Studio. Your photos, videos, and drafts stay only on your device—nothing is uploaded to our cloud.'}
         </p>
       </div>
 
-      {!isConfigured && (
+      {!isConfigured && step === 'email' && (
         <div className="mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300">
           <strong>Setup pending:</strong> Supabase environment variables aren&apos;t connected yet. Sign-in is required to open the editor.
         </div>
       )}
 
-      {errorMsg && (
+      {errorMsg && step === 'email' && (
         <div className="mb-4 flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-300">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {infoMsg && (
+      {infoMsg && step === 'email' && (
         <div className="mb-4 flex items-start gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{infoMsg}</span>
         </div>
       )}
 
-      {step === 'email' ? (
+      {step === 'email' && (
         <div className="space-y-4">
           <div className="space-y-2.5">
             <button
@@ -303,59 +388,101 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
             </button>
           </form>
         </div>
-      ) : (
-        <form onSubmit={handleVerifyOtp} className="space-y-4">
-          <button
-            type="button"
-            onClick={() => {
-              setStep('email');
-              setOtp('');
-              setErrorMsg(null);
-            }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Change email ({email})
-          </button>
+      )}
 
-          <div>
-            <label htmlFor="horizon-auth-otp" className="text-xs font-bold block mb-1.5">
-              6-Digit Verification Code
-            </label>
-            <input
-              id="horizon-auth-otp"
-              data-input="auth-otp"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="123456"
-              value={otp}
-              onChange={(e) => setOtp(normalizeOtpCode(e.target.value))}
-              className={`w-full px-4 py-3.5 rounded-2xl border text-center text-2xl font-mono tracking-[0.35em] focus:outline-none focus:ring-2 ${
-                isDoomsday
-                  ? 'bg-[#050606] border-[#585855]/60 text-[#4ade80] focus:ring-[#4ade80]/40'
-                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-[#0492c2]/40'
-              }`}
-            />
+      {(step === 'otp' || step === 'verified') && (
+        <form onSubmit={handleVerifySubmit} className="space-y-4">
+          {step === 'otp' && (
+            <button
+              type="button"
+              disabled={otpPhase === 'checking' || otpPhase === 'verified'}
+              onClick={() => {
+                setStep('email');
+                setOtp('');
+                setOtpPhase('idle');
+                setErrorMsg(null);
+                setLastFailedCode(null);
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 disabled:opacity-40"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Change email
+            </button>
+          )}
+
+          <AnimatedOtpInput
+            value={otp}
+            onChange={(digits) => {
+              if (otpPhase === 'error') setOtpPhase('idle');
+              setErrorMsg(null);
+              setOtp(digits);
+            }}
+            phase={step === 'verified' ? 'verified' : otpPhase}
+            onComplete={runVerifyOtp}
+            disabled={loading}
+            isDoomsday={isDoomsday}
+          />
+
+          {/* Centered live status line matching the Apple-style OTP card */}
+          <div className="min-h-[20px] text-center text-xs font-medium">
+            {otpPhase === 'checking' ? (
+              <span className="text-slate-400 animate-pulse">Checking...</span>
+            ) : otpPhase === 'error' ? (
+              <span className="text-rose-500 font-semibold">{errorMsg || 'Incorrect code'}</span>
+            ) : lastFailedCode ? (
+              <span className="text-slate-500 dark:text-slate-400">
+                <span className="line-through text-rose-500 font-mono">{lastFailedCode}</span>{' '}
+                didn&apos;t match
+              </span>
+            ) : errorMsg ? (
+              <span className="text-rose-500 font-semibold">{errorMsg}</span>
+            ) : step === 'verified' ? (
+              <span className="text-emerald-500 font-semibold">Code verified</span>
+            ) : (
+              <span className="text-slate-400">Type or paste your 6-digit code</span>
+            )}
           </div>
 
-          <button
-            type="submit"
-            data-action="auth-verify-otp"
-            disabled={loading || !isValidOtpCode(otp)}
-            className={`w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition-all disabled:opacity-50 ${accentBtn}`}
-          >
-            {loading ? 'Verifying...' : 'Verify & Sign In'}
-          </button>
+          {step === 'verified' ? (
+            <button
+              type="button"
+              data-action="auth-verified-continue"
+              onClick={handleContinueVerified}
+              className={`w-full py-3.5 rounded-full font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 horizon-stagger ${
+                isDoomsday
+                  ? 'bg-[#1D761C] hover:bg-[#155e14] text-white'
+                  : 'bg-[#0b0b0c] hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950'
+              }`}
+            >
+              Continue
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <div className="flex items-center justify-between pt-2 text-xs font-semibold">
+              <button
+                type="button"
+                data-action="auth-paste-otp"
+                disabled={otpPhase === 'checking' || otpPhase === 'verified'}
+                onClick={handlePasteClipboard}
+                className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400 disabled:opacity-40 transition-colors"
+              >
+                <ClipboardPaste className="w-3.5 h-3.5" />
+                Paste code
+              </button>
 
-          <button
-            type="button"
-            disabled={cooldownSec > 0}
-            onClick={() => setStep('email')}
-            className="w-full py-2 text-xs font-semibold text-slate-500 disabled:opacity-50"
-          >
-            {cooldownSec > 0 ? `Resend code in ${cooldownSec}s` : 'Send a new code'}
-          </button>
+              <button
+                type="button"
+                disabled={cooldownSec > 0 || otpPhase === 'checking' || otpPhase === 'verified'}
+                onClick={() => {
+                  setStep('email');
+                  setOtpPhase('idle');
+                }}
+                className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 disabled:opacity-50 font-mono tabular-nums"
+              >
+                {cooldownSec > 0 ? `Resend in ${formatCooldown(cooldownSec)}` : 'Send new code'}
+              </button>
+            </div>
+          )}
         </form>
       )}
 
