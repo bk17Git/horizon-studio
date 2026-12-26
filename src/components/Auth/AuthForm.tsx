@@ -38,7 +38,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     verifyEmailOtp,
     commitAuthSession,
   } = useAuth();
-  const { theme, isDoomsday } = useTheme();
+  const { theme } = useTheme();
 
   const [step, setStep] = useState<'email' | 'otp' | 'verified'>('email');
   const [email, setEmail] = useState(() => getPref(EMAIL_DRAFT_KEY) || '');
@@ -74,10 +74,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     };
   }, []);
 
-  const widgetTheme: 'light' | 'dark' = isDoomsday || theme === 'dark' ? 'dark' : 'light';
-  const accentBtn = isDoomsday
-    ? 'bg-[#1D761C] hover:bg-[#155e14] border border-[#4ade80]/30 text-white'
-    : 'bg-[#0492c2] hover:bg-[#037ea8] text-white';
+  const widgetTheme: 'light' | 'dark' = theme === 'dark' ? 'dark' : 'light';
+  const accentBtn = 'bg-[#0492c2] hover:bg-[#037ea8] text-white';
 
   const handleOAuth = async (provider: 'google' | 'apple') => {
     setErrorMsg(null);
@@ -219,23 +217,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
       {/* Header */}
       <div className="mb-5">
         <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-              isDoomsday
-                ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/60'
-                : 'bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20'
-            }`}
-          >
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20">
             <ShieldCheck className="w-3.5 h-3.5" />
             {isTurnstileConfigured ? 'Protected by Cloudflare Turnstile' : 'Sign-In Required'}
           </span>
           <span
             data-auth-plan-badge
-            className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-              isDoomsday
-                ? 'bg-[#0d130e] text-[#DBD8CC] border-[#585855]/50'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-            }`}
+            className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
           >
             Free Plan
           </span>
@@ -285,11 +273,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
               data-action="auth-google"
               disabled={loading || !isConfigured}
               onClick={() => handleOAuth('google')}
-              className={`w-full py-3 px-4 rounded-2xl border font-bold text-sm flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 ${
-                isDoomsday
-                  ? 'border-[#585855]/60 bg-[#0d130e] hover:border-[#4ade80] text-[#DBD8CC]'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700'
-              }`}
+              className="w-full py-3 px-4 rounded-2xl border font-bold text-sm flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-.9 2.2-1.9 2.9l3.1 2.4c1.8-1.7 2.8-4.1 2.8-7 0-.7-.1-1.4-.2-2H12z" />
@@ -306,11 +290,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
                 data-action="auth-apple"
                 disabled={loading || !isConfigured}
                 onClick={() => handleOAuth('apple')}
-                className={`w-full py-3 px-4 rounded-2xl border font-bold text-sm flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 ${
-                  isDoomsday
-                    ? 'border-[#585855]/60 bg-[#0d130e] hover:border-[#4ade80] text-[#DBD8CC]'
-                    : 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800 dark:border-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100'
-                }`}
+                className="w-full py-3 px-4 rounded-2xl border font-bold text-sm flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 border-slate-900 bg-slate-900 text-white hover:bg-slate-800 dark:border-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M16.36 12.68c.02 2.25 1.98 3 2 3.01-.02.05-.31 1.08-1.03 2.13-.62.91-1.26 1.82-2.28 1.84-1 .02-1.32-.59-2.46-.59s-1.5.57-2.45.61c-.98.04-1.73-.98-2.35-1.88-1.28-1.85-2.26-5.22-.95-7.5.65-1.13 1.82-1.85 3.08-1.87.96-.02 1.87.65 2.46.65.58 0 1.68-.8 2.83-.68.48.02 1.84.19 2.71 1.46-.07.04-1.62.95-1.56 2.82zM14.5 6.84c.52-.63.87-1.5.77-2.38-.75.03-1.66.5-2.2 1.13-.48.55-.9 1.44-.79 2.3.84.06 1.7-.42 2.22-1.05z" />
@@ -322,11 +302,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
 
           <div className="relative flex items-center justify-center py-1">
             <div className="w-full border-t border-slate-200 dark:border-slate-700" />
-            <span
-              className={`px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap ${
-                isDoomsday ? 'bg-[#090d0a]' : 'bg-white dark:bg-slate-900'
-              }`}
-            >
+            <span className="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap bg-white dark:bg-slate-900">
               Or Email Code
             </span>
             <div className="w-full border-t border-slate-200 dark:border-slate-700" />
@@ -359,11 +335,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`w-full pl-10 pr-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 ${
-                    isDoomsday
-                      ? 'bg-[#050606] border-[#585855]/60 text-[#DBD8CC] focus:ring-[#4ade80]/40'
-                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-[#0492c2]/40'
-                  }`}
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-[#0492c2]/40"
                 />
               </div>
             </div>
@@ -420,7 +392,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
             phase={step === 'verified' ? 'verified' : otpPhase}
             onComplete={runVerifyOtp}
             disabled={loading}
-            isDoomsday={isDoomsday}
           />
 
           {/* Centered live status line matching the Apple-style OTP card */}
@@ -448,11 +419,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
               type="button"
               data-action="auth-verified-continue"
               onClick={handleContinueVerified}
-              className={`w-full py-3.5 rounded-full font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 horizon-stagger ${
-                isDoomsday
-                  ? 'bg-[#1D761C] hover:bg-[#155e14] text-white'
-                  : 'bg-[#0b0b0c] hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950'
-              }`}
+              className="w-full py-3.5 rounded-full font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 horizon-stagger bg-[#0b0b0c] hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950"
             >
               Continue
               <ArrowRight className="w-4 h-4" />

@@ -4,7 +4,6 @@ import { ArrowRight, HardDrive, ShieldCheck } from 'lucide-react';
 import { HorizonLogo } from '../components/Branding/HorizonLogo';
 import { StudioShowcasePanel } from '../components/Auth/StudioShowcasePanel';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { setPref } from '../platform/storage';
 
 export const ONBOARDING_SEEN_KEY = 'horizon_onboarding_seen_v1';
@@ -16,7 +15,6 @@ export const ONBOARDING_SEEN_KEY = 'horizon_onboarding_seen_v1';
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
   const { status } = useAuth();
-  const { isDoomsday } = useTheme();
 
   if (status === 'authenticated') {
     return <Navigate to="/" replace />;
@@ -36,9 +34,7 @@ export const OnboardingPage: React.FC = () => {
       <div
         className="pointer-events-none fixed inset-0"
         style={{
-          background: isDoomsday
-            ? 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(29, 118, 28, 0.30), transparent 65%)'
-            : 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(2, 190, 221, 0.22), transparent 65%)',
+          background: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(2, 190, 221, 0.22), transparent 65%)',
         }}
       />
 
@@ -65,19 +61,13 @@ export const OnboardingPage: React.FC = () => {
       <main className="relative z-10 flex-1 w-full max-w-md lg:max-w-5xl mx-auto px-5 sm:px-8 py-2 sm:py-8 flex flex-col lg:grid lg:grid-cols-2 lg:items-center lg:gap-14 justify-center gap-5">
         {/* Visual Preview Card */}
         <div className="horizon-stagger w-full" style={{ animationDelay: '40ms' }}>
-          <StudioShowcasePanel compact isDoomsday={isDoomsday} />
+          <StudioShowcasePanel compact />
         </div>
 
         {/* Copy + Primary CTA */}
         <div className="flex flex-col gap-3.5 sm:gap-5 pb-2 lg:pb-0">
           <div className="horizon-stagger flex flex-wrap items-center gap-2" style={{ animationDelay: '140ms' }}>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-                isDoomsday
-                  ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/60'
-                  : 'bg-[#02bedd]/10 text-[#38bdf8] border-[#02bedd]/25'
-              }`}
-            >
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border bg-[#02bedd]/10 text-[#38bdf8] border-[#02bedd]/25">
               <HardDrive className="w-3 h-3" />
               Local-Only Storage
             </span>
@@ -90,13 +80,7 @@ export const OnboardingPage: React.FC = () => {
           <div className="horizon-stagger space-y-2.5 sm:space-y-3" style={{ animationDelay: '180ms' }}>
             <h1 className="text-[1.95rem] sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
               Unlock Your{' '}
-              <span
-                className={`block bg-clip-text text-transparent horizon-text-shimmer ${
-                  isDoomsday
-                    ? 'bg-gradient-to-r from-[#4ade80] via-[#a3e635] to-[#1D761C]'
-                    : 'bg-gradient-to-r from-[#38bdf8] via-[#02bedd] to-[#0ea5e9]'
-                }`}
-              >
+              <span className="block bg-clip-text text-transparent horizon-text-shimmer bg-gradient-to-r from-[#38bdf8] via-[#02bedd] to-[#0ea5e9]">
                 Creative Potential
               </span>
             </h1>
@@ -110,11 +94,7 @@ export const OnboardingPage: React.FC = () => {
               type="button"
               data-action="onboarding-start"
               onClick={goToLogin}
-              className={`horizon-cta-shine w-full sm:w-auto sm:min-w-[260px] py-4 px-7 rounded-2xl font-bold text-base text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.015] active:scale-[0.985] ${
-                isDoomsday
-                  ? 'bg-gradient-to-r from-[#1D761C] to-[#22c55e] shadow-[0_12px_36px_-8px_rgba(34,197,94,0.55)]'
-                  : 'bg-gradient-to-r from-[#0492c2] via-[#02bedd] to-[#0284c7] shadow-[0_12px_36px_-8px_rgba(2,190,221,0.55)]'
-              }`}
+              className="horizon-cta-shine w-full sm:w-auto sm:min-w-[260px] py-4 px-7 rounded-2xl font-bold text-base text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.015] active:scale-[0.985] bg-gradient-to-r from-[#0492c2] via-[#02bedd] to-[#0284c7] shadow-[0_12px_36px_-8px_rgba(2,190,221,0.55)]"
             >
               Let&apos;s Start
               <ArrowRight className="w-4 h-4" />

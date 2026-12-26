@@ -2,13 +2,14 @@ import React, { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { TemplatesPage } from './pages/TemplatesPage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { LoginPage } from './pages/LoginPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsOfServicePage } from './pages/TermsOfServicePage';
 import { AuthModal } from './components/Auth/AuthModal';
-import { AccountSheet } from './components/Auth/AccountSheet';
 import { AuthGate } from './components/Auth/AuthGate';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from './utils/validation';
 import { initAnalytics, trackPageView } from './utils/analytics';
@@ -26,6 +27,8 @@ function AnalyticsTracker() {
     const isEditor = location.pathname.startsWith('/editor');
     const isVideo = location.pathname.startsWith('/video');
     const isTemplates = location.pathname.startsWith('/templates');
+    const isProjects = location.pathname.startsWith('/projects');
+    const isProfile = location.pathname.startsWith('/profile');
     const isAuthCallback = location.pathname.startsWith('/auth/callback');
     const isPrivacy = location.pathname === '/privacy';
     const isTerms = location.pathname === '/terms';
@@ -45,9 +48,13 @@ function AnalyticsTracker() {
                 ? 'Video Editor | Horizon Studio by LightWayCo'
                 : isEditor
                   ? 'Editor | Horizon Studio by LightWayCo'
-                  : isTemplates
-                    ? 'Templates | Horizon Studio by LightWayCo'
-                    : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
+                  : isProjects
+                    ? 'Projects | Horizon Studio by LightWayCo'
+                    : isProfile
+                      ? 'Profile | Horizon Studio by LightWayCo'
+                      : isTemplates
+                        ? 'Templates | Horizon Studio by LightWayCo'
+                        : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
@@ -77,9 +84,13 @@ function AnalyticsTracker() {
                   ? 'https://horizon.lightwayco.space/video'
                   : isEditor
                     ? 'https://horizon.lightwayco.space/editor'
-                    : isTemplates
-                      ? 'https://horizon.lightwayco.space/templates'
-                      : 'https://horizon.lightwayco.space/'
+                    : isProjects
+                      ? 'https://horizon.lightwayco.space/projects'
+                      : isProfile
+                        ? 'https://horizon.lightwayco.space/profile'
+                        : isTemplates
+                          ? 'https://horizon.lightwayco.space/templates'
+                          : 'https://horizon.lightwayco.space/'
       );
     }
   }, [location.pathname]);
@@ -164,6 +175,22 @@ export default function App() {
           }
         />
         <Route
+          path="/projects"
+          element={
+            <AuthGate>
+              <ProjectsPage />
+            </AuthGate>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <AuthGate>
+              <ProfilePage />
+            </AuthGate>
+          }
+        />
+        <Route
           path="/editor"
           element={
             <AuthGate>
@@ -185,7 +212,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <AuthModal />
-      <AccountSheet />
     </>
   );
 }

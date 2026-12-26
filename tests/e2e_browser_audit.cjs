@@ -1252,115 +1252,6 @@ function assert(condition, testName, detail) {
       await returnPage.close();
     }
 
-    // 7f. Verify Single Classic Button + Invoke Doom Button Full Theme Transformation
-    console.log('\n🛡️ 7f. Testing Classic Button & Invoke Doom Full Theme Takeover:');
-    const lookPage = await browser.newPage();
-    try {
-      lookPage.on('pageerror', (err) => consoleErrors.push(err.message));
-      lookPage.on('console', (msg) => {
-        if (msg.type() === 'error') consoleErrors.push(msg.text());
-      });
-      await lookPage.setViewport({ width: 1280, height: 800 });
-      await lookPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
-
-      const initialLook = await lookPage.evaluate(() => ({
-        lookAttr: document.documentElement.getAttribute('data-horizon-look'),
-        hasClassicBtn: Boolean(document.querySelector('[data-look-tab="classic"]')),
-        noDoomsdayNavTab: !document.querySelector('[data-look-tab="doomsday"]'),
-        hasInvokeDoomBtn: Boolean(document.querySelector('[data-action="doom-decree"]')),
-        posterSectionHiddenInitially: !document.querySelector('section[aria-label="Doomsday Edition Posters and Colors"]'),
-      }));
-      assert(
-        initialLook.lookAttr === 'classic' &&
-          initialLook.hasClassicBtn &&
-          initialLook.noDoomsdayNavTab &&
-          initialLook.hasInvokeDoomBtn &&
-          initialLook.posterSectionHiddenInitially,
-        'Initial site renders Classic Horizon with ONLY Classic button in nav + Invoke Doom trigger in Hero',
-        JSON.stringify(initialLook)
-      );
-
-      // Clicking "Invoke Doom" unleashes full Doomsday theme + "All Canvas Belongs to Doom." + Posters + Eldritch Burst
-      const beforeCards = await lookPage.evaluate(() => document.querySelectorAll('[data-template-id]').length);
-      await lookPage.click('[data-action="doom-decree"]');
-      await new Promise((r) => setTimeout(r, 350));
-
-      const invokedState = await lookPage.evaluate(() => {
-        const posterImgs = Array.from(
-          document.querySelectorAll('section[aria-label="Doomsday Edition Posters and Colors"] img')
-        );
-        return {
-          lookAttr: document.documentElement.getAttribute('data-horizon-look'),
-          decreeAttr: document.documentElement.getAttribute('data-doom-decree'),
-          hasVonDoomHeading: (document.querySelector('h1')?.textContent || '').includes('VON DOOM.'),
-          hasSovereignSub: (document.querySelector('h1')?.textContent || '').includes('All Canvas Belongs to Doom.'),
-          posterSectionVisible: Boolean(
-            document.querySelector('section[aria-label="Doomsday Edition Posters and Colors"]')
-          ),
-          posterCount: posterImgs.length,
-          allPostersLoaded: posterImgs.every((img) => img.complete && img.naturalWidth > 0),
-          hasEmeraldSwatch: (document.body.textContent || '').includes('Luminous Emerald'),
-          hasQuoteBanner: Boolean(document.querySelector('[data-doom-decree-banner]')),
-          afterCards: document.querySelectorAll('[data-template-id]').length,
-          hasBurst: Boolean(document.querySelector('[data-doom-burst="summon"]')),
-        };
-      });
-      assert(
-        invokedState.lookAttr === 'doomsday' &&
-          invokedState.decreeAttr === 'active' &&
-          invokedState.hasVonDoomHeading &&
-          invokedState.hasSovereignSub &&
-          invokedState.posterSectionVisible &&
-          invokedState.posterCount === 3 &&
-          invokedState.allPostersLoaded &&
-          invokedState.hasEmeraldSwatch &&
-          invokedState.hasQuoteBanner &&
-          invokedState.afterCards === beforeCards &&
-          invokedState.hasBurst,
-        'Invoke Doom unleashes full All Canvas Belongs to Doom theme, 3 posters, palette & Eldritch burst without vanishing cards',
-        JSON.stringify(invokedState)
-      );
-
-      // Clicking top-bar "Classic" button reverses cleanly back to Classic Horizon Look
-      await lookPage.click('[data-look-tab="classic"]');
-      await new Promise((r) => setTimeout(r, 350));
-      const restoredByClassicBtn = await lookPage.evaluate(() => ({
-        lookAttr: document.documentElement.getAttribute('data-horizon-look'),
-        decreeAttr: document.documentElement.getAttribute('data-doom-decree'),
-        hasHorizonHeading: (document.querySelector('h1')?.textContent || '').includes('HORIZON.'),
-        posterSectionHidden: !document.querySelector('section[aria-label="Doomsday Edition Posters and Colors"]'),
-        bannerClosed: !document.querySelector('[data-doom-decree-banner]'),
-        hasRewindBurst: Boolean(document.querySelector('[data-doom-burst="rewind"]')),
-      }));
-      assert(
-        restoredByClassicBtn.lookAttr === 'classic' &&
-          restoredByClassicBtn.decreeAttr === null &&
-          restoredByClassicBtn.hasHorizonHeading &&
-          restoredByClassicBtn.posterSectionHidden &&
-          restoredByClassicBtn.bannerClosed &&
-          restoredByClassicBtn.hasRewindBurst,
-        'Clicking top-bar Classic button rewinds back to Classic Horizon Studio cleanly',
-        JSON.stringify(restoredByClassicBtn)
-      );
-
-      // Also verify Time Platform reverse button works cleanly after re-invoking
-      await lookPage.click('[data-action="doom-decree"]');
-      await new Promise((r) => setTimeout(r, 300));
-      await lookPage.click('[data-action="doom-reverse"]');
-      await new Promise((r) => setTimeout(r, 300));
-      const restoredByTimePlatform = await lookPage.evaluate(() => ({
-        lookAttr: document.documentElement.getAttribute('data-horizon-look'),
-        decreeAttr: document.documentElement.getAttribute('data-doom-decree'),
-      }));
-      assert(
-        restoredByTimePlatform.lookAttr === 'classic' && restoredByTimePlatform.decreeAttr === null,
-        'Time Platform button reverses Invoke Doom back to Classic Horizon cleanly',
-        JSON.stringify(restoredByTimePlatform)
-      );
-    } finally {
-      await lookPage.close();
-    }
-
     // 7g. Verify /templates Route, Full Filters, Template Launch & Mobile Responsiveness (375x667)
     console.log('\n🎀 7g. Testing /templates Directory Page, Launches & Mobile Responsiveness:');
     const tmplPage = await browser.newPage();
@@ -1434,19 +1325,6 @@ function assert(condition, testName, detail) {
         'Mobile (375x667) Homepage hides Features & duplicate Blank Canvas card, fits full nav without clipping, and keeps bottom CTA (>=44px)',
         JSON.stringify(mobileHomeMetrics)
       );
-
-      // Scroll back up to Hero on 375x667 mobile and test Invoke Doom tap
-      await tmplPage.evaluate(() => window.scrollTo(0, 0));
-      await tmplPage.click('[data-action="doom-decree"]');
-      await new Promise((r) => setTimeout(r, 300));
-      const mobileDoomActive = await tmplPage.evaluate(
-        () =>
-          document.documentElement.getAttribute('data-doom-decree') === 'active' &&
-          document.documentElement.scrollWidth <= window.innerWidth &&
-          Boolean(document.querySelector('[data-doom-decree-banner]'))
-      );
-      assert(mobileDoomActive, 'Mobile (375x667) Invoke Doom Decree activates cleanly with 0 horizontal overflow');
-      await tmplPage.click('[data-action="doom-reverse"]');
 
       await tmplPage.goto(`${BASE_URL}/templates`, { waitUntil: 'networkidle2' });
       const mobileTemplatesMetrics = await tmplPage.evaluate(() => {

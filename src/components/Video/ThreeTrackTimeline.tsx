@@ -50,7 +50,6 @@ interface ThreeTrackTimelineProps {
   selection: TimelineSelection;
   thumbnails: Record<string, string[]>;
   waveforms: Record<string, number[]>;
-  isDoomsday: boolean;
   onSeek: (tUs: TimeUs) => void;
   onSelect: (sel: TimelineSelection) => void;
   onZoomChange: (next: number) => void;
@@ -84,7 +83,6 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
   selection,
   thumbnails,
   waveforms,
-  isDoomsday,
   onSeek,
   onSelect,
   onZoomChange,
@@ -118,9 +116,9 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
   const usToPx = (us: TimeUs) => (us / SEC_US) * zoomPxPerSec;
   const pxToUs = (px: number) => Math.max(0, Math.round((px / zoomPxPerSec) * SEC_US));
 
-  const accentBorder = isDoomsday ? 'border-[#4ade80]' : 'border-[#0492c2]';
-  const accentText = isDoomsday ? 'text-[#4ade80]' : 'text-[#0492c2]';
-  const accentBg = isDoomsday ? 'bg-[#4ade80]' : 'bg-[#0492c2]';
+  const accentBorder = 'border-[#0492c2]';
+  const accentText = 'text-[#0492c2]';
+  const accentBg = 'bg-[#0492c2]';
 
   const startScrub = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -171,11 +169,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
   const tickCount = Math.ceil(maxVisualUs / SEC_US / tickStepSec) + 1;
 
   return (
-    <div
-      className={`border-t flex flex-col select-none shrink-0 ${
-        isDoomsday ? 'bg-[#070b08] border-[#585855]/40' : 'bg-[#0d1320] border-slate-800'
-      }`}
-    >
+    <div className="border-t flex flex-col select-none shrink-0 bg-[#0d1320] border-slate-800">
       {/* Simple-First Action Toolbar */}
       <div className="flex items-center justify-between gap-2 px-2 sm:px-4 py-1.5 border-b border-slate-800/80 overflow-x-auto scrollbar-none touch-pan-x">
         <div className="flex items-center gap-1 shrink-0">
@@ -183,9 +177,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             type="button"
             onClick={onQuickAdd}
             title="Add video, photo, or title card"
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors min-h-[32px] ${
-              isDoomsday ? 'bg-[#1D761C] hover:bg-[#155e14]' : 'bg-[#0492c2] hover:bg-[#037ea8]'
-            }`}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors min-h-[32px] bg-[#0492c2] hover:bg-[#037ea8]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add</span>
@@ -512,9 +504,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                           aria-label={hasTrans ? `Edit transition ${seg.transitionOut!.presetId}` : 'Add transition'}
                           className={`absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg z-30 flex items-center justify-center border shadow transition-transform hover:scale-110 ${
                             hasTrans
-                              ? isDoomsday
-                                ? 'bg-[#1D761C] border-[#4ade80] text-white'
-                                : 'bg-[#0492c2] border-sky-200 text-white'
+                              ? 'bg-[#0492c2] border-sky-200 text-white'
                               : 'bg-slate-900 border-slate-500 text-slate-300 hover:bg-slate-700'
                           }`}
                         >

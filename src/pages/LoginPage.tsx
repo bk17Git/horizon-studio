@@ -6,7 +6,6 @@ import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle';
 import { AuthForm } from '../components/Auth/AuthForm';
 import { StudioShowcasePanel } from '../components/Auth/StudioShowcasePanel';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { consumeAuthReturnTo } from '../platform/auth';
 import { setPref } from '../platform/storage';
 import { ONBOARDING_SEEN_KEY } from './OnboardingPage';
@@ -18,7 +17,6 @@ import { ONBOARDING_SEEN_KEY } from './OnboardingPage';
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { status } = useAuth();
-  const { isDoomsday } = useTheme();
 
   if (status === 'loading') {
     return (
@@ -42,19 +40,13 @@ export const LoginPage: React.FC = () => {
   return (
     <div
       data-page="login"
-      className={`min-h-[100dvh] w-full flex flex-col relative overflow-x-hidden transition-colors duration-200 ${
-        isDoomsday
-          ? 'bg-[#050606] text-[#DBD8CC]'
-          : 'bg-slate-50 dark:bg-[#05070e] text-slate-900 dark:text-slate-100'
-      }`}
+      className="min-h-[100dvh] w-full flex flex-col relative overflow-x-hidden transition-colors duration-200 bg-slate-50 dark:bg-[#05070e] text-slate-900 dark:text-slate-100"
     >
       {/* Ambient background glow */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
-          background: isDoomsday
-            ? 'radial-gradient(ellipse 70% 50% at 20% 0%, rgba(29, 118, 28, 0.24), transparent 65%)'
-            : 'radial-gradient(ellipse 70% 50% at 20% 0%, rgba(2, 190, 221, 0.14), transparent 65%)',
+          background: 'radial-gradient(ellipse 70% 50% at 20% 0%, rgba(2, 190, 221, 0.14), transparent 65%)',
         }}
       />
 
@@ -87,7 +79,7 @@ export const LoginPage: React.FC = () => {
       <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         {/* Desktop Editorial Showcase */}
         <section className="hidden lg:flex flex-col gap-6 horizon-stagger" style={{ animationDelay: '60ms' }}>
-          <StudioShowcasePanel isDoomsday={isDoomsday} />
+          <StudioShowcasePanel />
           <div className="space-y-2">
             <h1 className="text-3xl font-extrabold tracking-tight leading-tight">
               Your entire creator studio, right on your device.
@@ -104,13 +96,9 @@ export const LoginPage: React.FC = () => {
             ].map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className={`rounded-2xl border p-3 flex flex-col gap-2 text-xs font-semibold ${
-                  isDoomsday
-                    ? 'bg-[#090d0a]/80 border-[#585855]/40 text-[#DBD8CC]'
-                    : 'bg-white/80 dark:bg-white/[0.03] border-slate-200 dark:border-white/10'
-                }`}
+                className="rounded-2xl border p-3 flex flex-col gap-2 text-xs font-semibold bg-white/80 dark:bg-white/[0.03] border-slate-200 dark:border-white/10"
               >
-                <Icon className={`w-4 h-4 ${isDoomsday ? 'text-[#4ade80]' : 'text-[#0492c2]'}`} />
+                <Icon className="w-4 h-4 text-[#0492c2]" />
                 <span>{label}</span>
               </div>
             ))}
@@ -119,13 +107,7 @@ export const LoginPage: React.FC = () => {
 
         {/* Login Card */}
         <section className="w-full max-w-md mx-auto lg:mx-0 lg:ml-auto horizon-stagger" style={{ animationDelay: '130ms' }}>
-          <div
-            className={`rounded-3xl border shadow-2xl p-6 sm:p-8 backdrop-blur-xl ${
-              isDoomsday
-                ? 'bg-[#090d0a]/95 border-[#585855]/55 text-[#DBD8CC]'
-                : 'bg-white dark:bg-[#0b101d]/95 border-slate-200 dark:border-white/10 text-slate-900 dark:text-slate-100'
-            }`}
-          >
+          <div className="rounded-3xl border shadow-2xl p-6 sm:p-8 backdrop-blur-xl bg-white dark:bg-[#0b101d]/95 border-slate-200 dark:border-white/10 text-slate-900 dark:text-slate-100">
             <AuthForm onSuccess={handleSuccess} />
           </div>
         </section>

@@ -33,7 +33,6 @@ interface VideoToolPanelsProps {
   selectedMain: VideoSegment | null;
   selectedOverlay: TimedOverlayItem | null;
   selectedAudio: AudioClipItem | null;
-  isDoomsday: boolean;
   onImportMediaFiles: (files: FileList | null) => void;
   onImportAudioFile: (file: File | null, role: AudioClipItem['role']) => void;
   onAddTitleCard: (label: string, bg: string, textColor: string) => void;
@@ -101,7 +100,6 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
   selectedMain,
   selectedOverlay,
   selectedAudio,
-  isDoomsday,
   onImportMediaFiles,
   onImportAudioFile,
   onAddTitleCard,
@@ -130,8 +128,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
   const [showChromaSection, setShowChromaSection] = useState(false);
 
   const adj = selectedMain?.adjustments || DEFAULT_ADJUSTMENTS;
-  const accentBtn = isDoomsday ? 'bg-[#1D761C] hover:bg-[#155e14]' : 'bg-[#0492c2] hover:bg-[#037ea8]';
-  const activeRing = isDoomsday ? 'border-[#4ade80] bg-[#152416]' : 'border-[#0492c2] bg-[#0492c2]/15';
+  const accentBtn = 'bg-[#0492c2] hover:bg-[#037ea8]';
+  const activeRing = 'border-[#0492c2] bg-[#0492c2]/15';
 
   if (activeTab === 'media') {
     return (

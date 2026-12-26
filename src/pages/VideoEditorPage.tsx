@@ -41,7 +41,6 @@ import {
 } from '../utils/videoStorage';
 import { setPendingDirectPhoto } from '../platform/media';
 import { webVideoEngine } from '../platform/video.web';
-import { useTheme } from '../context/ThemeContext';
 import { HorizonLogo } from '../components/Branding/HorizonLogo';
 import {
   TRACK_ORIGIN_OFFSET_PX,
@@ -97,14 +96,13 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
   projectId,
 }) => {
   const navigate = useNavigate();
-  const { isDoomsday } = useTheme();
 
   const [history, setHistory] = useState(() =>
     createVideoHistory(
       createEmptyVideoProject(projectId || makeId('reel'), {
         title: 'Untitled Reel',
         aspectRatio: initialRatio,
-        backgroundColor: isDoomsday ? '#050606' : '#090d16',
+        backgroundColor: '#090d16',
       })
     )
   );
@@ -794,7 +792,6 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
     selectedMain,
     selectedOverlay,
     selectedAudio,
-    isDoomsday,
     onImportMediaFiles: handleImportMediaFiles,
     onImportAudioFile: handleImportAudioFile,
     onAddTitleCard: handleAddTitleCard,
@@ -902,7 +899,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         visible: true,
         zIndex: project.timeline.overlays.length + 1,
         shapeKind: kind,
-        fill: preset?.fill || (isDoomsday ? '#4ade80' : '#0492c2'),
+        fill: preset?.fill || '#0492c2',
         stroke: preset?.stroke || 'transparent',
         strokeWidth: preset?.strokeWidth || 0,
         strokeStyle: preset?.strokeStyle || 'solid',
@@ -933,17 +930,13 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
     onGestureEnd: () => setHistory((h) => clearHistoryCoalesce(h)),
   };
 
-  const accentBg = isDoomsday ? 'bg-[#1D761C] hover:bg-[#155e14]' : 'bg-[#0492c2] hover:bg-[#037ea8]';
-  const accentText = isDoomsday ? 'text-[#4ade80]' : 'text-[#0492c2]';
+  const accentBg = 'bg-[#0492c2] hover:bg-[#037ea8]';
+  const accentText = 'text-[#0492c2]';
   const overlayVisibleNow =
     selectedOverlay && playheadUs >= selectedOverlay.startUs && playheadUs <= selectedOverlay.endUs;
 
   return (
-    <div
-      className={`h-app-dvh w-screen overflow-hidden flex flex-col font-sans ${
-        isDoomsday ? 'bg-[#050606] text-[#DBD8CC]' : 'bg-[#080c14] text-slate-100'
-      }`}
-    >
+    <div className="h-app-dvh w-screen overflow-hidden flex flex-col font-sans bg-[#080c14] text-slate-100">
       {/* Hidden quick picker for empty stage & toolbar Add */}
       <input
         ref={quickMediaInputRef}
@@ -958,11 +951,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
       />
 
       {/* Top Studio Header */}
-      <header
-        className={`h-12 sm:h-14 px-2 sm:px-4 border-b flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 ${
-          isDoomsday ? 'bg-[#070b08] border-[#585855]/35' : 'bg-[#0b101b] border-slate-800'
-        }`}
-      >
+      <header className="h-12 sm:h-14 px-2 sm:px-4 border-b flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 bg-[#0b101b] border-slate-800">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
@@ -1064,9 +1053,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         {/* Desktop Icon Rail */}
         <nav
           aria-label="Video editing tools"
-          className={`hidden md:flex w-[72px] shrink-0 border-r flex-col items-center py-3 gap-1.5 ${
-            isDoomsday ? 'bg-[#070b08] border-[#585855]/35' : 'bg-[#0b101b] border-slate-800'
-          }`}
+          className="hidden md:flex w-[72px] shrink-0 border-r flex-col items-center py-3 gap-1.5 bg-[#0b101b] border-slate-800"
         >
           {TOOL_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -1079,9 +1066,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                 onClick={() => setActiveTab(tab.id)}
                 className={`w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-bold transition-colors ${
                   active
-                    ? isDoomsday
-                      ? 'bg-[#152416] text-[#4ade80]'
-                      : 'bg-[#0492c2]/20 text-sky-300'
+                    ? 'bg-[#0492c2]/20 text-sky-300'
                     : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
                 }`}
               >
@@ -1093,11 +1078,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         </nav>
 
         {/* Desktop Side Panel */}
-        <aside
-          className={`hidden md:block w-[296px] shrink-0 border-r overflow-y-auto ${
-            isDoomsday ? 'bg-[#090d0a] border-[#585855]/35' : 'bg-[#0d1320] border-slate-800'
-          }`}
-        >
+        <aside className="hidden md:block w-[296px] shrink-0 border-r overflow-y-auto bg-[#0d1320] border-slate-800">
           <VideoToolPanels {...toolPanelsProps} />
         </aside>
 
@@ -1144,7 +1125,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
               {/* Friendly Non-Intimidating Empty Launcher */}
               {project.timeline.main.length === 0 && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center gap-3 bg-slate-950/75 backdrop-blur-[2px]">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isDoomsday ? 'bg-[#152416]' : 'bg-[#0492c2]/20'}`}>
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#0492c2]/20">
                     <Film className={`w-6 h-6 ${accentText}`} />
                   </div>
                   <div>
@@ -1164,7 +1145,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleAddTitleCard('HORIZON REEL', isDoomsday ? '#0c2311' : '#0492c2', '#ffffff')}
+                      onClick={() => handleAddTitleCard('HORIZON REEL', '#0492c2', '#ffffff')}
                       className="w-full py-2 rounded-xl text-[11px] font-bold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15"
                     >
                       Try with a Title Card
@@ -1192,9 +1173,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                     left: `${selectedOverlay.layer.x * 100}%`,
                     top: `${selectedOverlay.layer.y * 100}%`,
                   }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 w-24 h-12 rounded-xl border-2 border-dashed cursor-move touch-none ${
-                    isDoomsday ? 'border-[#4ade80]/80' : 'border-violet-400/90'
-                  } bg-white/5`}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-12 rounded-xl border-2 border-dashed cursor-move touch-none border-violet-400/90 bg-white/5"
                 />
               )}
             </div>
@@ -1251,9 +1230,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                 onClick={() => setSafeZoneVisible((v) => !v)}
                 className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${
                   safeZoneVisible
-                    ? isDoomsday
-                      ? 'border-[#4ade80] text-[#4ade80]'
-                      : 'border-[#0492c2] text-sky-300'
+                    ? 'border-[#0492c2] text-sky-300'
                     : 'border-slate-700 text-slate-400'
                 }`}
               >
@@ -1308,7 +1285,6 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         selection={selection}
         thumbnails={thumbnails}
         waveforms={waveforms}
-        isDoomsday={isDoomsday}
         onSeek={(t) => {
           setIsPlaying(false);
           setPlayheadUs(t);
@@ -1380,9 +1356,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
       {/* Mobile Bottom Tool Bar (safe-area aware) */}
       <nav
         aria-label="Mobile video tools"
-        className={`md:hidden flex items-center justify-around border-t py-1.5 px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shrink-0 overflow-x-auto scrollbar-none ${
-          isDoomsday ? 'bg-[#070b08] border-[#585855]/40' : 'bg-[#0b101b] border-slate-800'
-        }`}
+        className="md:hidden flex items-center justify-around border-t py-1.5 px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shrink-0 overflow-x-auto scrollbar-none bg-[#0b101b] border-slate-800"
       >
         {TOOL_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -1415,7 +1389,6 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         <VideoExportModal
           project={project}
           objectUrls={objectUrls}
-          isDoomsday={isDoomsday}
           onClose={() => setShowExportModal(false)}
         />
       )}

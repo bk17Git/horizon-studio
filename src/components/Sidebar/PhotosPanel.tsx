@@ -1,8 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Upload, Shield } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { loadImageDimensions, readImageFileAsset } from '../../platform/media';
-import { useTheme } from '../../context/ThemeContext';
-import { DOOMSDAY_POSTERS } from '../../data/doomsdayAssets';
 
 interface PhotosPanelProps {
   onAddImage: (src: string, width: number, height: number) => void;
@@ -45,7 +43,6 @@ const SAMPLE_PHOTOS = [
 export const PhotosPanel: React.FC<PhotosPanelProps> = ({ onAddImage }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isImporting, setIsImporting] = useState(false);
-  const { isDoomsday } = useTheme();
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
@@ -108,40 +105,6 @@ export const PhotosPanel: React.FC<PhotosPanelProps> = ({ onAddImage }) => {
         </span>
         <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">PNG, JPG, WEBP (Multi-select)</span>
       </button>
-
-      {/* Doomsday Posters (only shown in Doomsday Look) */}
-      {isDoomsday && (
-        <div className="pt-1">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#DBD8CC] flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-[#4ade80]" />
-              <span>Doomsday Posters</span>
-            </span>
-            <span className="text-[10px] text-[#9ca39b]">Click to add</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {DOOMSDAY_POSTERS.map((poster) => (
-              <button
-                key={poster.id}
-                onClick={() => handleSampleClick(poster.file)}
-                className="group relative h-24 rounded-xl overflow-hidden border border-[#585855]/50 hover:border-[#4ade80] bg-[#050606] transition-all duration-200 shadow-sm"
-                title={poster.title}
-              >
-                <img
-                  src={poster.file}
-                  alt={poster.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent flex items-end p-1.5">
-                  <span className="text-[9px] font-bold text-[#DBD8CC] leading-tight truncate">
-                    {poster.title.split(' ')[0]}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Sample Photography Library */}
       <div className="pt-2">

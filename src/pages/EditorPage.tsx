@@ -806,10 +806,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
           </div>
         )}
         {/* Leftmost Icon Bar */}
-        <div
-          data-doomsday-surface="panel"
-          className="hidden sm:flex w-16 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col items-center py-4 space-y-3 z-30 shrink-0 transition-colors"
-        >
+        <div className="hidden sm:flex w-16 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col items-center py-4 space-y-3 z-30 shrink-0 transition-colors">
           {NAV_TABS.map(({ id, label, icon: Icon }) => {
             const isActive = project.activeTab === id && isDrawerOpen;
             return (
@@ -836,7 +833,6 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         {/* Secondary Drawer / Mobile Bottom Sheet */}
         {isDrawerOpen && (
           <aside
-            data-doomsday-surface="panel"
             style={
               sheetDragY > 0
                 ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
@@ -1050,10 +1046,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
       </div>
 
       {/* Mobile Bottom Navigation Bar (< sm screens) */}
-      <div
-        data-doomsday-surface="panel"
-        className="sm:hidden relative z-40 h-16 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-start overflow-x-auto scrollbar-none px-2.5 gap-1 touch-pan-x transition-colors"
-      >
+      <div className="sm:hidden relative z-40 h-16 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-start overflow-x-auto scrollbar-none px-2.5 gap-1 touch-pan-x transition-colors">
         {NAV_TABS.map(({ id, label, icon: Icon }) => {
           const isActive = project.activeTab === id && isDrawerOpen;
           const isPhotosTab = id === 'photos';

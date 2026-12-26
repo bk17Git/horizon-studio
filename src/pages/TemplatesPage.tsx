@@ -9,7 +9,6 @@ import {
 import { TemplateCard } from '../components/Templates/TemplateCard';
 import { AppShellNav } from '../components/Navigation/AppShellNav';
 import { NewProjectModal } from '../components/Modals/NewProjectModal';
-import { useTheme } from '../context/ThemeContext';
 import { trackEvent } from '../utils/analytics';
 import { readNewProjectDraftPrefs } from '../utils/storage';
 import { AspectRatioType } from '../types/scrl';
@@ -29,7 +28,6 @@ const ALL_CATEGORIES: ('All' | TemplateCategory)[] = [
 export const TemplatesPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isDoomsday } = useTheme();
 
   const initialCategory = searchParams.get('category');
   const validInitialCat = ALL_CATEGORIES.find(
@@ -99,12 +97,7 @@ export const TemplatesPage: React.FC = () => {
   };
 
   return (
-    <div
-      className={`min-h-screen overflow-x-hidden font-sans transition-colors duration-200 ${isDoomsday
-          ? 'bg-[#050606] text-[#DBD8CC]'
-          : 'bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100'
-        }`}
-    >
+    <div className="min-h-screen overflow-x-hidden font-sans transition-colors duration-200 bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100">
       <AppShellNav
         activeTab="templates"
         onOpenCreate={() => setShowCreateModal(true)}
@@ -114,12 +107,7 @@ export const TemplatesPage: React.FC = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-28 md:pb-14">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="horizon-stagger" style={{ animationDelay: '30ms' }}>
-            <div
-              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-3 border ${isDoomsday
-                  ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/50'
-                  : 'bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20'
-                }`}
-            >
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-3 border bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20">
               <LayoutTemplate className="w-3.5 h-3.5 horizon-icon-breathe" />
               {TEMPLATES_CATALOG.length} Ready-Made Templates · Free
             </div>
@@ -144,10 +132,7 @@ export const TemplatesPage: React.FC = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search couples, digicam, coquette..."
                 aria-label="Search templates"
-                className={`w-full sm:w-64 pl-9 pr-8 py-2 rounded-2xl border text-xs sm:text-sm focus:outline-none focus:ring-2 ${isDoomsday
-                    ? 'border-[#585855]/45 bg-[#090d0a] text-[#DBD8CC] placeholder-[#9ca39b] focus:ring-[#4ade80]'
-                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-[#0492c2]'
-                  }`}
+                className="w-full sm:w-64 pl-9 pr-8 py-2 rounded-2xl border text-xs sm:text-sm focus:outline-none focus:ring-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-[#0492c2]"
               />
               {searchQuery && (
                 <button
@@ -161,12 +146,7 @@ export const TemplatesPage: React.FC = () => {
               )}
             </div>
 
-            <div
-              className={`grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 rounded-2xl border ${isDoomsday
-                  ? 'bg-[#090d0a] border-[#585855]/40'
-                  : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-                }`}
-            >
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 rounded-2xl border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
               {(
                 [
                   { id: 'all', mobileLabel: `All (${TEMPLATES_CATALOG.length})`, label: `All (${TEMPLATES_CATALOG.length})` },
@@ -189,14 +169,11 @@ export const TemplatesPage: React.FC = () => {
                     type="button"
                     data-template-mode-tab={tab.id}
                     onClick={() => setModeFilter(tab.id)}
-                    className={`min-h-[38px] sm:min-h-[34px] px-2 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${active
-                        ? isDoomsday
-                          ? 'bg-[#1D761C] text-white shadow-sm'
-                          : 'bg-white dark:bg-slate-800 text-[#0492c2] shadow-sm'
-                        : isDoomsday
-                          ? 'text-[#9ca39b] hover:text-[#DBD8CC]'
-                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                      }`}
+                    className={`min-h-[38px] sm:min-h-[34px] px-2 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${
+                      active
+                        ? 'bg-white dark:bg-slate-800 text-[#0492c2] shadow-sm'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
                   >
                     <span className="sm:hidden">{tab.mobileLabel}</span>
                     <span className="hidden sm:inline">{tab.label}</span>
@@ -217,14 +194,11 @@ export const TemplatesPage: React.FC = () => {
                 type="button"
                 data-template-category-pill={cat}
                 onClick={() => selectCategory(cat)}
-                className={`min-h-[34px] px-3.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border transition-all duration-200 active:scale-95 ${active
-                    ? isDoomsday
-                      ? 'bg-[#1D761C] text-white border-[#4ade80]/50 shadow-sm'
-                      : 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                    : isDoomsday
-                      ? 'bg-[#090d0a] text-[#9ca39b] border-[#585855]/40 hover:border-[#4ade80]/50'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
-                  }`}
+                className={`min-h-[34px] px-3.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border transition-all duration-200 active:scale-95 ${
+                  active
+                    ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                }`}
               >
                 {cat}
               </button>
@@ -242,7 +216,6 @@ export const TemplatesPage: React.FC = () => {
               key={tmpl.id}
               template={tmpl}
               onSelect={handleOpenTemplate}
-              isDoomsday={isDoomsday}
             />
           ))}
         </div>
@@ -273,7 +246,6 @@ export const TemplatesPage: React.FC = () => {
           setSlideCount={setSlideCount}
           bgColor={bgColor}
           setBgColor={setBgColor}
-          isDoomsday={isDoomsday}
           onClose={() => setShowCreateModal(false)}
         />
       )}

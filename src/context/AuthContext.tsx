@@ -23,11 +23,8 @@ interface AuthContextValue {
   turnstileSiteKey: string | null;
   showAuthModal: boolean;
   authReturnTo: string;
-  showAccountSheet: boolean;
   openAuthModal: (returnTo?: string) => void;
   closeAuthModal: () => void;
-  openAccountSheet: () => void;
-  closeAccountSheet: () => void;
   signInWithGoogle: (returnTo?: string) => Promise<AuthActionResult>;
   signInWithApple: (returnTo?: string) => Promise<AuthActionResult>;
   sendEmailOtp: (email: string, returnTo?: string, captchaToken?: string) => Promise<AuthActionResult>;
@@ -49,7 +46,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [status, setStatus] = useState<AuthStatus>(cfg.isSupabaseConfigured ? 'loading' : 'guest');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authReturnTo, setAuthReturnTo] = useState('/');
-  const [showAccountSheet, setShowAccountSheet] = useState(false);
   // Lets the OTP verified fold-into-checkmark animation finish before AuthGate/AuthModal unmounts
   const holdAuthCommitRef = useRef(false);
 
@@ -99,8 +95,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const closeAuthModal = useCallback(() => setShowAuthModal(false), []);
-  const openAccountSheet = useCallback(() => setShowAccountSheet(true), []);
-  const closeAccountSheet = useCallback(() => setShowAccountSheet(false), []);
 
   const signInWithGoogle = useCallback(
     (returnTo?: string) => signInWithOAuthProvider('google', returnTo || authReturnTo),
@@ -149,7 +143,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (res.ok) {
       setUser(null);
       setStatus('guest');
-      setShowAccountSheet(false);
     }
     return res;
   }, []);
@@ -159,7 +152,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (res.ok) {
       setUser(null);
       setStatus('guest');
-      setShowAccountSheet(false);
     }
     return res;
   }, []);
@@ -174,11 +166,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         turnstileSiteKey: cfg.turnstileSiteKey,
         showAuthModal,
         authReturnTo,
-        showAccountSheet,
         openAuthModal,
         closeAuthModal,
-        openAccountSheet,
-        closeAccountSheet,
         signInWithGoogle,
         signInWithApple,
         sendEmailOtp,

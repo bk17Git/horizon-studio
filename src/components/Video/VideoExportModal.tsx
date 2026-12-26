@@ -15,14 +15,12 @@ import { X, Download, Share2, CheckCircle2, AlertCircle, Film } from 'lucide-rea
 interface VideoExportModalProps {
   project: VideoProjectState;
   objectUrls: Record<string, string>;
-  isDoomsday: boolean;
   onClose: () => void;
 }
 
 export const VideoExportModal: React.FC<VideoExportModalProps> = ({
   project,
   objectUrls,
-  isDoomsday,
   onClose,
 }) => {
   const [resolution, setResolution] = useState<'720p' | '1080p'>('1080p');
@@ -112,15 +110,11 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
       <div
         data-modal="video-export"
         onClick={(e) => e.stopPropagation()}
-        className={`horizon-modal-card w-full max-w-md rounded-3xl border shadow-2xl p-6 max-h-[90vh] overflow-y-auto ${
-          isDoomsday
-            ? 'bg-[#090d0a] border-[#585855]/55 text-[#DBD8CC]'
-            : 'bg-slate-900 border-slate-700 text-slate-100'
-        }`}
+        className="horizon-modal-card w-full max-w-md rounded-3xl border shadow-2xl p-6 max-h-[90vh] overflow-y-auto bg-slate-900 border-slate-700 text-slate-100"
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Film className={`w-5 h-5 ${isDoomsday ? 'text-[#4ade80]' : 'text-[#0492c2]'}`} />
+            <Film className="w-5 h-5 text-[#0492c2]" />
             <h2 className="text-lg font-extrabold">Export Video</h2>
           </div>
           <button
@@ -154,9 +148,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                     onClick={() => setResolution(r)}
                     className={`py-2.5 rounded-xl border text-xs font-bold transition-colors ${
                       resolution === r
-                        ? isDoomsday
-                          ? 'bg-[#152416] border-[#4ade80] text-[#4ade80]'
-                          : 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
+                        ? 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
                         : 'border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
@@ -178,9 +170,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                     onClick={() => setFps(f)}
                     className={`py-2 rounded-xl border text-xs font-bold transition-colors ${
                       fps === f
-                        ? isDoomsday
-                          ? 'bg-[#152416] border-[#4ade80] text-[#4ade80]'
-                          : 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
+                        ? 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
                         : 'border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
@@ -202,9 +192,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                     onClick={() => setQuality(q)}
                     className={`py-2 rounded-xl border text-xs font-bold capitalize transition-colors ${
                       quality === q
-                        ? isDoomsday
-                          ? 'bg-[#152416] border-[#4ade80] text-[#4ade80]'
-                          : 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
+                        ? 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
                         : 'border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
@@ -235,9 +223,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
               type="button"
               data-action="start-video-export"
               onClick={handleStartExport}
-              className={`w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-lg transition-all hover:opacity-95 ${
-                isDoomsday ? 'bg-[#1D761C]' : 'bg-[#0492c2]'
-              }`}
+              className="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-lg transition-all hover:opacity-95 bg-[#0492c2]"
             >
               Export {resolution} Video
             </button>
@@ -252,7 +238,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
             </div>
             <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
               <div
-                className={`h-full transition-all duration-200 ${isDoomsday ? 'bg-[#4ade80]' : 'bg-[#0492c2]'}`}
+                className="h-full transition-all duration-200 bg-[#0492c2]"
                 style={{ width: `${Math.min(100, Math.max(4, progress?.progress ?? 4))}%` }}
               />
             </div>
@@ -290,9 +276,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                 type="button"
                 data-action="download-exported-video"
                 onClick={handleDownload}
-                className={`flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-xs ${
-                  isDoomsday ? 'bg-[#1D761C]' : 'bg-[#0492c2]'
-                }`}
+                className="flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-xs bg-[#0492c2]"
               >
                 <Download className="w-4 h-4" />
                 Save .{result.extension}

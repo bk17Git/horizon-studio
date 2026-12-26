@@ -71,12 +71,6 @@ import {
   readCrashCheckpoint,
   readNewProjectDraftPrefs,
 } from '../src/utils/storage';
-import {
-  DOOMSDAY_CANVAS_BACKGROUNDS,
-  DOOMSDAY_EVENT_ENABLED,
-  DOOMSDAY_PALETTE,
-  DOOMSDAY_POSTERS,
-} from '../src/data/doomsdayAssets';
 
 console.log('====================================================');
 console.log('🧪 HORIZON STUDIO — QA & UNIT VALIDATION SUITE');
@@ -736,23 +730,6 @@ assert(
   'Service worker defines fetch timeout guard so Low Power Mode throttles fall back cleanly to cache'
 );
 
-// 12. Doomsday Event Theme Assets & Palette Safety
-console.log('\n🛡️ 12. Validating Doomsday Posters, Colors & Sanitization:');
-const allPostersOnDisk = DOOMSDAY_POSTERS.every((p) => {
-  const rel = p.file.startsWith('/') ? p.file.slice(1) : p.file;
-  const full = path.resolve(rootDir, 'public', rel);
-  return fs.existsSync(full) && fs.readFileSync(full, 'utf-8').includes('viewBox="0 0 1080 1350"');
-});
-const allDoomBgsSafe = DOOMSDAY_CANVAS_BACKGROUNDS.every((bg) => sanitizeBackground(bg, '#invalid') === bg);
-assert(
-  DOOMSDAY_EVENT_ENABLED === true &&
-    DOOMSDAY_POSTERS.length === 3 &&
-    allPostersOnDisk &&
-    DOOMSDAY_PALETTE.length === 5 &&
-    allDoomBgsSafe,
-  'Doomsday event theme is enabled (DOOMSDAY_EVENT_ENABLED=true) with all 3 1080x1350 SVG posters & palette valid on disk'
-);
-
 // 13. Clean-Room Video Engine (Pure TS Timebase, Commands, History, Transitions & Export DAG)
 console.log('\n🎬 13. Testing Clean-Room Video Engine Core:');
 const vidProj0 = createEmptyVideoProject('reel-unit-1', { title: 'Unit Reel', aspectRatio: '9:16', fps: 30 });
@@ -940,15 +917,16 @@ assert(
 );
 
 const platformAuthSrc = fs.readFileSync(path.join(process.cwd(), 'src/platform/auth.ts'), 'utf8');
-const accountSheetSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AccountSheet.tsx'), 'utf8');
+const profilePageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/ProfilePage.tsx'), 'utf8');
+const projectsPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/ProjectsPage.tsx'), 'utf8');
 const authFormSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AuthForm.tsx'), 'utf8');
 const appSrc = fs.readFileSync(path.join(process.cwd(), 'src/App.tsx'), 'utf8');
 assert(
   !platformAuthSrc.includes(".from('projects')") &&
     !platformAuthSrc.includes('.storage') &&
-    !accountSheetSrc.includes('Back Up Local Drafts') &&
-    !accountSheetSrc.includes('Cloud Drafts') &&
-    accountSheetSrc.includes('Stored on This Device'),
+    !profilePageSrc.includes('Back Up Local Drafts') &&
+    !profilePageSrc.includes('Cloud Drafts') &&
+    profilePageSrc.includes('Stored on This Device'),
   'Horizon Studio keeps all photos, videos, and drafts local-only with zero cloud upload paths'
 );
 assert(
@@ -956,9 +934,14 @@ assert(
     appSrc.includes('<AuthGate>') &&
     appSrc.includes('path="/onboarding"') &&
     appSrc.includes('path="/login"') &&
-    accountSheetSrc.includes('Free Plan') &&
-    accountSheetSrc.includes('data-account-plan="free"'),
-  'Dedicated /onboarding and /login pages guard all workspaces via AuthGate with no guest bypass and Free Plan tag'
+    appSrc.includes('path="/projects"') &&
+    appSrc.includes('path="/profile"') &&
+    !appSrc.includes('AccountSheet') &&
+    profilePageSrc.includes('Free Plan') &&
+    profilePageSrc.includes('data-account-plan="free"') &&
+    projectsPageSrc.includes('data-projects-add-mobile') &&
+    projectsPageSrc.includes('data-projects-add-desktop'),
+  'Dedicated /onboarding, /login, /projects, and /profile pages guard workspaces via AuthGate with Free Plan tag and compact mobile "+" button'
 );
 
 const otpInputSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AnimatedOtpInput.tsx'), 'utf8');

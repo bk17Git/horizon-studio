@@ -3,7 +3,6 @@ import { Scissors, Volume2, Crop, Clock, Type, Sparkles } from 'lucide-react';
 
 interface StudioShowcasePanelProps {
   compact?: boolean;
-  isDoomsday?: boolean;
 }
 
 const TOOL_ICONS = [
@@ -26,16 +25,11 @@ const WAVE_BARS = [
  */
 export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
   compact = false,
-  isDoomsday = false,
 }) => {
-  const accentGlow = isDoomsday
-    ? 'rgba(74, 222, 128, 0.28)'
-    : 'rgba(2, 190, 221, 0.30)';
-  const accentBorder = isDoomsday
-    ? 'border-[#4ade80]/35'
-    : 'border-[#02bedd]/35';
-  const accentLine = isDoomsday ? '#4ade80' : '#02bedd';
-  const accentSecondary = isDoomsday ? '#1D761C' : '#0492c2';
+  const accentGlow = 'rgba(2, 190, 221, 0.30)';
+  const accentBorder = 'border-[#02bedd]/35';
+  const accentLine = '#02bedd';
+  const accentSecondary = '#0492c2';
 
   return (
     <div
@@ -54,7 +48,7 @@ export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
       <div
         className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full blur-3xl horizon-glow-pulse"
         style={{
-          background: isDoomsday ? 'rgba(29, 118, 28, 0.34)' : 'rgba(14, 116, 144, 0.32)',
+          background: 'rgba(14, 116, 144, 0.32)',
           animationDelay: '1.6s',
         }}
       />
@@ -119,7 +113,7 @@ export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
         <div
           className="horizon-tilt-float -rotate-[8deg] self-end -mr-6 flex w-[82%] items-center gap-1.5 rounded-2xl border p-1.5 bg-[#0b1220]/90 backdrop-blur-md"
           style={{
-            borderColor: isDoomsday ? 'rgba(74, 222, 128, 0.45)' : 'rgba(2, 190, 221, 0.45)',
+            borderColor: 'rgba(2, 190, 221, 0.45)',
             boxShadow: `0 12px 30px -10px ${accentGlow}`,
           }}
         >
@@ -133,11 +127,7 @@ export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
             <div
               key={i}
               className="relative h-10 sm:h-12 flex-1 overflow-hidden rounded-lg border border-white/15"
-              style={{
-                background: isDoomsday
-                  ? `linear-gradient(135deg, ${i % 2 === 0 ? '#1D761C' : '#4ade80'} 0%, #0b190c 60%, #050606 100%)`
-                  : bg,
-              }}
+              style={{ background: bg }}
             >
               <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/15" />
             </div>

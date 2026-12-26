@@ -745,10 +745,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
   return (
     <div className="flex flex-col flex-1 h-full overflow-hidden relative">
       {/* Top Slide Navigator & Canvas Sub-Header Bar (clean, docked, zero-overlap) */}
-      <div
-        data-doomsday-surface="panel"
-        className="w-full flex items-center justify-between px-2.5 sm:px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shrink-0 z-20 transition-colors gap-1.5"
-      >
+      <div className="w-full flex items-center justify-between px-2.5 sm:px-3 py-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shrink-0 z-20 transition-colors gap-1.5">
         {isDirectPhoto ? (
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-scrl-light dark:bg-scrl-dark/40 text-scrl-primary dark:text-scrl-accent text-[11px] sm:text-xs font-extrabold shrink-0">
@@ -907,7 +904,6 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
       {/* Floating Action Menu for Selected Layer (Docked cleanly OUTSIDE containerRef so it NEVER scrolls offscreen!) */}
       {selectedLayer && !isChromaPicking && (
         <div
-          data-doomsday-chrome
           onClick={(e) => e.stopPropagation()}
           className="absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-40 max-w-[96vw] overflow-x-auto scrollbar-none flex items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-tool border border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-1.5 sm:py-2 gap-1.5 sm:gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 animate-in fade-in slide-in-from-top-2 duration-150 transition-colors shrink-0"
         >
@@ -1159,7 +1155,6 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
       {/* Main Scrollable Canvas Workspace (native momentum panning on mobile background!) */}
       <div
         ref={containerRef}
-        data-doomsday-surface="canvas"
         onScroll={handleContainerScroll}
         onWheel={handleWheel}
         onTouchStart={handleTouchStart}
@@ -1176,10 +1171,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
         }}
       >
         {/* Desktop-only secondary Zoom toolbar */}
-        <div
-          data-doomsday-chrome
-          className="hidden sm:flex fixed bottom-6 right-6 z-30 items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-tool border border-slate-200 dark:border-slate-800 px-3 py-1.5 gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors"
-        >
+        <div className="hidden sm:flex fixed bottom-6 right-6 z-30 items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-tool border border-slate-200 dark:border-slate-800 px-3 py-1.5 gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -1206,10 +1198,7 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
         </div>
 
         {/* Desktop Canvas Help Hint */}
-        <div
-          data-doomsday-chrome
-          className="hidden lg:flex fixed bottom-6 left-96 z-20 items-center gap-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/80 dark:border-slate-800 px-3.5 py-1.5 rounded-full text-[11px] text-slate-500 dark:text-slate-400 font-medium shadow-sm transition-colors"
-        >
+        <div className="hidden lg:flex fixed bottom-6 left-96 z-20 items-center gap-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/80 dark:border-slate-800 px-3.5 py-1.5 rounded-full text-[11px] text-slate-500 dark:text-slate-400 font-medium shadow-sm transition-colors">
           <span>
             <kbd className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 font-mono text-[10px] text-slate-700 dark:text-slate-300">
               Space
@@ -1244,7 +1233,6 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
           {/* Left Add Slide Button (desktop, Carousel Mode only) */}
           {!isDirectPhoto && (
             <button
-              data-doomsday-chrome
               onClick={(e) => {
                 e.stopPropagation();
                 onAddSlide('left');
@@ -1611,7 +1599,6 @@ export const PanoramaCanvas: React.FC<PanoramaCanvasProps> = ({
             <div className="hidden sm:flex flex-col items-center gap-2 ml-3 shrink-0">
               {project.slideCount < 10 && (
                 <button
-                  data-doomsday-chrome
                   onClick={(e) => {
                     e.stopPropagation();
                     onAddSlide('right');

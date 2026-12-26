@@ -5,14 +5,12 @@ import { TemplateCatalogItem } from '../../data/templatePresets';
 interface TemplateCardProps {
   template: TemplateCatalogItem;
   onSelect: (template: TemplateCatalogItem) => void;
-  isDoomsday?: boolean;
   className?: string;
 }
 
 export const TemplateCard: React.FC<TemplateCardProps> = ({
   template: tmpl,
   onSelect,
-  isDoomsday = false,
   className = '',
 }) => {
   return (
@@ -21,11 +19,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
       data-template-id={tmpl.id}
       data-template-mode={tmpl.mode}
       onClick={() => onSelect(tmpl)}
-      className={`group text-left rounded-3xl border overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] ${
-        isDoomsday
-          ? 'border-[#585855]/45 bg-[#090d0a] hover:border-[#4ade80]'
-          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2]'
-      } ${className}`}
+      className={`group text-left rounded-3xl border overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2] ${className}`}
     >
       <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
         <img
@@ -74,11 +68,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
       </div>
 
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-        <p
-          className={`text-xs leading-relaxed line-clamp-2 ${
-            isDoomsday ? 'text-[#9ca39b]' : 'text-slate-600 dark:text-slate-300'
-          }`}
-        >
+        <p className="text-xs leading-relaxed line-clamp-2 text-slate-600 dark:text-slate-300">
           {tmpl.description}
         </p>
         <div className="flex items-center justify-between gap-2 pt-1">
@@ -86,21 +76,13 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
             {tmpl.tags.slice(0, 2).map((tag) => (
               <span
                 key={tag}
-                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                  isDoomsday
-                    ? 'bg-[#152416] text-[#9ca39b]'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                }`}
+                className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
               >
                 {tag}
               </span>
             ))}
           </div>
-          <span
-            className={`inline-flex items-center gap-1 text-xs font-extrabold group-hover:translate-x-1 transition-transform duration-300 ${
-              isDoomsday ? 'text-[#4ade80]' : 'text-[#0492c2]'
-            }`}
-          >
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold group-hover:translate-x-1 transition-transform duration-300 text-[#0492c2]">
             Use
             <ArrowRight className="w-3.5 h-3.5 horizon-arrow-nudge" />
           </span>

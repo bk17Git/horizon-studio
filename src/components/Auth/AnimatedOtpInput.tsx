@@ -9,7 +9,6 @@ interface AnimatedOtpInputProps {
   phase: OtpAnimationPhase;
   onComplete?: (code: string) => void;
   disabled?: boolean;
-  isDoomsday?: boolean;
 }
 
 /**
@@ -23,7 +22,6 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
   phase,
   onComplete,
   disabled = false,
-  isDoomsday = false,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -88,28 +86,14 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
       >
         {/* Active empty slot elevated circular cursor cap */}
         {isActive && (
-          <span
-            className={`absolute inset-0 m-auto h-7 w-7 sm:h-8 sm:w-8 rounded-full border shadow-sm transition-transform duration-150 ${
-              isDoomsday
-                ? 'bg-[#122014] border-[#4ade80]/55'
-                : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-500'
-            }`}
-          >
-            <span
-              className={`absolute left-1/2 top-1/2 h-3.5 w-[1.5px] -translate-x-1/2 -translate-y-1/2 rounded-full otp-caret-blink ${
-                isDoomsday ? 'bg-[#4ade80]' : 'bg-slate-900 dark:bg-white'
-              }`}
-            />
+          <span className="absolute inset-0 m-auto h-7 w-7 sm:h-8 sm:w-8 rounded-full border shadow-sm transition-transform duration-150 bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-500">
+            <span className="absolute left-1/2 top-1/2 h-3.5 w-[1.5px] -translate-x-1/2 -translate-y-1/2 rounded-full otp-caret-blink bg-slate-900 dark:bg-white" />
           </span>
         )}
 
         {/* Pop bubble on newly entered digit before half snaps solid */}
         {justPopped && !halfFull && (
-          <span
-            className={`absolute inset-0 m-auto h-7 w-7 sm:h-8 sm:w-8 rounded-full otp-digit-pop-bg ${
-              isDoomsday ? 'bg-[#4ade80]' : 'bg-slate-950 dark:bg-white'
-            }`}
-          />
+          <span className="absolute inset-0 m-auto h-7 w-7 sm:h-8 sm:w-8 rounded-full otp-digit-pop-bg bg-slate-950 dark:bg-white" />
         )}
 
         {/* Digit or muted placeholder dot */}
@@ -120,17 +104,9 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
             } ${
               isError
                 ? 'text-rose-600 dark:text-rose-300'
-                : justPopped && !halfFull
-                  ? isDoomsday
-                    ? 'text-[#050606]'
-                    : 'text-white dark:text-slate-950'
-                  : halfFull || joined
-                    ? isDoomsday
-                      ? 'text-[#050606]'
-                      : 'text-white dark:text-slate-950'
-                    : isDoomsday
-                      ? 'text-[#DBD8CC]'
-                      : 'text-slate-900 dark:text-slate-100'
+                : (justPopped && !halfFull) || halfFull || joined
+                  ? 'text-white dark:text-slate-950'
+                  : 'text-slate-900 dark:text-slate-100'
             }`}
           >
             {char}
@@ -155,13 +131,9 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
       return 'bg-rose-50 dark:bg-rose-950/35 border-rose-300 dark:border-rose-500/60 shadow-[0_6px_18px_-8px_rgba(244,63,94,0.45)]';
     }
     if (halfFull || joined) {
-      return isDoomsday
-        ? 'bg-[#4ade80] border-[#4ade80] shadow-[0_10px_28px_-10px_rgba(74,222,128,0.55)]'
-        : 'bg-[#0b0b0c] dark:bg-white border-[#0b0b0c] dark:border-white shadow-[0_10px_28px_-10px_rgba(15,23,42,0.55)]';
+      return 'bg-[#0b0b0c] dark:bg-white border-[#0b0b0c] dark:border-white shadow-[0_10px_28px_-10px_rgba(15,23,42,0.55)]';
     }
-    return isDoomsday
-      ? 'bg-[#090d0a] border-[#585855]/60'
-      : 'bg-[#f3f3f5] dark:bg-slate-800/80 border-[#e5e7eb] dark:border-slate-700';
+    return 'bg-[#f3f3f5] dark:bg-slate-800/80 border-[#e5e7eb] dark:border-slate-700';
   };
 
   return (
@@ -258,9 +230,7 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
             <span
               className={`h-[2px] w-2 rounded-full transition-colors ${
                 value.length > 0
-                  ? isDoomsday
-                    ? 'bg-[#4ade80]/70'
-                    : 'bg-slate-400 dark:bg-slate-500'
+                  ? 'bg-slate-400 dark:bg-slate-500'
                   : 'bg-slate-300 dark:bg-slate-600'
               }`}
             />

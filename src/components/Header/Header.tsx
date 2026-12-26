@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ProjectState, ASPECT_RATIOS, AspectRatioType, getCanvasMetrics } from '../../types/scrl';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
-import { LookSwitcher } from '../ThemeToggle/LookSwitcher';
-import { useTheme } from '../../context/ThemeContext';
-import { DOOMSDAY_CANVAS_BACKGROUNDS } from '../../data/doomsdayAssets';
 import { HorizonLogo } from '../Branding/HorizonLogo';
 import {
   Download,
@@ -67,11 +64,8 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showMobileSettings, setShowMobileSettings] = useState(false);
-  const { isDoomsday } = useTheme();
   const metrics = getCanvasMetrics(project);
-  const bgSwatches = isDoomsday
-    ? [...DOOMSDAY_CANVAS_BACKGROUNDS, '#ffffff']
-    : PRESET_BG_COLORS;
+  const bgSwatches = PRESET_BG_COLORS;
 
   useEffect(() => {
     const handleFsChange = () => {
@@ -91,14 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header
-        data-doomsday-surface="panel"
-        className={`h-14 sm:h-16 border-b px-2 sm:px-4 md:px-6 flex items-center justify-between z-30 select-none shadow-sm gap-1.5 sm:gap-2 transition-colors duration-200 ${
-          isDoomsday
-            ? 'bg-[#070b08] border-[#585855]/40'
-            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-        }`}
-      >
+      <header className="h-14 sm:h-16 border-b px-2 sm:px-4 md:px-6 flex items-center justify-between z-30 select-none shadow-sm gap-1.5 sm:gap-2 transition-colors duration-200 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
         {/* Left Section: Back + Brand + Undo/Redo */}
         <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
           {onBack && (
@@ -276,11 +263,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right Actions: Look Switcher, Help, Theme Toggle, Preview, Export */}
+        {/* Right Actions: Help, Theme Toggle, Preview, Export */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <div className="hidden lg:block">
-            <LookSwitcher compact />
-          </div>
 
           {onOpenHelp && (
             <button
@@ -424,14 +408,6 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
               </div>
             )}
-
-            {/* Theme Look Switcher on Mobile */}
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                App Look
-              </span>
-              <LookSwitcher compact />
-            </div>
 
             {/* Canvas Background Color */}
             <div>
