@@ -3,6 +3,8 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { TemplatesPage } from './pages/TemplatesPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
+import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
+import { TermsOfServicePage } from './pages/TermsOfServicePage';
 import { AuthModal } from './components/Auth/AuthModal';
 import { AccountSheet } from './components/Auth/AccountSheet';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from './utils/validation';
@@ -22,27 +24,49 @@ function AnalyticsTracker() {
     const isVideo = location.pathname.startsWith('/video');
     const isTemplates = location.pathname.startsWith('/templates');
     const isAuthCallback = location.pathname.startsWith('/auth/callback');
-    document.title = isAuthCallback
-      ? 'Signing in | Horizon Studio by LightWayCo'
-      : isVideo
-        ? 'Video Editor | Horizon Studio by LightWayCo'
-        : isEditor
-          ? 'Editor | Horizon Studio by LightWayCo'
-          : isTemplates
-            ? 'Templates | Horizon Studio by LightWayCo'
-            : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
+    const isPrivacy = location.pathname === '/privacy';
+    const isTerms = location.pathname === '/terms';
+    document.title = isPrivacy
+      ? 'Privacy Policy | Horizon Studio by LightWayCo'
+      : isTerms
+        ? 'Terms of Service | Horizon Studio by LightWayCo'
+        : isAuthCallback
+          ? 'Signing in | Horizon Studio by LightWayCo'
+          : isVideo
+            ? 'Video Editor | Horizon Studio by LightWayCo'
+            : isEditor
+              ? 'Editor | Horizon Studio by LightWayCo'
+              : isTemplates
+                ? 'Templates | Horizon Studio by LightWayCo'
+                : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute(
+        'content',
+        isPrivacy
+          ? 'Read the Horizon Studio Privacy Policy covering guest editing, local storage, Google Sign-In, Supabase, Cloudflare Turnstile, Resend, Netlify, and Google Analytics 4.'
+          : isTerms
+            ? 'Read the Terms of Service for Horizon Studio by LightWayCo, covering guest and account usage, content ownership, acceptable use, and service terms.'
+            : 'Create Instagram carousels, photo collages, 3D LUT film grades, Chroma Key cutouts, and single-photo edits free in your browser. Zero watermarks, offline PWA.'
+      );
+    }
 
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
       canonical.setAttribute(
         'href',
-        isVideo
-          ? 'https://horizon.lightwayco.space/video'
-          : isEditor
-            ? 'https://horizon.lightwayco.space/editor'
-            : isTemplates
-              ? 'https://horizon.lightwayco.space/templates'
-              : 'https://horizon.lightwayco.space/'
+        isPrivacy
+          ? 'https://horizon.lightwayco.space/privacy'
+          : isTerms
+            ? 'https://horizon.lightwayco.space/terms'
+            : isVideo
+              ? 'https://horizon.lightwayco.space/video'
+              : isEditor
+                ? 'https://horizon.lightwayco.space/editor'
+                : isTemplates
+                  ? 'https://horizon.lightwayco.space/templates'
+                  : 'https://horizon.lightwayco.space/'
       );
     }
   }, [location.pathname]);
@@ -112,6 +136,8 @@ export default function App() {
         <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/editor" element={<EditorRoute />} />
         <Route path="/video" element={<VideoRoute />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

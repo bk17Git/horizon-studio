@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { fetchCloudProjectCount } from '../../platform/auth';
@@ -174,6 +175,23 @@ export const AccountSheet: React.FC = () => {
               </div>
             </div>
           )}
+        </div>
+
+        <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
+          <Link
+            to="/privacy"
+            onClick={closeAccountSheet}
+            className="underline underline-offset-2 hover:text-[#0492c2] dark:hover:text-sky-400"
+          >
+            Privacy Policy
+          </Link>
+          <Link
+            to="/terms"
+            onClick={closeAccountSheet}
+            className="underline underline-offset-2 hover:text-[#0492c2] dark:hover:text-sky-400"
+          >
+            Terms of Service
+          </Link>
         </div>
       </div>
     </div>

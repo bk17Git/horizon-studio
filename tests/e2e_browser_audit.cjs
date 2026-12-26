@@ -1774,6 +1774,106 @@ function assert(condition, testName, detail) {
       await authPage.close();
     }
 
+    // 7j. Public Privacy Policy & Terms of Service Pages + Footer/Auth Links
+    console.log('\n📜 7j. Testing Public /privacy and /terms Legal Pages & Links:');
+    const legalPage = await browser.newPage();
+    try {
+      legalPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      legalPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+
+      await legalPage.setViewport({ width: 1280, height: 800 });
+      await legalPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+      const footerLinks = await legalPage.evaluate(() => ({
+        privacy: document.querySelector('[data-footer-privacy]')?.getAttribute('href'),
+        terms: document.querySelector('[data-footer-terms]')?.getAttribute('href'),
+      }));
+      assert(
+        footerLinks.privacy === '/privacy' && footerLinks.terms === '/terms',
+        'Homepage footer displays visible Privacy Policy and Terms of Service links',
+        JSON.stringify(footerLinks)
+      );
+
+      await legalPage.click('[data-nav-signin]');
+      await legalPage.waitForSelector('[data-modal="auth"]', { timeout: 4000 });
+      const authLegalLinks = await legalPage.evaluate(() => {
+        const m = document.querySelector('[data-modal="auth"]');
+        return {
+          privacy: Boolean(m?.querySelector('a[href="/privacy"]')),
+          terms: Boolean(m?.querySelector('a[href="/terms"]')),
+        };
+      });
+      assert(
+        authLegalLinks.privacy && authLegalLinks.terms,
+        'AuthModal includes visible links to Privacy Policy and Terms of Service',
+        JSON.stringify(authLegalLinks)
+      );
+
+      await legalPage.goto(`${BASE_URL}/privacy`, { waitUntil: 'networkidle2' });
+      const privacyCheck = await legalPage.evaluate(() => {
+        const text = document.body.textContent || '';
+        return {
+          title: document.title,
+          canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+          desc: document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
+          hasH1: document.querySelector('h1')?.textContent?.trim() === 'Privacy Policy',
+          hasDisclosures:
+            text.includes('Supabase') &&
+            text.includes('Google Sign-In') &&
+            text.includes('Cloudflare Turnstile') &&
+            text.includes('Resend') &&
+            text.includes('Netlify') &&
+            text.includes('Google Analytics 4') &&
+            text.includes('Google Fonts') &&
+            text.includes('Unsplash') &&
+            text.includes('bastav@lightwayco.space'),
+          noLoginWall: !document.querySelector('[data-modal="auth"]'),
+        };
+      });
+      assert(
+        privacyCheck.title.includes('Privacy Policy') &&
+          privacyCheck.canonical === 'https://horizon.lightwayco.space/privacy' &&
+          privacyCheck.desc.includes('Google Analytics 4') &&
+          privacyCheck.hasH1 &&
+          privacyCheck.hasDisclosures &&
+          privacyCheck.noLoginWall,
+        '/privacy loads publicly with SEO metadata and complete third-party disclosures',
+        JSON.stringify(privacyCheck)
+      );
+
+      await legalPage.setViewport({ width: 375, height: 667, hasTouch: true });
+      await legalPage.goto(`${BASE_URL}/terms`, { waitUntil: 'networkidle2' });
+      const termsCheck = await legalPage.evaluate(() => {
+        const text = document.body.textContent || '';
+        return {
+          title: document.title,
+          canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+          hasH1: document.querySelector('h1')?.textContent?.trim() === 'Terms of Service',
+          hasThirdParty:
+            text.includes('Google Sign-In') &&
+            text.includes('Google Analytics 4') &&
+            text.includes('Supabase') &&
+            text.includes('Cloudflare Turnstile') &&
+            text.includes('Resend') &&
+            text.includes('Netlify') &&
+            text.includes('Assam, India'),
+          noOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+        };
+      });
+      assert(
+        termsCheck.title.includes('Terms of Service') &&
+          termsCheck.canonical === 'https://horizon.lightwayco.space/terms' &&
+          termsCheck.hasH1 &&
+          termsCheck.hasThirdParty &&
+          termsCheck.noOverflow,
+        '/terms loads publicly on mobile (375x667) with SEO metadata and zero horizontal overflow',
+        JSON.stringify(termsCheck)
+      );
+    } finally {
+      await legalPage.close();
+    }
+
     // 8. Verify Console Error Ledger
     console.log('\n🛡️ 8. Testing Client Runtime Console Integrity:');
     assert(consoleErrors.length === 0, `0 browser console errors during entire test run`, consoleErrors.join('; '));

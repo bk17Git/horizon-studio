@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { getPref, removePref, setPref } from '../../platform/storage';
@@ -381,6 +382,26 @@ export const AuthModal: React.FC = () => {
             </button>
           </form>
         )}
+
+        <p className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 text-center text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          By signing in, you agree to our{' '}
+          <Link
+            to="/terms"
+            onClick={closeAuthModal}
+            className="underline underline-offset-2 hover:text-[#0492c2] dark:hover:text-sky-400"
+          >
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link
+            to="/privacy"
+            onClick={closeAuthModal}
+            className="underline underline-offset-2 hover:text-[#0492c2] dark:hover:text-sky-400"
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </div>
   );

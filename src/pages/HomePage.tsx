@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { AspectRatioType, ASPECT_RATIOS } from '../types/scrl';
 import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle';
 import { LookSwitcher } from '../components/ThemeToggle/LookSwitcher';
@@ -1326,9 +1326,23 @@ export const HomePage: React.FC = () => {
               </span>
             </div>
           </div>
-          <p className="text-xs text-slate-400">
-            Photo, carousel, and video editor built by LightWayCo.
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
+            <Link
+              to="/privacy"
+              data-footer-privacy
+              className={`hover:underline ${isDoomsday ? 'hover:text-[#4ade80]' : 'hover:text-[#0492c2] dark:hover:text-sky-400'}`}
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to="/terms"
+              data-footer-terms
+              className={`hover:underline ${isDoomsday ? 'hover:text-[#4ade80]' : 'hover:text-[#0492c2] dark:hover:text-sky-400'}`}
+            >
+              Terms of Service
+            </Link>
+            <span>Photo, carousel, and video editor built by LightWayCo.</span>
+          </div>
         </div>
       </footer>
 
