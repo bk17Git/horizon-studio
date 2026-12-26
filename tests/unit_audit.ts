@@ -932,6 +932,13 @@ assert(
   'getAuthConfig returns safe guest-ready defaults when Supabase/Turnstile env vars are unset'
 );
 
+const authCallbackSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/AuthCallbackPage.tsx'), 'utf8');
+assert(
+  authCallbackSrc.includes('client.auth.initialize()') &&
+    !authCallbackSrc.includes('.exchangeCodeForSession('),
+  'AuthCallbackPage awaits initialize() instead of double-exchanging PKCE ?code= with detectSessionInUrl: true'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

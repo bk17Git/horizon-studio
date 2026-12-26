@@ -22,13 +22,29 @@ export const AuthCallbackPage: React.FC = () => {
       }
 
       const client = getSupabaseClient();
-      const code = params.get('code');
-      if (client && code) {
-        const { error } = await client.auth.exchangeCodeForSession(code);
-        if (error) {
-          if (alive) setErrorMsg(error.message);
-          return;
-        }
+      if (!client) {
+        if (alive) setErrorMsg('Authentication is not configured yet.');
+        return;
+      }
+
+      // With `detectSessionInUrl: true`, supabase-js automatically performs the
+      // single PKCE ?code= exchange during initialization. Awaiting initialize()
+      // avoids a second exchangeCodeForSession() call that throws
+      // "PKCE code verifier not found in storage".
+      const initResult = await client.auth.initialize();
+      if (initResult?.error) {
+        if (alive) setErrorMsg(initResult.error.message);
+        return;
+      }
+
+      const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+      if (sessionErr) {
+        if (alive) setErrorMsg(sessionErr.message);
+        return;
+      }
+      if (!sessionData?.session) {
+        if (alive) setErrorMsg('Sign-in session was not found. Please try signing in again.');
+        return;
       }
 
       const dest = consumeAuthReturnTo();
