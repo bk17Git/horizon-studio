@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AspectRatioType, ASPECT_RATIOS } from '../types/scrl';
 import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle';
 import { LookSwitcher } from '../components/ThemeToggle/LookSwitcher';
+import { AuthButton } from '../components/Auth/AuthButton';
 import { useTheme } from '../context/ThemeContext';
 import { PWAInstallPrompt } from '../components/PWA/PWAInstallPrompt';
 import {
@@ -13,6 +14,12 @@ import {
   readNewProjectDraftPrefs,
   saveNewProjectDraftPrefs,
 } from '../utils/storage';
+import {
+  loadSavedVideoProjects,
+  deleteSavedVideoProject,
+} from '../utils/videoStorage';
+import { SavedVideoProjectMeta } from '../types/video';
+import { formatTimeUs } from '../engine/time';
 import { trackEvent } from '../utils/analytics';
 import { loadImageDimensions, readImageFileAsset, setPendingDirectPhoto } from '../platform/media';
 import {
@@ -57,6 +64,11 @@ import {
   ImagePlus,
   Shield,
   Palette,
+  Film,
+  Scissors,
+  Music,
+  Play,
+  Camera,
 } from 'lucide-react';
 
 const FEATURES = [
@@ -101,6 +113,7 @@ export const HomePage: React.FC = () => {
   const [isLoadingDirectPhoto, setIsLoadingDirectPhoto] = useState(false);
   const [openingPosterId, setOpeningPosterId] = useState<string | null>(null);
   const [recentProjects, setRecentProjects] = useState<SavedProjectMeta[]>([]);
+  const [recentVideos, setRecentVideos] = useState<SavedVideoProjectMeta[]>([]);
   const [heroActiveSlide, setHeroActiveSlide] = useState(0);
   const [doomQuaking, setDoomQuaking] = useState(false);
   const [doomBurst, setDoomBurst] = useState<DoomEffectBurst>(null);
@@ -108,6 +121,8 @@ export const HomePage: React.FC = () => {
   const prevDoomRef = useRef(isDoomsday);
   const skipNextAutoRewindRef = useRef(false);
 
+  const photoSectionReveal = useScrollReveal<HTMLDivElement>();
+  const videoSectionReveal = useScrollReveal<HTMLDivElement>();
   const featuresReveal = useScrollReveal<HTMLDivElement>();
   const spotlightReveal = useScrollReveal<HTMLDivElement>();
   const ctaReveal = useScrollReveal<HTMLDivElement>();
@@ -191,6 +206,9 @@ export const HomePage: React.FC = () => {
     const refreshRecent = () => {
       loadSavedProjects().then((list) => {
         if (active) setRecentProjects(list);
+      });
+      loadSavedVideoProjects().then((list) => {
+        if (active) setRecentVideos(list);
       });
     };
 
@@ -302,18 +320,18 @@ export const HomePage: React.FC = () => {
           : 'bg-white/90 dark:bg-[#0b0f19]/90 border-slate-100 dark:border-slate-800'
           }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
             <HorizonLogo size="md" />
-            <div>
+            <div className="min-w-0">
               <span
-                className={`block text-base sm:text-lg font-extrabold tracking-tight leading-none ${isDoomsday ? 'text-[#DBD8CC]' : 'text-slate-900 dark:text-white'
+                className={`block text-[15px] sm:text-lg font-extrabold tracking-tight leading-none ${isDoomsday ? 'text-[#DBD8CC]' : 'text-slate-900 dark:text-white'
                   }`}
               >
                 Horizon
               </span>
               <p
-                className={`text-[10px] sm:text-xs font-medium leading-tight mt-0.5 ${isDoomsday ? 'text-[#9ca39b]' : 'text-slate-500 dark:text-slate-400'
+                className={`text-[9px] sm:text-xs font-medium leading-tight mt-0.5 truncate ${isDoomsday ? 'text-[#9ca39b]' : 'text-slate-500 dark:text-slate-400'
                   }`}
               >
                 from{' '}
@@ -331,8 +349,20 @@ export const HomePage: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
             <LookSwitcher compact />
+
+            <button
+              onClick={() => navigate('/video')}
+              data-nav-video
+              className={`hidden md:inline-flex items-center gap-1.5 text-sm font-semibold transition-colors px-3 py-1.5 ${isDoomsday
+                ? 'text-[#a3aba2] hover:text-[#4ade80]'
+                : 'text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400'
+                }`}
+            >
+              <Film className="w-3.5 h-3.5" />
+              Video
+            </button>
 
             <button
               onClick={() => navigate('/templates')}
@@ -359,13 +389,16 @@ export const HomePage: React.FC = () => {
               <span className="hidden sm:inline">Help</span>
             </button>
 
+            {/* Account / Cloud Draft Sync */}
+            <AuthButton />
+
             {/* Dark / Light Theme Toggle */}
-            <ThemeToggle />
+            <ThemeToggle className="max-[420px]:w-7 max-[420px]:h-7" />
 
             <button
               onClick={handleCreateBlank}
               data-nav-new-project
-              className={`horizon-cta-shine flex items-center gap-1 sm:gap-2 px-2.5 sm:px-5 py-1.5 sm:py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 ${isDoomsday
+              className={`horizon-cta-shine flex items-center gap-1 sm:gap-2 px-2 sm:px-5 py-1.5 sm:py-2.5 rounded-xl text-white font-bold text-xs sm:text-sm shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 ${isDoomsday
                 ? 'bg-[#1D761C] hover:bg-[#155e14] border border-[#4ade80]/30 shadow-[#1D761C]/35'
                 : 'bg-[#0492c2] hover:bg-[#037ea8] shadow-[#0492c2]/25'
                 }`}
@@ -725,8 +758,230 @@ export const HomePage: React.FC = () => {
           </section>
         )}
 
+        {/* ========== PHOTO & VIDEO EDITING SECTIONS ========== */}
+        <section
+          aria-label="Photo and Video Editing Studios"
+          className={`py-12 sm:py-16 border-t ${isDoomsday ? 'border-[#585855]/30 bg-[#060907]' : 'border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30'
+            }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+            {/* Section 1: Photo Editing */}
+            <div
+              ref={photoSectionReveal.ref}
+              data-section="photo-editing"
+              className={`horizon-reveal-item ${photoSectionReveal.isRevealed ? 'is-revealed' : ''} rounded-3xl border p-6 sm:p-8 lg:p-10 transition-all duration-300 ${isDoomsday
+                ? 'bg-[#0b100c] border-[#585855]/45 hover:border-[#4ade80]/60'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-[#0492c2]/45 shadow-sm hover:shadow-xl hover:shadow-[#0492c2]/5'
+                }`}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                <div className="lg:col-span-7 space-y-4">
+                  <div
+                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${isDoomsday
+                      ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/50'
+                      : 'bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20'
+                      }`}
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    Photo Editing
+                  </div>
+                  <h2
+                    className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isDoomsday ? 'text-[#DBD8CC]' : 'text-slate-900 dark:text-white'
+                      }`}
+                  >
+                    Single photos, seamless carousels &amp; film color grades
+                  </h2>
+                  <p
+                    className={`text-sm sm:text-base leading-relaxed max-w-xl ${isDoomsday ? 'text-[#9ca39b]' : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                  >
+                    Open a photo straight from your gallery in 0-slide mode or stitch up to 10 seamless Instagram slides with 20 3D LUTs, Chroma Key cutouts, Polaroid cards, and 26 collage grids.
+                  </p>
+                  <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                    {['0-Slide Direct Edit', '20 Film LUTs', 'Chroma Key', '26 Grid Layouts'].map((pill) => (
+                      <span
+                        key={pill}
+                        className={`px-3 py-1 rounded-full border ${isDoomsday
+                          ? 'bg-[#090d0a] border-[#585855]/45 text-[#DBD8CC]'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                          }`}
+                      >
+                        {pill}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      data-action="section-open-photo"
+                      onClick={handleCreateBlank}
+                      className={`horizon-cta-shine inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-white font-bold text-sm shadow-lg transition-all hover:-translate-y-0.5 active:scale-[0.97] ${isDoomsday
+                        ? 'bg-[#1D761C] hover:bg-[#155e14] border border-[#4ade80]/30'
+                        : 'bg-[#0492c2] hover:bg-[#037ea8]'
+                        }`}
+                    >
+                      <ImagePlus className="w-4 h-4" />
+                      Open Photo Editor
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/templates')}
+                      className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm border transition-all hover:-translate-y-0.5 ${isDoomsday
+                        ? 'bg-[#090d0a] border-[#585855]/45 text-[#DBD8CC] hover:border-[#4ade80]/60'
+                        : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                    >
+                      <LayoutTemplate className="w-4 h-4" />
+                      Photo Templates
+                    </button>
+                  </div>
+                </div>
+
+                {/* Visual Photo Card */}
+                <div className="lg:col-span-5">
+                  <div
+                    className={`rounded-2xl border p-4 sm:p-5 ${isDoomsday
+                      ? 'bg-[#070b08] border-[#585855]/40'
+                      : 'bg-gradient-to-br from-sky-50 via-white to-slate-50 dark:from-slate-800/70 dark:via-slate-900 dark:to-slate-950 border-slate-200/80 dark:border-slate-700/80'
+                      }`}
+                  >
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {[
+                        { label: '0 Slides', sub: 'Direct Photo', icon: ImagePlus },
+                        { label: '1–10 Slides', sub: 'Carousels', icon: Layers },
+                        { label: '20 LUTs', sub: 'Film Color', icon: Sparkles },
+                      ].map((item) => (
+                        <div
+                          key={item.label}
+                          className={`rounded-xl p-3 border text-center ${isDoomsday
+                            ? 'bg-[#0d130e] border-[#1D761C]/45'
+                            : 'bg-white dark:bg-slate-800 border-slate-200/70 dark:border-slate-700 shadow-sm'
+                            }`}
+                        >
+                          <item.icon className={`w-5 h-5 mx-auto mb-1.5 ${isDoomsday ? 'text-[#4ade80]' : 'text-[#0492c2]'}`} />
+                          <p className={`text-xs font-extrabold ${isDoomsday ? 'text-[#DBD8CC]' : 'text-slate-900 dark:text-white'}`}>{item.label}</p>
+                          <p className="text-[10px] text-slate-400">{item.sub}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Video Editing */}
+            <div
+              ref={videoSectionReveal.ref}
+              data-section="video-editing"
+              className={`horizon-reveal-item ${videoSectionReveal.isRevealed ? 'is-revealed' : ''} rounded-3xl border p-6 sm:p-8 lg:p-10 transition-all duration-300 ${isDoomsday
+                ? 'bg-gradient-to-br from-[#0b100c] via-[#09120b] to-[#070b08] border-[#1D761C]/55 hover:border-[#4ade80]'
+                : 'bg-gradient-to-br from-slate-900 via-[#0d1526] to-slate-950 border-slate-800 text-white shadow-xl'
+                }`}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                <div className="lg:col-span-7 space-y-4">
+                  <div
+                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border ${isDoomsday
+                      ? 'bg-[#152416] text-[#4ade80] border-[#1D761C]/60'
+                      : 'bg-[#0492c2]/20 text-sky-300 border-[#0492c2]/35'
+                      }`}
+                  >
+                    <Film className="w-3.5 h-3.5" />
+                    Video Editing · New
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    Simple 3-track video editing for Reels, Shorts &amp; stories
+                  </h2>
+                  <p className="text-sm sm:text-base leading-relaxed max-w-xl text-slate-300">
+                    Trim, split, reorder, adjust speed (0.5×–4×), add smooth transitions, timed animated text, Horizon&apos;s 14 shapes, 20 film LUTs, Chroma Key, music waveforms &amp; auto-ducking — then export watermark-free 1080p MP4 locally in your browser.
+                  </p>
+                  <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                    {['Trim & Split', '6 Transitions', 'Animated Text', 'Audio Ducking', '1080p MP4 Export'].map((pill) => (
+                      <span
+                        key={pill}
+                        className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-slate-100"
+                      >
+                        {pill}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      data-action="section-open-video"
+                      onClick={() => navigate('/video?ratio=9:16')}
+                      className={`horizon-cta-shine inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-white font-bold text-sm shadow-lg transition-all hover:-translate-y-0.5 active:scale-[0.97] ${isDoomsday
+                        ? 'bg-[#1D761C] hover:bg-[#155e14] border border-[#4ade80]/35'
+                        : 'bg-[#0492c2] hover:bg-[#037ea8]'
+                        }`}
+                    >
+                      <Play className="w-4 h-4" />
+                      Open Video Editor
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/video?ratio=16:9')}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-bold text-sm bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all hover:-translate-y-0.5"
+                    >
+                      <Monitor className="w-4 h-4" />
+                      Start 16:9 Video
+                    </button>
+                  </div>
+                </div>
+
+                {/* Mini 3-Track Timeline Visual Preview */}
+                <div className="lg:col-span-5">
+                  <div className="rounded-2xl border border-white/10 bg-slate-950/90 p-4 space-y-2.5 shadow-2xl">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                      <span className={isDoomsday ? 'text-[#4ade80]' : 'text-sky-400'}>00:03.2 / 00:12.0</span>
+                      <span className="inline-flex items-center gap-1"><Scissors className="w-3 h-3" /> 30fps · 1080p</span>
+                    </div>
+                    <div className="space-y-1.5 relative">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-10 text-[9px] font-bold uppercase text-slate-500">Main</span>
+                        <div className="flex-1 h-9 rounded-lg flex gap-1 overflow-hidden">
+                          <div className={`flex-[1.2] rounded-lg px-2 flex items-center text-[10px] font-bold text-white ${isDoomsday ? 'bg-[#1D761C]/80 border border-[#4ade80]/50' : 'bg-[#0492c2]/75 border border-sky-300/40'}`}>
+                            Intro · 3.0s
+                          </div>
+                          <div className="flex-[1.4] rounded-lg bg-slate-700/90 border border-slate-500/40 px-2 flex items-center text-[10px] font-bold text-slate-100">
+                            Clip 02 · 1.5×
+                          </div>
+                          <div className="flex-[0.9] rounded-lg bg-indigo-700/75 border border-indigo-300/35 px-2 flex items-center text-[10px] font-bold text-white">
+                            Outro
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-10 text-[9px] font-bold uppercase text-slate-500">Text</span>
+                        <div className="flex-1 h-6 rounded-md flex">
+                          <div className="w-3" />
+                          <div className="flex-[1.3] rounded-md bg-violet-600/80 border border-violet-300/40 px-2 flex items-center text-[9px] font-bold text-white">
+                            Hook Title (Pop)
+                          </div>
+                          <div className="flex-1" />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-10 text-[9px] font-bold uppercase text-slate-500">Audio</span>
+                        <div className="flex-1 h-7 rounded-md bg-emerald-900/70 border border-emerald-400/35 px-2 flex items-center gap-1">
+                          <Music className="w-3 h-3 text-emerald-300 shrink-0" />
+                          <div className="flex-1 flex items-center gap-[2px] h-4">
+                            {[35, 70, 50, 88, 60, 40, 92, 65, 45, 78, 55, 82, 48, 62, 30].map((h, i) => (
+                              <span key={i} className="flex-1 rounded-full bg-emerald-300/80" style={{ height: `${h}%` }} />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ========== RECENT PROJECTS (AUTO-SAVED) ========== */}
-        {recentProjects.length > 0 && (
+        {(recentProjects.length > 0 || recentVideos.length > 0) && (
           <section
             className={`py-10 sm:py-14 border-t ${isDoomsday ? 'border-[#585855]/30' : 'border-slate-100 dark:border-slate-800/80'
               }`}
@@ -746,6 +1001,56 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3">
+                {recentVideos.map((vid, idx) => (
+                  <div
+                    key={`vid-${vid.id}`}
+                    onClick={() => navigate(`/video?projectId=${encodeURIComponent(vid.id)}`)}
+                    style={{ animationDelay: `${Math.min(idx, 5) * 60}ms` }}
+                    className={`horizon-stagger group relative min-w-[240px] sm:min-w-0 p-4 rounded-2xl border hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 cursor-pointer flex items-center justify-between gap-3 ${isDoomsday
+                      ? 'border-[#1D761C]/50 bg-[#0b100c] hover:border-[#4ade80]'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2]/50'
+                      }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className="w-12 h-14 rounded-xl border border-slate-700 shrink-0 shadow-sm flex items-center justify-center text-white"
+                        style={{ background: vid.backgroundColor }}
+                      >
+                        <Film className={`w-5 h-5 ${isDoomsday ? 'text-[#4ade80]' : 'text-sky-400'}`} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <h3
+                            className={`font-bold text-sm truncate transition-colors ${isDoomsday
+                              ? 'text-[#DBD8CC] group-hover:text-[#4ade80]'
+                              : 'text-slate-900 dark:text-white group-hover:text-[#0492c2]'
+                              }`}
+                          >
+                            {vid.title}
+                          </h3>
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${isDoomsday ? 'bg-[#152416] text-[#4ade80]' : 'bg-[#0492c2]/15 text-[#0492c2]'}`}>
+                            Video
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          {vid.aspectRatio} · {vid.clipCount} Clip{vid.clipCount === 1 ? '' : 's'} · {formatTimeUs(vid.durationUs)}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        const updated = await deleteSavedVideoProject(vid.id);
+                        setRecentVideos(updated);
+                      }}
+                      title="Delete saved video"
+                      aria-label="Delete saved video"
+                      className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
                 {recentProjects.map((proj, idx) => (
                   <div
                     key={proj.id}
@@ -1022,7 +1327,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
           <p className="text-xs text-slate-400">
-            Photo and multi-slide carousel editor built by LightWayCo.
+            Photo, carousel, and video editor built by LightWayCo.
           </p>
         </div>
       </footer>

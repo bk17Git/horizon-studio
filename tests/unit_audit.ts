@@ -33,6 +33,37 @@ import {
   trackEvent,
 } from '../src/utils/analytics';
 import { getRuntimePlatform, isNativeApp, canNativeShareFiles } from '../src/platform/env';
+import {
+  sanitizeSupabaseUrl,
+  sanitizeSupabasePublishableKey,
+  sanitizeTurnstileSiteKey,
+  sanitizeRedirectPath,
+  isValidEmail,
+  normalizeOtpCode,
+  isValidOtpCode,
+  isHoneypotTriggered,
+} from '../src/utils/authValidation';
+import { getAuthConfig } from '../src/platform/auth';
+import { createEmptyVideoProject, applyVideoCommand } from '../src/engine/commands';
+import {
+  createVideoHistory,
+  dispatchVideoHistory,
+  undoVideoHistory,
+  redoVideoHistory,
+  clearHistoryCoalesce,
+} from '../src/engine/history';
+import {
+  formatTimeUs,
+  findActiveSegmentAt,
+  evaluateTextAnimTransform,
+  getSegmentTimelineDurationUs,
+} from '../src/engine/time';
+import {
+  buildExportGraphPlan,
+  computeVideoExportDimensions,
+  isValidExportDag,
+} from '../src/engine/exportGraph';
+import { SEC_US } from '../src/types/video';
 import { getPref, isIndexedDbAvailable } from '../src/platform/storage';
 import {
   normalizeSavedProject,
@@ -720,6 +751,185 @@ assert(
     DOOMSDAY_PALETTE.length === 5 &&
     allDoomBgsSafe,
   'Doomsday event theme is enabled (DOOMSDAY_EVENT_ENABLED=true) with all 3 1080x1350 SVG posters & palette valid on disk'
+);
+
+// 13. Clean-Room Video Engine (Pure TS Timebase, Commands, History, Transitions & Export DAG)
+console.log('\n🎬 13. Testing Clean-Room Video Engine Core:');
+const vidProj0 = createEmptyVideoProject('reel-unit-1', { title: 'Unit Reel', aspectRatio: '9:16', fps: 30 });
+const mockVidAssetA = {
+  id: 'va',
+  kind: 'video' as const,
+  storage: 'opfs' as const,
+  locator: 'va',
+  name: 'clipA.mp4',
+  mimeType: 'video/mp4',
+  byteSize: 1024,
+  durationUs: 6 * SEC_US,
+  width: 1080,
+  height: 1920,
+  hasAudio: true,
+};
+const mockImgAssetB = {
+  id: 'ib',
+  kind: 'image' as const,
+  storage: 'idb-blob' as const,
+  locator: 'ib',
+  name: 'cardB.png',
+  mimeType: 'image/png',
+  byteSize: 512,
+  durationUs: 3 * SEC_US,
+  width: 1080,
+  height: 1920,
+  hasAudio: false,
+};
+
+let vProj = applyVideoCommand(vidProj0, { type: 'ADD_MAIN_CLIP', asset: mockVidAssetA, clipId: 'c1' });
+vProj = applyVideoCommand(vProj, { type: 'ADD_MAIN_CLIP', asset: mockImgAssetB, clipId: 'c2' });
+assert(
+  vProj.timeline.main.length === 2 &&
+    vProj.timeline.durationUs === 9 * SEC_US &&
+    vProj.timeline.main[1].timelineStartUs === 6 * SEC_US,
+  'ADD_MAIN_CLIP computes gapless magnetic ripple duration (6s + 3s = 9s)'
+);
+
+// Speed ramp changes timeline duration inversely
+vProj = applyVideoCommand(vProj, { type: 'SET_CLIP_SPEED', clipId: 'c1', speed: 2 });
+assert(
+  getSegmentTimelineDurationUs(vProj.timeline.main[0]) === 3 * SEC_US &&
+    vProj.timeline.durationUs === 6 * SEC_US &&
+    vProj.timeline.main[1].timelineStartUs === 3 * SEC_US,
+  'SET_CLIP_SPEED (2x) halves clip timeline duration and ripples subsequent clips cleanly'
+);
+
+// Transition clamping <= half of shorter neighbor
+vProj = applyVideoCommand(vProj, {
+  type: 'SET_CLIP_TRANSITION',
+  clipId: 'c1',
+  transition: { presetId: 'dissolve', durationUs: 5 * SEC_US },
+});
+assert(
+  vProj.timeline.main[0].transitionOut?.durationUs === 1_500_000,
+  'SET_CLIP_TRANSITION clamps excessive transition duration to <= half of shorter neighbor (1.5s)'
+);
+
+const activeDuringTrans = findActiveSegmentAt(vProj.timeline.main, 2_250_000);
+assert(
+  Boolean(
+    activeDuringTrans &&
+      activeDuringTrans.transition &&
+      activeDuringTrans.transition.presetId === 'dissolve' &&
+      Math.abs(activeDuringTrans.transition.progress - 0.5) < 0.01
+  ),
+  'findActiveSegmentAt resolves midpoint dissolve transition progress accurately'
+);
+
+// Split preserves total duration cleanly
+vProj = applyVideoCommand(vProj, { type: 'SPLIT_MAIN_CLIP', atUs: 1_500_000, newClipId: 'c1b', clipId: 'c1' });
+assert(
+  vProj.timeline.main.length === 3 && vProj.timeline.durationUs === 6 * SEC_US,
+  'SPLIT_MAIN_CLIP splits clip cleanly at playhead while preserving exact total timeline duration'
+);
+
+// Trim respects bounds
+vProj = applyVideoCommand(vProj, { type: 'TRIM_MAIN_CLIP', clipId: 'c1', sourceInUs: 500_000, sourceOutUs: 2_500_000 });
+assert(
+  vProj.timeline.main[0].sourceInUs === 500_000 && vProj.timeline.main[0].sourceOutUs === 2_500_000,
+  'TRIM_MAIN_CLIP clamps valid sourceIn/sourceOut range safely'
+);
+
+// Transactional history + gesture coalescing + undo/redo
+let vh = createVideoHistory(vidProj0);
+vh = dispatchVideoHistory(vh, { type: 'ADD_MAIN_CLIP', asset: mockVidAssetA, clipId: 'h1' });
+vh = dispatchVideoHistory(vh, { type: 'SET_CLIP_ADJUSTMENTS', clipId: 'h1', patch: { exposure: 10 } }, { coalesceKey: 'exp' });
+vh = dispatchVideoHistory(vh, { type: 'SET_CLIP_ADJUSTMENTS', clipId: 'h1', patch: { exposure: 25 } }, { coalesceKey: 'exp' });
+vh = dispatchVideoHistory(vh, { type: 'SET_CLIP_ADJUSTMENTS', clipId: 'h1', patch: { exposure: 40 } }, { coalesceKey: 'exp' });
+vh = clearHistoryCoalesce(vh);
+assert(
+  vh.past.length === 2 && vh.present.timeline.main[0].adjustments.exposure === 40,
+  'History coalescing collapses rapid slider drags sharing coalesceKey into 1 undo step'
+);
+vh = undoVideoHistory(vh);
+assert(
+  vh.present.timeline.main[0].adjustments.exposure === 0 && vh.future.length === 1,
+  'undoVideoHistory restores state before coalesced gesture cleanly'
+);
+vh = redoVideoHistory(vh);
+assert(
+  vh.present.timeline.main[0].adjustments.exposure === 40,
+  'redoVideoHistory reapplies coalesced gesture cleanly'
+);
+
+// Timecode, animation easing & Export DAG
+const dims1080 = computeVideoExportDimensions('4:5', '1080p');
+const dims720 = computeVideoExportDimensions('9:16', '720p');
+const plan = buildExportGraphPlan(vProj, { resolution: '1080p', fps: 30, quality: 'high', includeAudio: true });
+const animStart = evaluateTextAnimTransform(0, 0, 3_000_000, 'pop-scale', 'fade');
+const animMid = evaluateTextAnimTransform(1_500_000, 0, 3_000_000, 'pop-scale', 'fade');
+assert(
+  formatTimeUs(64_200_000) === '01:04.2' &&
+    dims1080.width % 2 === 0 && dims1080.height % 2 === 0 &&
+    dims720.width === 720 && dims720.height === 1280 &&
+    isValidExportDag(plan) &&
+    plan.totalFrames === 165 &&
+    animStart.opacity === 0 && animMid.opacity === 1 && animMid.scale === 1,
+  'Export DAG is acyclic with even H.264 dims, exact frame count, timecode formatting, and overlay easing'
+);
+
+// 14. Supabase Auth & Cloudflare Turnstile Validation + Guest Mode Fallback
+console.log('\n🔐 14. Auditing Supabase Auth Validation, Turnstile Guards & Guest Fallback:');
+
+assert(
+  sanitizeSupabaseUrl('https://abcdef123.supabase.co/') === 'https://abcdef123.supabase.co' &&
+    sanitizeSupabaseUrl('http://localhost:54321') === 'http://localhost:54321' &&
+    sanitizeSupabaseUrl('http://127.0.0.1:54321/') === 'http://127.0.0.1:54321' &&
+    sanitizeSupabaseUrl('http://evil.example.com') === null &&
+    sanitizeSupabaseUrl('javascript:alert(1)') === null &&
+    sanitizeSupabaseUrl('https://user:pass@abcdef123.supabase.co') === null,
+  'sanitizeSupabaseUrl permits HTTPS & localhost only and rejects credentials or insecure origins'
+);
+
+assert(
+  sanitizeSupabasePublishableKey('sb_publishable_1234567890abcdef') === 'sb_publishable_1234567890abcdef' &&
+    sanitizeSupabasePublishableKey('sb_secret_should_never_be_allowed_123') === null &&
+    sanitizeSupabasePublishableKey('short') === null &&
+    sanitizeSupabasePublishableKey('has whitespace key value 12345') === null,
+  'sanitizeSupabasePublishableKey rejects sb_secret_* keys, short keys, and whitespace'
+);
+
+assert(
+  sanitizeTurnstileSiteKey('0x4AAAAAAA_test-key_1234') === '0x4AAAAAAA_test-key_1234' &&
+    sanitizeTurnstileSiteKey('bad key with spaces!') === null &&
+    sanitizeTurnstileSiteKey('tiny') === null,
+  'sanitizeTurnstileSiteKey accepts valid Turnstile sitekeys and rejects malformed strings'
+);
+
+assert(
+  sanitizeRedirectPath('/video?ratio=9:16') === '/video?ratio=9:16' &&
+    sanitizeRedirectPath('//evil.com/phish') === '/' &&
+    sanitizeRedirectPath('/\\evil.com') === '/' &&
+    sanitizeRedirectPath('https://evil.com') === '/' &&
+    sanitizeRedirectPath('/ok\r\nSet-Cookie: evil=1') === '/',
+  'sanitizeRedirectPath blocks open redirects, backslashes, protocol-relative URLs, and CRLF'
+);
+
+assert(
+  isValidEmail('creator@lightwayco.space') &&
+    !isValidEmail('not-an-email') &&
+    !isValidEmail('a@b') &&
+    normalizeOtpCode('123 456') === '123456' &&
+    isValidOtpCode('123-456') &&
+    !isValidOtpCode('12345') &&
+    isHoneypotTriggered('https://spam.bot') &&
+    !isHoneypotTriggered('   '),
+  'Email, 6-digit OTP normalization/validation, and honeypot bot guard behave accurately'
+);
+
+const unconfiguredAuth = getAuthConfig();
+assert(
+  typeof unconfiguredAuth.isSupabaseConfigured === 'boolean' &&
+    typeof unconfiguredAuth.isTurnstileConfigured === 'boolean' &&
+    (!unconfiguredAuth.isSupabaseConfigured ? unconfiguredAuth.supabaseUrl === null : true),
+  'getAuthConfig returns safe guest-ready defaults when Supabase/Turnstile env vars are unset'
 );
 
 console.log('\n----------------------------------------------------');

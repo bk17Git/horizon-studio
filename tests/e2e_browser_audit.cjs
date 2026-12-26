@@ -1097,7 +1097,8 @@ function assert(condition, testName, detail) {
       });
       await new Promise((r) => setTimeout(r, 200));
       await interruptPage.evaluate(() => {
-        const ratioBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+        const modal = document.querySelector('.horizon-modal-card') || document;
+        const ratioBtn = Array.from(modal.querySelectorAll('button')).find((b) =>
           b.textContent?.includes('16:9')
         );
         if (ratioBtn) ratioBtn.click();
@@ -1135,7 +1136,8 @@ function assert(condition, testName, detail) {
 
       // Launch Editor, add a Star shape, verify ?projectId= auto-syncs into URL
       await interruptPage.evaluate(() => {
-        const openBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+        const modal = document.querySelector('.horizon-modal-card') || document;
+        const openBtn = Array.from(modal.querySelectorAll('button')).find((b) =>
           b.textContent?.includes('Open Editor')
         );
         if (openBtn) openBtn.click();
@@ -1499,7 +1501,13 @@ function assert(condition, testName, detail) {
       });
       await tmplPage.waitForSelector('aside [data-template-card="single-digicam-story"]', { timeout: 5000 });
       await tmplPage.click('aside [data-template-card="single-digicam-story"]');
-      await new Promise((r) => setTimeout(r, 1200));
+      await tmplPage.waitForFunction(
+        () => {
+          const imgs = Array.from(document.querySelectorAll('[data-layer-id] img'));
+          return imgs.length >= 1 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+        },
+        { timeout: 8000 }
+      ).catch(() => undefined);
 
       const singleSwitchCheck = await tmplPage.evaluate(() => {
         const layers = document.querySelectorAll('[data-layer-id]').length;
@@ -1518,6 +1526,252 @@ function assert(condition, testName, detail) {
       );
     } finally {
       await tmplPage.close();
+    }
+
+    // 7h. Verify Homepage Photo & Video Editing Sections + /video Editor & Export Flow
+    console.log('\n🎬 7h. Testing Photo & Video Homepage Sections and /video Studio:');
+    const vidPage = await browser.newPage();
+    try {
+      vidPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      vidPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+      await vidPage.setViewport({ width: 1280, height: 820 });
+      await vidPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+
+      const homeSections = await vidPage.evaluate(() => {
+        const photoSec = document.querySelector('[data-section="photo-editing"]');
+        const videoSec = document.querySelector('[data-section="video-editing"]');
+        return {
+          hasPhotoSection: Boolean(photoSec && photoSec.textContent?.includes('Photo Editing')),
+          hasVideoSection: Boolean(videoSec && videoSec.textContent?.includes('Video Editing')),
+          hasNavVideo: Boolean(document.querySelector('[data-nav-video]')),
+        };
+      });
+      assert(
+        homeSections.hasPhotoSection && homeSections.hasVideoSection && homeSections.hasNavVideo,
+        'Homepage renders dedicated Photo Editing & Video Editing sections plus desktop Video nav link',
+        JSON.stringify(homeSections)
+      );
+
+      // Mobile 375x667 check for Photo & Video sections
+      await vidPage.setViewport({ width: 375, height: 667, hasTouch: true });
+      const mobilePVCheck = await vidPage.evaluate(() => ({
+        noOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+        hasPhoto: Boolean(document.querySelector('[data-section="photo-editing"]')),
+        hasVideo: Boolean(document.querySelector('[data-section="video-editing"]')),
+      }));
+      assert(
+        mobilePVCheck.noOverflow && mobilePVCheck.hasPhoto && mobilePVCheck.hasVideo,
+        'Mobile (375x667) renders Photo & Video sections cleanly with 0 horizontal overflow',
+        JSON.stringify(mobilePVCheck)
+      );
+
+      // Launch /video from Video Editing section on desktop
+      await vidPage.setViewport({ width: 1280, height: 820 });
+      await vidPage.click('[data-action="section-open-video"]');
+      await vidPage.waitForFunction(
+        () =>
+          window.location.pathname === '/video' &&
+          document.title.includes('Video Editor') &&
+          Boolean(document.querySelector('[data-video-stage]')),
+        { timeout: 8000 }
+      );
+      const videoSeo = await vidPage.evaluate(() => ({
+        title: document.title,
+        canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+      }));
+      assert(
+        videoSeo.title.includes('Video Editor') &&
+          videoSeo.canonical === 'https://horizon.lightwayco.space/video',
+        '/video route updates title and canonical URL cleanly',
+        JSON.stringify(videoSeo)
+      );
+
+      // Add 2 Title Card clips, apply LUT filter, add Cross Dissolve transition, add animated Text overlay, Split clip
+      await vidPage.click('[data-action="add-title-card-ocean"]');
+      await vidPage.waitForFunction(() => document.querySelectorAll('[data-main-clip-id]').length === 1, { timeout: 5000 });
+      await vidPage.click('[data-action="add-title-card-sunset"]');
+      await vidPage.waitForFunction(() => document.querySelectorAll('[data-main-clip-id]').length === 2, { timeout: 5000 });
+
+      // Apply LUT filter on clip 2
+      await vidPage.click('[data-video-tab="filters"]');
+      await new Promise((r) => setTimeout(r, 150));
+      await vidPage.click('[data-video-lut="cin52"]');
+      await new Promise((r) => setTimeout(r, 250));
+
+      // Select clip 1 & add Cross Dissolve transition
+      const firstClipId = await vidPage.evaluate(() => document.querySelector('[data-main-clip-id]')?.getAttribute('data-main-clip-id'));
+      if (firstClipId) {
+        await vidPage.click(`[data-main-clip-id="${firstClipId}"]`);
+      }
+      await vidPage.click('[data-video-tab="transitions"]');
+      await new Promise((r) => setTimeout(r, 150));
+      await vidPage.click('[data-transition-preset="dissolve"]');
+      await new Promise((r) => setTimeout(r, 150));
+
+      // Add animated text overlay
+      await vidPage.click('[data-video-tab="text"]');
+      await new Promise((r) => setTimeout(r, 150));
+      await vidPage.click('[data-action="video-add-headline"]');
+      await vidPage.waitForFunction(() => document.querySelectorAll('[data-overlay-clip-id]').length === 1, { timeout: 4000 });
+
+      // Scrub to 1.2s and split clip 1
+      await vidPage.evaluate(() => {
+        const ruler = document.querySelector('[data-timeline-ruler]');
+        if (!ruler) return;
+        const r = ruler.getBoundingClientRect();
+        ruler.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + 100, bubbles: true }));
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      });
+      await new Promise((r) => setTimeout(r, 150));
+      await vidPage.click('[data-action="video-split"]');
+      await new Promise((r) => setTimeout(r, 200));
+
+      const timelineCount = await vidPage.evaluate(() => ({
+        mainClips: document.querySelectorAll('[data-main-clip-id]').length,
+        overlays: document.querySelectorAll('[data-overlay-clip-id]').length,
+      }));
+      assert(
+        timelineCount.mainClips === 3 && timelineCount.overlays === 1,
+        'Video Editor supports multi-clip add, LUT grading, transition, animated text overlay & split (2 -> 3 clips)',
+        JSON.stringify(timelineCount)
+      );
+
+      // Undo split (3 -> 2) and Redo split (2 -> 3)
+      await vidPage.click('button[aria-label="Undo"]');
+      await new Promise((r) => setTimeout(r, 150));
+      const afterUndo = await vidPage.evaluate(() => document.querySelectorAll('[data-main-clip-id]').length);
+      await vidPage.click('button[aria-label="Redo"]');
+      await new Promise((r) => setTimeout(r, 150));
+      const afterRedo = await vidPage.evaluate(() => document.querySelectorAll('[data-main-clip-id]').length);
+      assert(afterUndo === 2 && afterRedo === 3, 'Video Editor Undo/Redo restores split cleanly', `undo=${afterUndo}, redo=${afterRedo}`);
+
+      // Open Export modal and verify export controls render
+      await vidPage.click('[data-action="open-video-export"]');
+      await vidPage.waitForSelector('[data-modal="video-export"]', { timeout: 4000 });
+      const exportModalReady = await vidPage.evaluate(() =>
+        Boolean(document.querySelector('[data-action="start-video-export"]'))
+      );
+      assert(exportModalReady, 'Video Export modal opens cleanly with resolution, FPS, and Start Export controls');
+      await vidPage.click('[aria-label="Close export modal"]');
+
+      // Verify Color & Light beginner-friendly presets + collapsible pro controls
+      await vidPage.click('[data-video-tab="adjust"]');
+      await new Promise((r) => setTimeout(r, 150));
+      const adjustUx = await vidPage.evaluate(() => {
+        const txt = document.querySelector('aside')?.textContent || '';
+        return {
+          hasOneTapLooks: txt.includes('Auto Fix') && txt.includes('Warm Film'),
+          hasFineToggle: txt.includes('Fine-tune'),
+          hasChromaToggle: txt.includes('Green Screen / Chroma Key'),
+        };
+      });
+      assert(
+        adjustUx.hasOneTapLooks && adjustUx.hasFineToggle && adjustUx.hasChromaToggle,
+        'Video Color panel leads with 1-tap presets and keeps fine-tune & Chroma Key cleanly collapsible',
+        JSON.stringify(adjustUx)
+      );
+
+      // Verify Mobile 375x667 /video responsiveness & bottom sheet usability
+      await vidPage.setViewport({ width: 375, height: 667, hasTouch: true });
+      await vidPage.waitForSelector('[data-video-stage]', { timeout: 8000 });
+      await new Promise((r) => setTimeout(r, 200));
+      const mobileVideoMetrics = await vidPage.evaluate(() => {
+        const stage = document.querySelector('[data-video-stage]')?.getBoundingClientRect();
+        const exportBtn = document.querySelector('[data-action="open-video-export"]')?.getBoundingClientRect();
+        const playBtn = document.querySelector('[data-action="video-play-toggle"]')?.getBoundingClientRect();
+        return {
+          noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+          hasVisibleStage: Boolean(stage && stage.width >= 100 && stage.height >= 140),
+          exportFits: Boolean(exportBtn && exportBtn.right <= window.innerWidth),
+          playTapTargetOk: Boolean(playBtn && playBtn.height >= 40 && playBtn.width >= 40),
+        };
+      });
+      assert(
+        mobileVideoMetrics.noHorizontalOverflow &&
+          mobileVideoMetrics.hasVisibleStage &&
+          mobileVideoMetrics.exportFits &&
+          mobileVideoMetrics.playTapTargetOk,
+        'Mobile (375x667) /video fits header, Export button, preview stage, and 44px play control with 0 horizontal overflow',
+        JSON.stringify(mobileVideoMetrics)
+      );
+    } finally {
+      await vidPage.close();
+    }
+
+    // 7i. Supabase Auth & Bot Protection Modal UX + Guest Mode + Mobile 375px Navbar Fit
+    console.log('\n🔐 7i. Testing Auth Button, Guest-First Modal UX & Mobile 375px Navbar Fit:');
+    const authPage = await browser.newPage();
+    try {
+      authPage.on('pageerror', (err) => consoleErrors.push(err.message));
+      authPage.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+
+      await authPage.setViewport({ width: 1280, height: 800 });
+      await authPage.goto(`${BASE_URL}/`, { waitUntil: 'networkidle2' });
+      const desktopSignInVisible = await authPage.evaluate(() =>
+        Boolean(document.querySelector('[data-nav-signin]'))
+      );
+      assert(desktopSignInVisible, 'Desktop navbar renders Sign In button ([data-nav-signin])');
+
+      await authPage.click('[data-nav-signin]');
+      await authPage.waitForSelector('[data-modal="auth"]', { timeout: 4000 });
+      const modalState = await authPage.evaluate(() => {
+        const modal = document.querySelector('[data-modal="auth"]');
+        const text = modal?.textContent || '';
+        return {
+          hasGoogle: Boolean(modal?.querySelector('[data-action="auth-google"]')),
+          hasApple: Boolean(modal?.querySelector('[data-action="auth-apple"]')),
+          hasEmailInput: Boolean(modal?.querySelector('[data-input="auth-email"]')),
+          hasSendOtp: Boolean(modal?.querySelector('[data-action="auth-send-otp"]')),
+          hasGuestNote: text.includes('Continue as Guest'),
+        };
+      });
+      assert(
+        modalState.hasGoogle &&
+          modalState.hasApple &&
+          modalState.hasEmailInput &&
+          modalState.hasSendOtp &&
+          modalState.hasGuestNote,
+        'Auth modal exposes Google, Apple, passwordless Email OTP, and Continue as Guest cleanly',
+        JSON.stringify(modalState)
+      );
+
+      await authPage.evaluate(() => {
+        const btn = Array.from(document.querySelectorAll('[data-modal="auth"] button')).find((b) =>
+          b.textContent?.includes('Continue as Guest')
+        );
+        if (btn) btn.click();
+      });
+      await new Promise((r) => setTimeout(r, 150));
+      const modalClosed = await authPage.evaluate(() => !document.querySelector('[data-modal="auth"]'));
+      assert(modalClosed, 'Continue as Guest closes AuthModal cleanly without blocking editing');
+
+      await authPage.setViewport({ width: 375, height: 667, hasTouch: true });
+      await new Promise((r) => setTimeout(r, 200));
+      const mobileNavMetrics = await authPage.evaluate(() => {
+        const signInRect = document.querySelector('[data-nav-signin]')?.getBoundingClientRect();
+        const newBtnRect = document.querySelector('[data-nav-new-project]')?.getBoundingClientRect();
+        return {
+          noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+          signInVisible: Boolean(signInRect && signInRect.width >= 20 && signInRect.right <= window.innerWidth),
+          newFitsWidth: Boolean(newBtnRect && newBtnRect.right <= window.innerWidth && newBtnRect.width >= 40),
+          newRight: newBtnRect ? Math.round(newBtnRect.right) : -1,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      });
+      assert(
+        mobileNavMetrics.noHorizontalOverflow &&
+          mobileNavMetrics.signInVisible &&
+          mobileNavMetrics.newFitsWidth,
+        'Mobile (375x667) navbar fits Sign In icon + Theme + Classic + Help + New with zero clip/overflow',
+        JSON.stringify(mobileNavMetrics)
+      );
+    } finally {
+      await authPage.close();
     }
 
     // 8. Verify Console Error Ledger

@@ -1,0 +1,59 @@
+import React from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
+import { LogIn, User } from 'lucide-react';
+
+/**
+ * Compact navbar account button that stays zero-clip even on 375px mobile screens.
+ */
+export const AuthButton: React.FC = () => {
+  const { user, status, openAuthModal, openAccountSheet } = useAuth();
+  const { isDoomsday } = useTheme();
+
+  if (status === 'authenticated' && user) {
+    const avatarUrl =
+      typeof user.user_metadata?.avatar_url === 'string' && user.user_metadata.avatar_url.startsWith('https://')
+        ? user.user_metadata.avatar_url
+        : null;
+    const initial = (user.email || 'U').charAt(0).toUpperCase();
+
+    return (
+      <button
+        type="button"
+        data-nav-account
+        onClick={openAccountSheet}
+        title={user.email || 'Account'}
+        aria-label="Open account"
+        className={`w-8 h-8 rounded-full flex items-center justify-center border font-bold text-xs shrink-0 overflow-hidden transition-transform hover:scale-105 ${
+          isDoomsday
+            ? 'border-[#4ade80]/60 bg-[#152416] text-[#4ade80]'
+            : 'border-[#0492c2]/50 bg-[#0492c2]/15 text-[#0492c2]'
+        }`}
+      >
+        {avatarUrl ? (
+          <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+        ) : (
+          initial || <User className="w-3.5 h-3.5" />
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      data-nav-signin
+      onClick={() => openAuthModal()}
+      aria-label="Sign in"
+      title="Sign in to sync drafts"
+      className={`inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 ${
+        isDoomsday
+          ? 'text-[#a3aba2] hover:text-[#4ade80] hover:bg-[#152416]'
+          : 'text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+      }`}
+    >
+      <LogIn className="w-4 h-4" />
+      <span className="hidden lg:inline">Sign In</span>
+    </button>
+  );
+};

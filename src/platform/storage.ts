@@ -1,6 +1,10 @@
 const DB_NAME = 'horizon_studio_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 export const PROJECTS_STORE = 'projects';
+export const VIDEO_PROJECTS_STORE = 'video_projects';
+export const MEDIA_BLOBS_STORE = 'media_blobs';
+
+let cachedDbPromise: Promise<IDBDatabase | null> | null = null;
 
 /**
  * Safe synchronous key-value preference store (localStorage on web; @capacitor/preferences ready).
@@ -41,8 +45,11 @@ function openStudioDatabase(): Promise<IDBDatabase | null> {
   if (!isIndexedDbAvailable()) {
     return Promise.resolve(null);
   }
+  if (cachedDbPromise) {
+    return cachedDbPromise;
+  }
 
-  return new Promise((resolve) => {
+  cachedDbPromise = new Promise((resolve) => {
     try {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
@@ -50,14 +57,39 @@ function openStudioDatabase(): Promise<IDBDatabase | null> {
         if (!db.objectStoreNames.contains(PROJECTS_STORE)) {
           db.createObjectStore(PROJECTS_STORE, { keyPath: 'id' });
         }
+        if (!db.objectStoreNames.contains(VIDEO_PROJECTS_STORE)) {
+          db.createObjectStore(VIDEO_PROJECTS_STORE, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(MEDIA_BLOBS_STORE)) {
+          db.createObjectStore(MEDIA_BLOBS_STORE, { keyPath: 'id' });
+        }
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => resolve(null);
-      request.onblocked = () => resolve(null);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onclose = () => {
+          cachedDbPromise = null;
+        };
+        db.onversionchange = () => {
+          db.close();
+          cachedDbPromise = null;
+        };
+        resolve(db);
+      };
+      request.onerror = () => {
+        cachedDbPromise = null;
+        resolve(null);
+      };
+      request.onblocked = () => {
+        cachedDbPromise = null;
+        resolve(null);
+      };
     } catch {
+      cachedDbPromise = null;
       resolve(null);
     }
   });
+
+  return cachedDbPromise;
 }
 
 export async function readAllFromDb<T>(storeName: string): Promise<T[] | null> {
@@ -71,9 +103,8 @@ export async function readAllFromDb<T>(storeName: string): Promise<T[] | null> {
       const req = store.getAll();
       req.onsuccess = () => resolve(Array.isArray(req.result) ? (req.result as T[]) : []);
       req.onerror = () => resolve(null);
-      tx.oncomplete = () => db.close();
     } catch {
-      db.close();
+      cachedDbPromise = null;
       resolve(null);
     }
   });
@@ -90,9 +121,8 @@ export async function readOneFromDb<T>(storeName: string, key: string): Promise<
       const req = store.get(key);
       req.onsuccess = () => resolve((req.result as T) || null);
       req.onerror = () => resolve(null);
-      tx.oncomplete = () => db.close();
     } catch {
-      db.close();
+      cachedDbPromise = null;
       resolve(null);
     }
   });
@@ -107,16 +137,10 @@ export async function putInDb<T>(storeName: string, value: T): Promise<boolean> 
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
       store.put(value);
-      tx.oncomplete = () => {
-        db.close();
-        resolve(true);
-      };
-      tx.onerror = () => {
-        db.close();
-        resolve(false);
-      };
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
     } catch {
-      db.close();
+      cachedDbPromise = null;
       resolve(false);
     }
   });
@@ -131,17 +155,32 @@ export async function deleteFromDb(storeName: string, key: string): Promise<bool
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
       store.delete(key);
-      tx.oncomplete = () => {
-        db.close();
-        resolve(true);
-      };
-      tx.onerror = () => {
-        db.close();
-        resolve(false);
-      };
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
     } catch {
-      db.close();
+      cachedDbPromise = null;
       resolve(false);
     }
   });
+}
+
+export interface StoredMediaBlob {
+  id: string;
+  blob: Blob;
+  mimeType: string;
+  updatedAt: number;
+}
+
+export async function putMediaBlobInDb(id: string, blob: Blob, mimeType: string): Promise<boolean> {
+  const record: StoredMediaBlob = { id, blob, mimeType, updatedAt: Date.now() };
+  return putInDb(MEDIA_BLOBS_STORE, record);
+}
+
+export async function readMediaBlobFromDb(id: string): Promise<Blob | null> {
+  const record = await readOneFromDb<StoredMediaBlob>(MEDIA_BLOBS_STORE, id);
+  return record?.blob || null;
+}
+
+export async function deleteMediaBlobFromDb(id: string): Promise<boolean> {
+  return deleteFromDb(MEDIA_BLOBS_STORE, id);
 }

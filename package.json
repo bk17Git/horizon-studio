@@ -12,8 +12,10 @@
     "test": "tsx tests/unit_audit.ts && node tests/e2e_browser_audit.cjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
     "jszip": "^3.10.1",
     "lucide-react": "^1.16.0",
+    "mp4-muxer": "^5.2.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.4"

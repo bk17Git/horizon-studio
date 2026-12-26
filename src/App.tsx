@@ -2,6 +2,9 @@ import React, { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { TemplatesPage } from './pages/TemplatesPage';
+import { AuthCallbackPage } from './pages/AuthCallbackPage';
+import { AuthModal } from './components/Auth/AuthModal';
+import { AccountSheet } from './components/Auth/AccountSheet';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from './utils/validation';
 import { initAnalytics, trackPageView } from './utils/analytics';
 import { HorizonLogo } from './components/Branding/HorizonLogo';
@@ -16,22 +19,30 @@ function AnalyticsTracker() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
     const isEditor = location.pathname.startsWith('/editor');
+    const isVideo = location.pathname.startsWith('/video');
     const isTemplates = location.pathname.startsWith('/templates');
-    document.title = isEditor
-      ? 'Editor | Horizon Studio by LightWayCo'
-      : isTemplates
-        ? 'Templates | Horizon Studio by LightWayCo'
-        : 'Horizon Studio | Free Carousel, Collage & Photo Editor | LightWayCo';
+    const isAuthCallback = location.pathname.startsWith('/auth/callback');
+    document.title = isAuthCallback
+      ? 'Signing in | Horizon Studio by LightWayCo'
+      : isVideo
+        ? 'Video Editor | Horizon Studio by LightWayCo'
+        : isEditor
+          ? 'Editor | Horizon Studio by LightWayCo'
+          : isTemplates
+            ? 'Templates | Horizon Studio by LightWayCo'
+            : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
 
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
       canonical.setAttribute(
         'href',
-        isEditor
-          ? 'https://horizon.lightwayco.space/editor'
-          : isTemplates
-            ? 'https://horizon.lightwayco.space/templates'
-            : 'https://horizon.lightwayco.space/'
+        isVideo
+          ? 'https://horizon.lightwayco.space/video'
+          : isEditor
+            ? 'https://horizon.lightwayco.space/editor'
+            : isTemplates
+              ? 'https://horizon.lightwayco.space/templates'
+              : 'https://horizon.lightwayco.space/'
       );
     }
   }, [location.pathname]);
@@ -43,8 +54,22 @@ function AnalyticsTracker() {
   return null;
 }
 
-// Lazy-load only the heavy canvas editor workspace
+// Lazy-load only the heavy canvas & video editor workspaces
 const EditorPageLazy = lazy(() => import('./pages/EditorPage').then(m => ({ default: m.EditorPage })));
+const VideoEditorPageLazy = lazy(() => import('./pages/VideoEditorPage').then(m => ({ default: m.VideoEditorPage })));
+
+function VideoRoute() {
+  const params = new URLSearchParams(window.location.search);
+  const ratio = sanitizeAspectRatio(params.get('ratio'), '9:16');
+  const rawProjectId = params.get('projectId');
+  const projectId = rawProjectId && /^[a-zA-Z0-9_-]{1,64}$/.test(rawProjectId) ? rawProjectId : null;
+
+  return (
+    <Suspense fallback={<EditorLoadingScreen label="Loading Video Studio..." />}>
+      <VideoEditorPageLazy initialRatio={ratio} projectId={projectId} />
+    </Suspense>
+  );
+}
 
 function EditorRoute() {
   const params = new URLSearchParams(window.location.search);
@@ -63,12 +88,12 @@ function EditorRoute() {
   );
 }
 
-function EditorLoadingScreen() {
+function EditorLoadingScreen({ label = 'Loading Horizon Studio...' }: { label?: string }) {
   return (
     <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#f8fafc] gap-4">
       <HorizonLogo size="lg" className="animate-pulse" />
       <div className="flex flex-col items-center gap-1">
-        <p className="text-sm font-bold text-slate-700">Loading Horizon Studio...</p>
+        <p className="text-sm font-bold text-slate-700">{label}</p>
         <p className="text-xs text-slate-400">Preparing your canvas</p>
       </div>
       <div className="w-32 h-1 bg-slate-200 rounded-full overflow-hidden">
@@ -86,8 +111,12 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/editor" element={<EditorRoute />} />
+        <Route path="/video" element={<VideoRoute />} />
+        <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <AuthModal />
+      <AccountSheet />
     </>
   );
 }
