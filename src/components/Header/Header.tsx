@@ -290,17 +290,17 @@ export const Header: React.FC<HeaderProps> = ({
             {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
           </button>
 
-          {/* Instagram Swipe Preview Button (carousel mode only) */}
-          {!metrics.isDirectPhoto && (
-            <button
-              onClick={onOpenPreview}
-              title="Preview Carousel"
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors shrink-0"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-scrl-primary" />
-              <span className="hidden sm:inline">Preview</span>
-            </button>
-          )}
+          {/* Social Media Preview Button (works for Direct Photo, Single & Carousel!) */}
+          <button
+            type="button"
+            data-action="open-social-preview"
+            onClick={onOpenPreview}
+            title="Preview on Instagram, TikTok, YouTube & X"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors shrink-0"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-scrl-primary" />
+            <span className="hidden sm:inline">Preview</span>
+          </button>
 
           {/* Export Button */}
           <button

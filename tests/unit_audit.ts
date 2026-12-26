@@ -966,6 +966,21 @@ assert(
   'Unified AppShellNav (mobile bottom bar + desktop top bar) and dual Photo/Video NewProjectModal render cleanly'
 );
 
+const socialPreviewSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Modals/SocialPreviewModal.tsx'), 'utf8');
+const editorPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/EditorPage.tsx'), 'utf8');
+const videoEditorPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/VideoEditorPage.tsx'), 'utf8');
+const headerSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Header/Header.tsx'), 'utf8');
+assert(
+  socialPreviewSrc.includes("'instagram'") &&
+    socialPreviewSrc.includes("'tiktok'") &&
+    socialPreviewSrc.includes("'youtube'") &&
+    socialPreviewSrc.includes("'x'") &&
+    editorPageSrc.includes('SocialPreviewModal') &&
+    videoEditorPageSrc.includes('SocialPreviewModal') &&
+    headerSrc.includes('data-action="open-social-preview"'),
+  'SocialPreviewModal supports Instagram, TikTok, YouTube, and X across both Photo/Direct/Carousel and Video editors'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

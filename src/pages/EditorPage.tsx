@@ -36,7 +36,7 @@ import { FramesPanel } from '../components/Sidebar/FramesPanel';
 import { ShapesPanel } from '../components/Sidebar/ShapesPanel';
 import { LayersPanel } from '../components/Sidebar/LayersPanel';
 import { TemplatesPanel } from '../components/Sidebar/TemplatesPanel';
-import { SwipePreviewModal } from '../components/Modals/SwipePreviewModal';
+import { SocialPreviewModal } from '../components/Modals/SocialPreviewModal';
 import { ExportModal } from '../components/Modals/ExportModal';
 import { CropModal } from '../components/Modals/CropModal';
 import { TutorialModal } from '../components/Modals/TutorialModal';
@@ -1074,9 +1074,9 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         })}
       </div>
 
-      {/* Swipe Preview Modal (Instagram Carousel Simulator) */}
+      {/* Social Media Preview Modal (Instagram, TikTok, YouTube & X) */}
       {showPreviewModal && (
-        <SwipePreviewModal project={project} onClose={() => setShowPreviewModal(false)} />
+        <SocialPreviewModal kind="photo" project={project} onClose={() => setShowPreviewModal(false)} />
       )}
 
       {/* Export Sliced Carousel Modal */}

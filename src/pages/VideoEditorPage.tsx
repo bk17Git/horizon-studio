@@ -48,6 +48,7 @@ import {
   TimelineSelection,
 } from '../components/Video/ThreeTrackTimeline';
 import { VideoExportModal } from '../components/Video/VideoExportModal';
+import { SocialPreviewModal } from '../components/Modals/SocialPreviewModal';
 import { VideoToolPanels, VideoToolTab } from '../components/Video/VideoToolPanels';
 import {
   ArrowLeft,
@@ -60,6 +61,7 @@ import {
   SkipForward,
   Volume2,
   VolumeX,
+  Smartphone,
   Film,
   Sparkles,
   Sliders,
@@ -120,6 +122,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [selection, setSelection] = useState<TimelineSelection>(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [showSocialPreview, setShowSocialPreview] = useState(false);
   const [safeZoneVisible, setSafeZoneVisible] = useState(false);
   const [saveLabel, setSaveLabel] = useState<string>('Ready');
   const [toast, setToast] = useState<string | null>(null);
@@ -968,7 +971,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             value={project.title}
             onChange={(e) => dispatch({ type: 'SET_TITLE', title: e.target.value }, { coalesceKey: 'title' })}
             onBlur={() => setHistory((h) => clearHistoryCoalesce(h))}
-            className="bg-transparent text-xs sm:text-sm font-extrabold text-white border border-transparent hover:border-slate-700 focus:border-[#0492c2] rounded-lg px-1.5 py-1 focus:outline-none min-w-0 w-24 sm:w-44 truncate"
+            className="bg-transparent text-xs sm:text-sm font-extrabold text-white border border-transparent hover:border-slate-700 focus:border-[#0492c2] rounded-lg px-1.5 py-1 focus:outline-none min-w-0 w-20 sm:w-44 truncate"
           />
           <span className="hidden lg:inline text-[10px] font-medium text-slate-500 whitespace-nowrap">
             {saveLabel}
@@ -1030,6 +1033,22 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
           >
             <Camera className="w-3.5 h-3.5" />
             <span>Frame</span>
+          </button>
+
+          <button
+            type="button"
+            data-action="open-video-social-preview"
+            disabled={project.timeline.main.length === 0}
+            onClick={() => {
+              setIsPlaying(false);
+              setShowSocialPreview(true);
+            }}
+            title="Preview on Instagram Reels, TikTok, YouTube & X"
+            aria-label="Social Media Preview"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-700 hover:border-slate-500 text-xs font-bold text-slate-200 disabled:opacity-35 shrink-0"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-[#38bdf8]" />
+            <span className="hidden sm:inline">Preview</span>
           </button>
 
           <button
@@ -1390,6 +1409,16 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
           project={project}
           objectUrls={objectUrls}
           onClose={() => setShowExportModal(false)}
+        />
+      )}
+
+      {/* Social Media Preview Modal */}
+      {showSocialPreview && (
+        <SocialPreviewModal
+          kind="video"
+          project={project}
+          objectUrls={objectUrls}
+          onClose={() => setShowSocialPreview(false)}
         />
       )}
     </div>
