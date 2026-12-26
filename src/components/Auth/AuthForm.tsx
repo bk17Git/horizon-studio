@@ -130,7 +130,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     setLastFailedCode(null);
     setStep('otp');
     setCooldownSec(60);
-    setInfoMsg(`We sent a 6-digit code to ${email.trim()}.`);
+    setInfoMsg(`We sent an 8-digit code to ${email.trim()}.`);
   };
 
   const runVerifyOtp = useCallback(
@@ -157,7 +157,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
 
       if (!res.ok) {
         setOtpPhase('error');
-        const formatted = `${normalized.slice(0, 3)}-${normalized.slice(3, 6)}`;
+        const formatted = `${normalized.slice(0, 4)}-${normalized.slice(4, 8)}`;
         setLastFailedCode(formatted);
         setErrorMsg(res.error || 'Incorrect or expired code.');
         // Keep the wrong code readable briefly, then reset to dots so the user can retry cleanly
@@ -181,7 +181,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
   const handleVerifySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidOtpCode(otp)) {
-      setErrorMsg('Enter the 6-digit code from your email.');
+      setErrorMsg('Enter the 8-digit code from your email.');
       return;
     }
     void runVerifyOtp(otp);
@@ -191,7 +191,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     if (otpPhase === 'checking' || otpPhase === 'verified') return;
     try {
       const clip = await navigator.clipboard.readText();
-      const digits = normalizeOtpCode(clip).slice(0, 6);
+      const digits = normalizeOtpCode(clip).slice(0, 8);
       if (digits.length > 0) {
         setOtpPhase('idle');
         setErrorMsg(null);
@@ -252,7 +252,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
           {step === 'verified'
             ? "You're signed in to Horizon Studio. Your files stay on this device."
             : step === 'otp'
-              ? `Enter the 6-digit code we sent to ${email.trim()}.`
+              ? `Enter the 8-digit code we sent to ${email.trim()}.`
               : 'Sign in is required to use Horizon Studio. Your photos, videos, and drafts stay only on your device—nothing is uploaded to our cloud.'}
         </p>
       </div>
@@ -384,7 +384,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
               disabled={loading || !isConfigured || (isTurnstileConfigured && !captchaToken)}
               className={`w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition-all disabled:opacity-50 ${accentBtn}`}
             >
-              {loading ? 'Sending code...' : 'Send 6-Digit Sign-In Code'}
+              {loading ? 'Sending code...' : 'Send 8-Digit Sign-In Code'}
             </button>
           </form>
         </div>
@@ -439,7 +439,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
             ) : step === 'verified' ? (
               <span className="text-emerald-500 font-semibold">Code verified</span>
             ) : (
-              <span className="text-slate-400">Type or paste your 6-digit code</span>
+              <span className="text-slate-400">Type or paste your 8-digit code</span>
             )}
           </div>
 

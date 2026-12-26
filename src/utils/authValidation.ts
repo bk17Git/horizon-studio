@@ -1,5 +1,5 @@
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const OTP_RE = /^\d{6,8}$/;
+const OTP_RE = /^\d{8}$/;
 const SITE_KEY_RE = /^[a-zA-Z0-9_-]{8,128}$/;
 
 /**

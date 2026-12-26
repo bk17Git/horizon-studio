@@ -916,12 +916,12 @@ assert(
   isValidEmail('creator@lightwayco.space') &&
     !isValidEmail('not-an-email') &&
     !isValidEmail('a@b') &&
-    normalizeOtpCode('123 456') === '123456' &&
-    isValidOtpCode('123-456') &&
-    !isValidOtpCode('12345') &&
+    normalizeOtpCode('1169 2235') === '11692235' &&
+    isValidOtpCode('1169-2235') &&
+    !isValidOtpCode('123456') &&
     isHoneypotTriggered('https://spam.bot') &&
     !isHoneypotTriggered('   '),
-  'Email, 6-digit OTP normalization/validation, and honeypot bot guard behave accurately'
+  'Email, 8-digit OTP normalization/validation, and honeypot bot guard behave accurately'
 );
 
 const unconfiguredAuth = getAuthConfig();
@@ -964,12 +964,13 @@ assert(
 const otpInputSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AnimatedOtpInput.tsx'), 'utf8');
 assert(
   otpInputSrc.includes('autoComplete="one-time-code"') &&
+    otpInputSrc.includes('maxLength={8}') &&
     otpInputSrc.includes('otp-fold-left') &&
     otpInputSrc.includes('otp-fold-right') &&
     otpInputSrc.includes('otp-spring-windup') &&
     otpInputSrc.includes('otp-bang-pop') &&
     authFormSrc.includes('AnimatedOtpInput'),
-  'AnimatedOtpInput implements 3-3 split capsule OTP with spring checking, red "!" error, fold-into-checkmark, and real autofill input'
+  'AnimatedOtpInput implements 4-4 split capsule 8-digit OTP with spring checking, red "!" error, fold-into-checkmark, and real autofill input'
 );
 
 console.log('\n----------------------------------------------------');

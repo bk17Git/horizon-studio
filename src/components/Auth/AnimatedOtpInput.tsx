@@ -13,7 +13,7 @@ interface AnimatedOtpInputProps {
 }
 
 /**
- * Apple-style 3–3 split capsule OTP input with spring wind-up checking state,
+ * Apple-style 4–4 split capsule 8-digit OTP input with spring wind-up checking state,
  * seam-opening red "!" error state, and fold-into-checkmark verified state.
  * Backed by a real transparent <input> for native paste, keyboard, and SMS/email autofill.
  */
@@ -42,7 +42,7 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
     }
     prevLenRef.current = value.length;
 
-    if (value.length === 6 && prevLen < 6 && phase === 'idle' && onComplete) {
+    if (value.length === 8 && prevLen < 8 && phase === 'idle' && onComplete) {
       onComplete(value);
     }
   }, [value, phase, onComplete]);
@@ -53,17 +53,17 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
     };
   }, []);
 
-  const leftDigits = [value[0] || '', value[1] || '', value[2] || ''];
-  const rightDigits = [value[3] || '', value[4] || '', value[5] || ''];
-  const leftFull = value.length >= 3;
-  const rightFull = value.length === 6;
-  const activeIdx = Math.min(value.length, 5);
+  const leftDigits = [value[0] || '', value[1] || '', value[2] || '', value[3] || ''];
+  const rightDigits = [value[4] || '', value[5] || '', value[6] || '', value[7] || ''];
+  const leftFull = value.length >= 4;
+  const rightFull = value.length === 8;
+  const activeIdx = Math.min(value.length, 7);
   const joined = phase === 'checking' || phase === 'verified';
   const showFold = phase === 'verified';
 
   const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (disabled || phase === 'checking' || phase === 'verified') return;
-    const next = normalizeOtpCode(e.target.value).slice(0, 6);
+    const next = normalizeOtpCode(e.target.value).slice(0, 8);
     onChange(next);
   };
 
@@ -75,13 +75,13 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
     return (
       <span
         key={globalIdx}
-        className={`relative flex h-10 w-8 sm:h-11 sm:w-9 items-center justify-center text-lg sm:text-xl font-bold font-mono select-none transition-all duration-300 ${
+        className={`relative flex h-9 w-6 sm:h-10 sm:w-8 items-center justify-center text-base sm:text-lg font-bold font-mono select-none transition-all duration-300 ${
           showFold ? 'otp-digit-pour' : ''
         }`}
         style={
           showFold
             ? {
-                transitionDelay: `${Math.abs(globalIdx - 2.5) * 28}ms`,
+                transitionDelay: `${Math.abs(globalIdx - 3.5) * 22}ms`,
               }
             : undefined
         }
@@ -89,14 +89,14 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
         {/* Active empty slot elevated circular cursor cap */}
         {isActive && (
           <span
-            className={`absolute inset-0 m-auto h-9 w-9 rounded-full border shadow-sm transition-transform duration-150 ${
+            className={`absolute inset-0 m-auto h-7 w-7 sm:h-8 sm:w-8 rounded-full border shadow-sm transition-transform duration-150 ${
               isDoomsday
                 ? 'bg-[#122014] border-[#4ade80]/55'
                 : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-500'
             }`}
           >
             <span
-              className={`absolute left-1/2 top-1/2 h-4 w-[1.5px] -translate-x-1/2 -translate-y-1/2 rounded-full otp-caret-blink ${
+              className={`absolute left-1/2 top-1/2 h-3.5 w-[1.5px] -translate-x-1/2 -translate-y-1/2 rounded-full otp-caret-blink ${
                 isDoomsday ? 'bg-[#4ade80]' : 'bg-slate-900 dark:bg-white'
               }`}
             />
@@ -106,7 +106,7 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
         {/* Pop bubble on newly entered digit before half snaps solid */}
         {justPopped && !halfFull && (
           <span
-            className={`absolute inset-0 m-auto h-9 w-9 rounded-full otp-digit-pop-bg ${
+            className={`absolute inset-0 m-auto h-7 w-7 sm:h-8 sm:w-8 rounded-full otp-digit-pop-bg ${
               isDoomsday ? 'bg-[#4ade80]' : 'bg-slate-950 dark:bg-white'
             }`}
           />
@@ -168,7 +168,7 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
     <div
       data-otp-phase={phase}
       onClick={() => inputRef.current?.focus()}
-      className="relative mx-auto flex h-28 w-full max-w-[330px] items-center justify-center cursor-text"
+      className="relative mx-auto flex h-28 w-full max-w-[360px] items-center justify-center cursor-text"
     >
       {/* Real accessible input for keyboard, paste, backspace, and iOS/Android autofill */}
       <input
@@ -178,9 +178,9 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
         type="text"
         inputMode="numeric"
         autoComplete="one-time-code"
-        maxLength={6}
+        maxLength={8}
         disabled={disabled || phase === 'checking' || phase === 'verified'}
-        aria-label="6-digit verification code"
+        aria-label="8-digit verification code"
         value={value}
         onChange={handleInput}
         onFocus={() => setIsFocused(true)}
@@ -223,12 +223,12 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
               : ''
         }`}
       >
-        {/* Left 3-digit half (hinges at right-center during verified fold) */}
+        {/* Left 4-digit half (hinges at right-center during verified fold) */}
         <div
-          className={`flex items-center px-2.5 sm:px-3 py-1 rounded-full border transition-all ${pillClass(
+          className={`flex items-center gap-0.5 px-2 sm:px-2.5 py-1 rounded-full border transition-all ${pillClass(
             leftFull
           )} ${
-            joined ? 'rounded-r-none border-r-0 pr-2' : ''
+            joined ? 'rounded-r-none border-r-0 pr-1.5' : ''
           } ${
             showFold
               ? 'otp-fold-left'
@@ -242,7 +242,7 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
         {/* Center Seam Pivot: Dash (idle) -> Dot (checking) -> Red "!" (error) -> Green Elbow (verified) */}
         <div
           className={`relative flex items-center justify-center transition-all duration-300 ${
-            joined ? 'w-3 -mx-[2px] z-20' : phase === 'error' ? 'w-7' : 'w-5'
+            joined ? 'w-2.5 -mx-[2px] z-20' : phase === 'error' ? 'w-6' : 'w-4 sm:w-5'
           } ${showFold ? 'otp-pivot-fade' : ''}`}
           aria-hidden="true"
         >
@@ -256,7 +256,7 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
             <span className="h-3 w-3 rounded-full bg-emerald-500 shadow-[0_0_16px_rgba(34,197,94,0.85)]" />
           ) : (
             <span
-              className={`h-[2px] w-2.5 rounded-full transition-colors ${
+              className={`h-[2px] w-2 rounded-full transition-colors ${
                 value.length > 0
                   ? isDoomsday
                     ? 'bg-[#4ade80]/70'
@@ -267,12 +267,12 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
           )}
         </div>
 
-        {/* Right 3-digit half (hinges at left-center during verified fold) */}
+        {/* Right 4-digit half (hinges at left-center during verified fold) */}
         <div
-          className={`flex items-center px-2.5 sm:px-3 py-1 rounded-full border transition-all ${pillClass(
+          className={`flex items-center gap-0.5 px-2 sm:px-2.5 py-1 rounded-full border transition-all ${pillClass(
             rightFull
           )} ${
-            joined ? 'rounded-l-none border-l-0 pl-2' : ''
+            joined ? 'rounded-l-none border-l-0 pl-1.5' : ''
           } ${
             showFold
               ? 'otp-fold-right'
@@ -280,7 +280,7 @@ export const AnimatedOtpInput: React.FC<AnimatedOtpInputProps> = ({
           }`}
           style={{ transformOrigin: 'left center' }}
         >
-          {rightDigits.map((ch, idx) => renderSlot(ch, idx + 3, rightFull))}
+          {rightDigits.map((ch, idx) => renderSlot(ch, idx + 4, rightFull))}
         </div>
       </div>
     </div>
