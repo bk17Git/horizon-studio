@@ -1731,11 +1731,11 @@ function assert(condition, testName, detail) {
       });
       assert(
         modalState.hasGoogle &&
-          modalState.hasApple &&
+          !modalState.hasApple &&
           modalState.hasEmailInput &&
           modalState.hasSendOtp &&
           modalState.hasGuestNote,
-        'Auth modal exposes Google, Apple, passwordless Email OTP, and Continue as Guest cleanly',
+        'Auth modal exposes Google, passwordless Email OTP, and Continue as Guest cleanly (Apple hidden until iOS launch)',
         JSON.stringify(modalState)
       );
 

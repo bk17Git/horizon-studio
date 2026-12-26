@@ -12,6 +12,8 @@ import { TurnstileWidget, TurnstileWidgetHandle } from './TurnstileWidget';
 import { X, Mail, ShieldCheck, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 
 const EMAIL_DRAFT_KEY = 'horizon_auth_email_draft_v1';
+// Flip to true once Apple Developer Services ID & .p8 key are configured in Supabase (iOS launch).
+const APPLE_AUTH_ENABLED = false;
 
 export const AuthModal: React.FC = () => {
   const {
@@ -225,22 +227,24 @@ export const AuthModal: React.FC = () => {
                 Continue with Google
               </button>
 
-              <button
-                type="button"
-                data-action="auth-apple"
-                disabled={loading || !isConfigured}
-                onClick={() => handleOAuth('apple')}
-                className={`w-full py-3 px-4 rounded-2xl border font-bold text-sm flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 ${
-                  isDoomsday
-                    ? 'border-[#585855]/60 bg-[#0d130e] hover:border-[#4ade80] text-[#DBD8CC]'
-                    : 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800 dark:border-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100'
-                }`}
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M16.36 12.68c.02 2.25 1.98 3 2 3.01-.02.05-.31 1.08-1.03 2.13-.62.91-1.26 1.82-2.28 1.84-1 .02-1.32-.59-2.46-.59s-1.5.57-2.45.61c-.98.04-1.73-.98-2.35-1.88-1.28-1.85-2.26-5.22-.95-7.5.65-1.13 1.82-1.85 3.08-1.87.96-.02 1.87.65 2.46.65.58 0 1.68-.8 2.83-.68.48.02 1.84.19 2.71 1.46-.07.04-1.62.95-1.56 2.82zM14.5 6.84c.52-.63.87-1.5.77-2.38-.75.03-1.66.5-2.2 1.13-.48.55-.9 1.44-.79 2.3.84.06 1.7-.42 2.22-1.05z" />
-                </svg>
-                Continue with Apple
-              </button>
+              {APPLE_AUTH_ENABLED && (
+                <button
+                  type="button"
+                  data-action="auth-apple"
+                  disabled={loading || !isConfigured}
+                  onClick={() => handleOAuth('apple')}
+                  className={`w-full py-3 px-4 rounded-2xl border font-bold text-sm flex items-center justify-center gap-2.5 transition-all disabled:opacity-50 ${
+                    isDoomsday
+                      ? 'border-[#585855]/60 bg-[#0d130e] hover:border-[#4ade80] text-[#DBD8CC]'
+                      : 'border-slate-900 bg-slate-900 text-white hover:bg-slate-800 dark:border-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100'
+                  }`}
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16.36 12.68c.02 2.25 1.98 3 2 3.01-.02.05-.31 1.08-1.03 2.13-.62.91-1.26 1.82-2.28 1.84-1 .02-1.32-.59-2.46-.59s-1.5.57-2.45.61c-.98.04-1.73-.98-2.35-1.88-1.28-1.85-2.26-5.22-.95-7.5.65-1.13 1.82-1.85 3.08-1.87.96-.02 1.87.65 2.46.65.58 0 1.68-.8 2.83-.68.48.02 1.84.19 2.71 1.46-.07.04-1.62.95-1.56 2.82zM14.5 6.84c.52-.63.87-1.5.77-2.38-.75.03-1.66.5-2.2 1.13-.48.55-.9 1.44-.79 2.3.84.06 1.7-.42 2.22-1.05z" />
+                  </svg>
+                  Continue with Apple
+                </button>
+              )}
             </div>
 
             <div className="relative flex items-center justify-center py-1">
