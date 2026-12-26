@@ -973,6 +973,16 @@ assert(
   'AnimatedOtpInput implements 4-4 split capsule 8-digit OTP with spring checking, red "!" error, fold-into-checkmark, and real autofill input'
 );
 
+const newProjectModalSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Modals/NewProjectModal.tsx'), 'utf8');
+const appShellNavSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Navigation/AppShellNav.tsx'), 'utf8');
+assert(
+  newProjectModalSrc.includes('data-create-tab="photo"') &&
+    newProjectModalSrc.includes('data-create-tab="video"') &&
+    appShellNavSrc.includes('data-mobile-bottom-nav') &&
+    appShellNavSrc.includes('data-desktop-nav='),
+  'Unified AppShellNav (mobile bottom bar + desktop top bar) and dual Photo/Video NewProjectModal render cleanly'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

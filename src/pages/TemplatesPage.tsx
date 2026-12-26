@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, LayoutTemplate, Plus, Search, X } from 'lucide-react';
+import { LayoutTemplate, Search, X } from 'lucide-react';
 import {
   TEMPLATES_CATALOG,
   TemplateCategory,
   TemplateCatalogItem,
 } from '../data/templatePresets';
 import { TemplateCard } from '../components/Templates/TemplateCard';
-import { HorizonLogo } from '../components/Branding/HorizonLogo';
-import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle';
-import { LookSwitcher } from '../components/ThemeToggle/LookSwitcher';
+import { AppShellNav } from '../components/Navigation/AppShellNav';
+import { NewProjectModal } from '../components/Modals/NewProjectModal';
 import { useTheme } from '../context/ThemeContext';
 import { trackEvent } from '../utils/analytics';
+import { readNewProjectDraftPrefs } from '../utils/storage';
+import { AspectRatioType } from '../types/scrl';
 
 const ALL_CATEGORIES: ('All' | TemplateCategory)[] = [
   'All',
@@ -43,6 +44,11 @@ export const TemplatesPage: React.FC = () => {
     validInitialCat || 'All'
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const prefs = readNewProjectDraftPrefs();
+  const [selectedRatio, setSelectedRatio] = useState<AspectRatioType>(prefs.aspectRatio);
+  const [slideCount, setSlideCount] = useState(prefs.slideCount);
+  const [bgColor, setBgColor] = useState(prefs.backgroundColor);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -99,55 +105,13 @@ export const TemplatesPage: React.FC = () => {
           : 'bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100'
         }`}
     >
-      {/* Top Bar */}
-      <nav
-        aria-label="Templates navigation"
-        className={`sticky top-0 z-50 backdrop-blur-lg border-b transition-colors ${isDoomsday
-            ? 'bg-[#050606]/92 border-[#585855]/35'
-            : 'bg-white/90 dark:bg-[#0b0f19]/90 border-slate-100 dark:border-slate-800'
-          }`}
-      >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className={`inline-flex items-center gap-1 px-2 sm:px-3 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm font-bold transition-colors shrink-0 ${isDoomsday
-                  ? 'text-[#DBD8CC] hover:bg-[#152416] hover:text-[#4ade80]'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden min-[380px]:inline">Home</span>
-            </button>
-            <div className={`flex items-center gap-2 border-l pl-2 sm:pl-3 min-w-0 ${isDoomsday ? 'border-[#585855]/35' : 'border-slate-200 dark:border-slate-800'}`}>
-              <HorizonLogo size="sm" className="hidden sm:inline-flex" />
-              <span className="text-xs sm:text-sm font-extrabold tracking-tight truncate">
-                <span className="sm:hidden">Templates</span>
-                <span className="hidden sm:inline">Templates Library</span>
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <LookSwitcher compact />
-            <ThemeToggle />
-            <button
-              type="button"
-              onClick={() => navigate('/editor')}
-              className={`horizon-cta-shine inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] ${isDoomsday ? 'bg-[#1D761C] hover:bg-[#155e14]' : 'bg-[#0492c2] hover:bg-[#037ea8]'
-                }`}
-            >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Blank Canvas</span>
-              <span className="sm:hidden">New</span>
-            </button>
-          </div>
-        </div>
-      </nav>
+      <AppShellNav
+        activeTab="templates"
+        onOpenCreate={() => setShowCreateModal(true)}
+      />
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-28 md:pb-14">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="horizon-stagger" style={{ animationDelay: '30ms' }}>
             <div
@@ -300,6 +264,19 @@ export const TemplatesPage: React.FC = () => {
           </div>
         )}
       </main>
+
+      {showCreateModal && (
+        <NewProjectModal
+          selectedRatio={selectedRatio}
+          setSelectedRatio={setSelectedRatio}
+          slideCount={slideCount}
+          setSlideCount={setSlideCount}
+          bgColor={bgColor}
+          setBgColor={setBgColor}
+          isDoomsday={isDoomsday}
+          onClose={() => setShowCreateModal(false)}
+        />
+      )}
     </div>
   );
 };
