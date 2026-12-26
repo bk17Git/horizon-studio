@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { loadSavedProjects } from '../../utils/storage';
 import { loadSavedVideoProjects } from '../../utils/videoStorage';
+import { setPref } from '../../platform/storage';
+import { ONBOARDING_SEEN_KEY } from '../../pages/OnboardingPage';
 import { X, HardDrive, LogOut, Trash2, AlertCircle, User } from 'lucide-react';
 
 export const AccountSheet: React.FC = () => {
+  const navigate = useNavigate();
   const {
     user,
     showAccountSheet,
@@ -125,7 +128,11 @@ export const AccountSheet: React.FC = () => {
         <div className="space-y-2.5">
           <button
             type="button"
-            onClick={() => void signOut()}
+            onClick={async () => {
+              setPref(ONBOARDING_SEEN_KEY, '1');
+              await signOut();
+              navigate('/login', { replace: true });
+            }}
             className="w-full py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-2 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <LogOut className="w-3.5 h-3.5" />

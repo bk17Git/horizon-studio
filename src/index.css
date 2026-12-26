@@ -730,11 +730,74 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 0 42px rgba(74, 222, 128, 0.35) !important;
 }
 
+/* Onboarding & Login Showcase Motion (baseline — ready for custom animation tuning) */
+@keyframes horizon-wave-bar {
+  0%, 100% {
+    transform: scaleY(0.72);
+  }
+  50% {
+    transform: scaleY(1.12);
+  }
+}
+
+@keyframes horizon-tilt-float {
+  0%, 100% {
+    transform: rotate(-8deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-8deg) translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes horizon-tilt-float-reverse {
+  0%, 100% {
+    transform: rotate(-8deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-8deg) translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes horizon-glow-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.horizon-wave-bar {
+  transform-origin: center;
+  animation: horizon-wave-bar 1.8s ease-in-out infinite;
+}
+
+.horizon-tilt-float {
+  animation: horizon-tilt-float 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.horizon-tilt-float-reverse {
+  animation: horizon-tilt-float-reverse 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.horizon-glow-pulse {
+  animation: horizon-glow-pulse 5.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .horizon-doom-mandala,
   .horizon-doom-flash,
   .horizon-doom-spark,
-  .horizon-doom-quake {
+  .horizon-doom-quake,
+  .horizon-wave-bar,
+  .horizon-tilt-float,
+  .horizon-tilt-float-reverse,
+  .horizon-glow-pulse {
     animation: none !important;
   }
 }

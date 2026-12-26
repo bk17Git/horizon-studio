@@ -3,6 +3,8 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { TemplatesPage } from './pages/TemplatesPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
+import { OnboardingPage } from './pages/OnboardingPage';
+import { LoginPage } from './pages/LoginPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsOfServicePage } from './pages/TermsOfServicePage';
 import { AuthModal } from './components/Auth/AuthModal';
@@ -27,19 +29,25 @@ function AnalyticsTracker() {
     const isAuthCallback = location.pathname.startsWith('/auth/callback');
     const isPrivacy = location.pathname === '/privacy';
     const isTerms = location.pathname === '/terms';
-    document.title = isPrivacy
-      ? 'Privacy Policy | Horizon Studio by LightWayCo'
-      : isTerms
-        ? 'Terms of Service | Horizon Studio by LightWayCo'
-        : isAuthCallback
-          ? 'Signing in | Horizon Studio by LightWayCo'
-          : isVideo
-            ? 'Video Editor | Horizon Studio by LightWayCo'
-            : isEditor
-              ? 'Editor | Horizon Studio by LightWayCo'
-              : isTemplates
-                ? 'Templates | Horizon Studio by LightWayCo'
-                : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
+    const isLogin = location.pathname === '/login';
+    const isOnboarding = location.pathname === '/onboarding';
+    document.title = isLogin
+      ? 'Sign In | Horizon Studio by LightWayCo'
+      : isOnboarding
+        ? 'Welcome | Horizon Studio by LightWayCo'
+        : isPrivacy
+          ? 'Privacy Policy | Horizon Studio by LightWayCo'
+          : isTerms
+            ? 'Terms of Service | Horizon Studio by LightWayCo'
+            : isAuthCallback
+              ? 'Signing in | Horizon Studio by LightWayCo'
+              : isVideo
+                ? 'Video Editor | Horizon Studio by LightWayCo'
+                : isEditor
+                  ? 'Editor | Horizon Studio by LightWayCo'
+                  : isTemplates
+                    ? 'Templates | Horizon Studio by LightWayCo'
+                    : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
@@ -57,17 +65,21 @@ function AnalyticsTracker() {
     if (canonical) {
       canonical.setAttribute(
         'href',
-        isPrivacy
-          ? 'https://horizon.lightwayco.space/privacy'
-          : isTerms
-            ? 'https://horizon.lightwayco.space/terms'
-            : isVideo
-              ? 'https://horizon.lightwayco.space/video'
-              : isEditor
-                ? 'https://horizon.lightwayco.space/editor'
-                : isTemplates
-                  ? 'https://horizon.lightwayco.space/templates'
-                  : 'https://horizon.lightwayco.space/'
+        isLogin
+          ? 'https://horizon.lightwayco.space/login'
+          : isOnboarding
+            ? 'https://horizon.lightwayco.space/onboarding'
+            : isPrivacy
+              ? 'https://horizon.lightwayco.space/privacy'
+              : isTerms
+                ? 'https://horizon.lightwayco.space/terms'
+                : isVideo
+                  ? 'https://horizon.lightwayco.space/video'
+                  : isEditor
+                    ? 'https://horizon.lightwayco.space/editor'
+                    : isTemplates
+                      ? 'https://horizon.lightwayco.space/templates'
+                      : 'https://horizon.lightwayco.space/'
       );
     }
   }, [location.pathname]);
@@ -133,7 +145,16 @@ export default function App() {
     <>
       <AnalyticsTracker />
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/onboarding" element={<OnboardingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <AuthGate>
+              <HomePage />
+            </AuthGate>
+          }
+        />
         <Route
           path="/templates"
           element={

@@ -954,9 +954,11 @@ assert(
 assert(
   !authFormSrc.includes('Continue as Guest') &&
     appSrc.includes('<AuthGate>') &&
+    appSrc.includes('path="/onboarding"') &&
+    appSrc.includes('path="/login"') &&
     accountSheetSrc.includes('Free Plan') &&
     accountSheetSrc.includes('data-account-plan="free"'),
-  'Mandatory sign-in AuthGate protects workspaces (no guest bypass) and AccountSheet renders default Free Plan tag'
+  'Dedicated /onboarding and /login pages guard all workspaces via AuthGate with no guest bypass and Free Plan tag'
 );
 
 console.log('\n----------------------------------------------------');
