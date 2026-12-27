@@ -33,6 +33,11 @@ import {
   trackPageView,
   trackEvent,
 } from '../src/utils/analytics';
+import {
+  detectDeviceKind,
+  sanitizeDeviceName,
+  summarizeProjectRegistry,
+} from '../src/platform/projectRegistry';
 import { getRuntimePlatform, isNativeApp, canNativeShareFiles } from '../src/platform/env';
 import {
   sanitizeSupabaseUrl,
@@ -1050,6 +1055,80 @@ assert(
     hasValidRasterImageMagicBytes(validPngBytes) &&
     hasValidRasterImageMagicBytes(validJpegBytes),
   'Strict script-src CSP (zero unsafe-inline), exact-pinned npm dependencies, RFC 9116 security.txt, and raster magic-byte validation pass'
+);
+
+// 17. Cross-Device Metadata-Only Project Registry (Local Media Stay on Device)
+const registrySrc = fs.readFileSync(path.join(process.cwd(), 'src/platform/projectRegistry.ts'), 'utf8');
+const sampleSummary = summarizeProjectRegistry(
+  [
+    {
+      id: 'r1',
+      deviceId: 'dev-mac-1',
+      deviceName: 'MacBook Pro',
+      projectId: 'p1',
+      kind: 'carousel',
+      title: 'Trip Carousel',
+      aspectRatio: '4:5',
+      slideCount: 4,
+      status: 'active',
+      createdAt: '2026-12-27T10:00:00Z',
+      updatedAt: '2026-12-27T12:00:00Z',
+      deletedAt: null,
+    },
+    {
+      id: 'r2',
+      deviceId: 'dev-mac-1',
+      deviceName: 'MacBook Pro',
+      projectId: 'p2',
+      kind: 'photo',
+      title: 'Old Edit',
+      aspectRatio: '1:1',
+      slideCount: 0,
+      status: 'deleted',
+      createdAt: '2026-12-26T10:00:00Z',
+      updatedAt: '2026-12-26T11:00:00Z',
+      deletedAt: '2026-12-26T11:00:00Z',
+    },
+    {
+      id: 'r3',
+      deviceId: 'dev-iphone-1',
+      deviceName: 'iPhone · Safari',
+      projectId: 'v1',
+      kind: 'video',
+      title: 'Night Reel',
+      aspectRatio: '9:16',
+      slideCount: 0,
+      status: 'active',
+      createdAt: '2026-12-27T13:00:00Z',
+      updatedAt: '2026-12-27T14:00:00Z',
+      deletedAt: null,
+    },
+  ],
+  'dev-mac-1'
+);
+assert(
+  sampleSummary.totalCreated === 3 &&
+    sampleSummary.activeEditing === 2 &&
+    sampleSummary.carouselsActive === 1 &&
+    sampleSummary.photosCreated === 1 &&
+    sampleSummary.photosActive === 0 &&
+    sampleSummary.videosActive === 1 &&
+    sampleSummary.byDevice.length === 2 &&
+    sampleSummary.byDevice[0].deviceId === 'dev-mac-1' &&
+    sampleSummary.byDevice[0].isCurrentDevice === true &&
+    sampleSummary.byDevice[1].deviceKind === 'mobile' &&
+    detectDeviceKind('iPhone · Safari') === 'mobile' &&
+    detectDeviceKind('MacBook / Mac · Chrome') === 'desktop' &&
+    sanitizeDeviceName('  Work   MacBook  ').length <= 60 &&
+    !registrySrc.includes('layers') &&
+    !registrySrc.includes('assets') &&
+    !registrySrc.includes('.storage') &&
+    profilePageSrc.includes('data-section="cross-device-projects"') &&
+    profilePageSrc.includes('Total Created') &&
+    profilePageSrc.includes('Editing Now') &&
+    profilePageSrc.includes('Stored on ') &&
+    profilePageSrc.includes('data-action="rename-device-start"'),
+  'Cross-device metadata-only project registry tracks Total Created, Editing Now, and per-device storage labels without uploading media'
 );
 
 console.log('\n----------------------------------------------------');

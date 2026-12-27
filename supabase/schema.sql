@@ -161,3 +161,66 @@ $$;
 
 revoke execute on function public.log_other_sessions_revoked() from public, anon;
 grant execute on function public.log_other_sessions_revoked() to authenticated;
+
+-- 4. Metadata-only cross-device project registry (NO media, NO blobs, NO drafts)
+create table if not exists public.project_registry (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  device_id text not null check (char_length(device_id) between 6 and 80),
+  device_name text not null check (char_length(device_name) between 1 and 60),
+  project_id text not null check (char_length(project_id) between 1 and 120),
+  kind text not null check (kind in ('photo', 'carousel', 'video')),
+  title text not null default 'Untitled Project' check (char_length(title) between 1 and 120),
+  aspect_ratio text not null default '4:5' check (aspect_ratio in ('4:5', '1:1', '9:16', '3:4', '16:9')),
+  slide_count integer not null default 0 check (slide_count >= 0 and slide_count <= 20),
+  status text not null default 'active' check (status in ('active', 'deleted')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  constraint project_registry_user_device_project_key unique (user_id, device_id, project_id)
+);
+
+create index if not exists project_registry_user_updated_idx
+  on public.project_registry (user_id, updated_at desc);
+
+create or replace function public.touch_project_registry_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+revoke execute on function public.touch_project_registry_updated_at() from public, anon, authenticated;
+
+drop trigger if exists project_registry_touch_updated_at on public.project_registry;
+create trigger project_registry_touch_updated_at
+  before update on public.project_registry
+  for each row execute function public.touch_project_registry_updated_at();
+
+revoke all on public.project_registry from public, anon, authenticated;
+grant select, insert, update on public.project_registry to authenticated;
+
+alter table public.project_registry enable row level security;
+
+drop policy if exists "Users can view own project registry" on public.project_registry;
+create policy "Users can view own project registry"
+  on public.project_registry for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can insert own project registry" on public.project_registry;
+create policy "Users can insert own project registry"
+  on public.project_registry for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can update own project registry" on public.project_registry;
+create policy "Users can update own project registry"
+  on public.project_registry for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);

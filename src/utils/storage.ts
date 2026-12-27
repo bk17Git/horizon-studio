@@ -16,6 +16,10 @@ import {
   removePref,
   setPref,
 } from '../platform/storage';
+import {
+  markProjectMetadataDeleted,
+  upsertProjectMetadata,
+} from '../platform/projectRegistry';
 
 const LEGACY_STORAGE_KEY = 'horizon_recent_projects_v1';
 const CRASH_CHECKPOINT_KEY = 'horizon_crash_checkpoint_v1';
@@ -296,6 +300,13 @@ export async function saveProjectToStorage(project: ProjectState): Promise<void>
 
   requestPersistentStorageOnce();
   const entry = buildSavedMetaEntry(project);
+  void upsertProjectMetadata({
+    projectId: entry.id,
+    kind: entry.slideCount === 0 ? 'photo' : 'carousel',
+    title: entry.title,
+    aspectRatio: entry.aspectRatio,
+    slideCount: entry.slideCount,
+  });
 
   if (isIndexedDbAvailable()) {
     const ok = await putInDb(PROJECTS_STORE, entry);
@@ -326,6 +337,7 @@ export async function saveProjectToStorage(project: ProjectState): Promise<void>
 
 export async function deleteSavedProject(id: string): Promise<SavedProjectMeta[]> {
   clearCrashCheckpointIfMatches(id);
+  void markProjectMetadataDeleted(id);
   if (isIndexedDbAvailable()) {
     await deleteFromDb(PROJECTS_STORE, id);
   }

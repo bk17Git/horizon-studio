@@ -6,6 +6,7 @@ import {
   sanitizeTurnstileSiteKey,
 } from '../utils/authValidation';
 import { getPref, removePref, setPref } from './storage';
+import { clearRegistrySessionCache } from './projectRegistry';
 import { getRuntimePlatform } from './env';
 
 const RETURN_TO_KEY = 'horizon_auth_return_to_v1';
@@ -321,6 +322,7 @@ export async function signOutAccount(): Promise<AuthActionResult> {
     const { error } = await client.auth.signOut();
     if (error) return { ok: false, error: 'Sign-out failed.' };
     clearSessionContext();
+    clearRegistrySessionCache();
     return { ok: true };
   } catch {
     return { ok: false, error: 'Sign-out failed.' };
@@ -342,6 +344,7 @@ export async function deleteCurrentAccount(): Promise<AuthActionResult> {
     }
     await client.auth.signOut().catch(() => undefined);
     clearSessionContext();
+    clearRegistrySessionCache();
     return { ok: true };
   } catch {
     return { ok: false, error: 'Unable to delete account right now.' };

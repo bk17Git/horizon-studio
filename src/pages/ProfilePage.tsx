@@ -20,8 +20,13 @@ import {
   Film,
   Mail,
   Laptop,
+  Smartphone,
+  Pencil,
+  Check,
+  X,
   History,
   CheckCircle2,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -33,6 +38,18 @@ import {
   listSecurityAuditLog,
   signOutOtherDevices,
 } from '../platform/auth';
+import {
+  ProjectRegistryEntry,
+  ProjectRegistryMetaInput,
+  ProjectRegistrySummary,
+  detectDeviceKind,
+  getLocalDeviceId,
+  getLocalDeviceName,
+  listAccountProjectRegistry,
+  renameLocalDeviceInRegistry,
+  summarizeProjectRegistry,
+  syncLocalProjectsToRegistry,
+} from '../platform/projectRegistry';
 import { loadSavedProjects, markTutorialSeen } from '../utils/storage';
 import { loadSavedVideoProjects } from '../utils/videoStorage';
 import { setPref } from '../platform/storage';
@@ -104,6 +121,14 @@ export const ProfilePage: React.FC = () => {
   const { theme, setTheme } = useTheme();
 
   const [stats, setStats] = useState<StorageBreakdown | null>(null);
+  const [registryEntries, setRegistryEntries] = useState<ProjectRegistryEntry[] | null>(null);
+  const [registrySyncing, setRegistrySyncing] = useState(false);
+  const [registryFilter, setRegistryFilter] = useState<'all' | 'active'>('all');
+  const [localDeviceId] = useState(() => getLocalDeviceId());
+  const [localDeviceName, setLocalDeviceName] = useState(() => getLocalDeviceName());
+  const [editingDeviceName, setEditingDeviceName] = useState(false);
+  const [deviceNameDraft, setDeviceNameDraft] = useState('');
+  const [savingDeviceName, setSavingDeviceName] = useState(false);
   const [sessions, setSessions] = useState<ActiveDeviceSession[] | null>(null);
   const [auditEntries, setAuditEntries] = useState<SecurityAuditEntry[] | null>(null);
   const [revokingOthers, setRevokingOthers] = useState(false);
@@ -115,23 +140,81 @@ export const ProfilePage: React.FC = () => {
   const [deleting, setDeleting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const refreshProjectInventory = async (isActiveRef: () => boolean = () => true) => {
+    setRegistrySyncing(true);
+    try {
+      const [photoProjects, videoProjects] = await Promise.all([
+        loadSavedProjects(),
+        loadSavedVideoProjects(),
+      ]);
+      if (!isActiveRef()) return;
+
+      let photos = 0;
+      let carousels = 0;
+      const syncItems: ProjectRegistryMetaInput[] = [];
+      for (const p of photoProjects) {
+        if (p.slideCount === 0) photos += 1;
+        else carousels += 1;
+        syncItems.push({
+          projectId: p.id,
+          kind: p.slideCount === 0 ? 'photo' : 'carousel',
+          title: p.title,
+          aspectRatio: p.aspectRatio,
+          slideCount: p.slideCount,
+        });
+      }
+      const videos = videoProjects.length;
+      for (const v of videoProjects) {
+        syncItems.push({
+          projectId: v.id,
+          kind: 'video',
+          title: v.title,
+          aspectRatio: v.aspectRatio,
+          slideCount: 0,
+        });
+      }
+      setStats({ total: photos + carousels + videos, photos, carousels, videos });
+
+      if (syncItems.length > 0) {
+        await syncLocalProjectsToRegistry(syncItems);
+      }
+      const entries = await listAccountProjectRegistry();
+      if (!isActiveRef()) return;
+      if (entries !== null) {
+        setRegistryEntries(entries);
+      } else {
+        // Offline / unconfigured fallback synthesized from local device storage only
+        const nowIso = new Date().toISOString();
+        setRegistryEntries(
+          syncItems.map((item) => ({
+            id: `local-${item.projectId}`,
+            deviceId: localDeviceId,
+            deviceName: getLocalDeviceName(),
+            projectId: item.projectId,
+            kind: item.kind,
+            title: item.title,
+            aspectRatio: item.aspectRatio,
+            slideCount: item.slideCount,
+            status: 'active',
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            deletedAt: null,
+          }))
+        );
+      }
+    } catch {
+      if (isActiveRef()) {
+        setStats((prev) => prev ?? { total: 0, photos: 0, carousels: 0, videos: 0 });
+        setRegistryEntries((prev) => prev ?? []);
+      }
+    } finally {
+      if (isActiveRef()) setRegistrySyncing(false);
+    }
+  };
+
   useEffect(() => {
     let active = true;
-    Promise.all([loadSavedProjects(), loadSavedVideoProjects()])
-      .then(([photoProjects, videoProjects]) => {
-        if (!active) return;
-        let photos = 0;
-        let carousels = 0;
-        for (const p of photoProjects) {
-          if (p.slideCount === 0) photos += 1;
-          else carousels += 1;
-        }
-        const videos = videoProjects.length;
-        setStats({ total: photos + carousels + videos, photos, carousels, videos });
-      })
-      .catch(() => {
-        if (active) setStats({ total: 0, photos: 0, carousels: 0, videos: 0 });
-      });
+    void refreshProjectInventory(() => active);
     Promise.all([listActiveSessions(), listSecurityAuditLog(8)])
       .then(([sessList, logList]) => {
         if (!active) return;
@@ -147,7 +230,26 @@ export const ProfilePage: React.FC = () => {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
+
+  const handleSaveDeviceName = async () => {
+    if (!deviceNameDraft.trim()) return;
+    setSavingDeviceName(true);
+    const updated = await renameLocalDeviceInRegistry(deviceNameDraft);
+    setLocalDeviceName(updated);
+    setEditingDeviceName(false);
+    setSavingDeviceName(false);
+    await refreshProjectInventory();
+  };
+
+  const registrySummary: ProjectRegistrySummary | null = registryEntries
+    ? summarizeProjectRegistry(registryEntries, localDeviceId)
+    : null;
+
+  const visibleProjects = (registryEntries ?? []).filter((entry) =>
+    registryFilter === 'active' ? entry.status === 'active' : true
+  );
 
   const handleSignOutOthers = async () => {
     setRevokingOthers(true);
@@ -254,53 +356,344 @@ export const ProfilePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Stored on This Device Card */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center">
+        {/* Cross-Device Project Totals & Storage Locations */}
+        <section
+          data-section="cross-device-projects"
+          className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5"
+        >
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center shrink-0">
                 <HardDrive className="w-4 h-4" />
               </span>
               <div>
-                <h2 className="text-sm font-extrabold">Stored on This Device</h2>
+                <h2 className="text-sm font-extrabold">Your Projects Across Devices</h2>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Local-only browser storage
+                  Total created &amp; editing · Stored on each device locally
                 </p>
               </div>
             </div>
-            <Link
-              to="/projects"
-              className="text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline shrink-0"
-            >
-              Manage
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-action="refresh-project-registry"
+                onClick={() => void refreshProjectInventory()}
+                disabled={registrySyncing}
+                aria-label="Refresh project counts"
+                title="Refresh project counts"
+                className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#0492c2] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${registrySyncing ? 'animate-spin' : ''}`} />
+              </button>
+              <Link
+                to="/projects"
+                className="text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline shrink-0"
+              >
+                Manage
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          {/* Account-wide Headline Totals */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
+            <div className="rounded-2xl border border-[#0492c2]/25 bg-[#0492c2]/10 dark:bg-[#0492c2]/15 p-3 text-center">
+              <p className="text-lg sm:text-xl font-extrabold font-mono leading-tight text-[#0492c2] dark:text-[#38bdf8]">
+                {registrySummary ? registrySummary.totalCreated : stats === null ? '—' : stats.total}
+              </p>
+              <p className="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-0.5">
+                Total Created
+              </p>
+            </div>
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-center">
+              <p className="text-lg sm:text-xl font-extrabold font-mono leading-tight text-emerald-600 dark:text-emerald-300">
+                {registrySummary ? registrySummary.activeEditing : stats === null ? '—' : stats.total}
+              </p>
+              <p className="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-0.5">
+                Editing Now
+              </p>
+            </div>
             {[
-              { label: 'Total', value: stats?.total, icon: FolderOpen },
-              { label: 'Photos', value: stats?.photos, icon: ImageIcon },
-              { label: 'Carousels', value: stats?.carousels, icon: Layers },
-              { label: 'Videos', value: stats?.videos, icon: Film },
-            ].map(({ label, value, icon: Icon }) => (
+              { label: 'Photos', active: registrySummary?.photosActive ?? stats?.photos, total: registrySummary?.photosCreated ?? stats?.photos, icon: ImageIcon },
+              { label: 'Carousels', active: registrySummary?.carouselsActive ?? stats?.carousels, total: registrySummary?.carouselsCreated ?? stats?.carousels, icon: Layers },
+              { label: 'Videos', active: registrySummary?.videosActive ?? stats?.videos, total: registrySummary?.videosCreated ?? stats?.videos, icon: Film },
+            ].map(({ label, active, total, icon: Icon }) => (
               <div
                 key={label}
-                className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-2.5 sm:p-3 text-center"
+                className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-2.5 text-center"
               >
-                <Icon className="w-3.5 h-3.5 mx-auto text-[#0492c2] mb-1" />
+                <Icon className="w-3.5 h-3.5 mx-auto text-[#0492c2] mb-0.5" />
                 <p className="text-base sm:text-lg font-extrabold font-mono leading-tight">
-                  {value === undefined ? '—' : value}
+                  {active === undefined ? '—' : active}
                 </p>
                 <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
                   {label}
+                  {typeof total === 'number' && typeof active === 'number' && total > active
+                    ? ` (${total} total)`
+                    : ''}
                 </p>
               </div>
             ))}
           </div>
 
-          <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Your photos, videos, and drafts stay only on your device and are never uploaded to our cloud. Keep your own copies—if you delete local files or clear browser data, they cannot be recovered.
-          </p>
+          {/* This Device Label & Local-only Summary */}
+          <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/35 p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                {detectDeviceKind(localDeviceName) === 'mobile' ? (
+                  <Smartphone className="w-3.5 h-3.5 text-[#0492c2] shrink-0" />
+                ) : (
+                  <Laptop className="w-3.5 h-3.5 text-[#0492c2] shrink-0" />
+                )}
+                <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                  Stored on This Device:
+                </span>
+                {!editingDeviceName ? (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0492c2] dark:text-[#38bdf8] truncate">
+                    <span className="truncate">{localDeviceName}</span>
+                    <button
+                      type="button"
+                      data-action="rename-device-start"
+                      onClick={() => {
+                        setDeviceNameDraft(localDeviceName);
+                        setEditingDeviceName(true);
+                      }}
+                      aria-label="Rename this device"
+                      title="Rename this device (e.g. MacBook, iPhone)"
+                      className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1">
+                    <input
+                      type="text"
+                      data-input="device-name"
+                      value={deviceNameDraft}
+                      maxLength={60}
+                      onChange={(e) => setDeviceNameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') void handleSaveDeviceName();
+                        if (e.key === 'Escape') setEditingDeviceName(false);
+                      }}
+                      placeholder="e.g. Bastav's MacBook"
+                      aria-label="Device label"
+                      className="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40 w-40"
+                    />
+                    <button
+                      type="button"
+                      data-action="rename-device-save"
+                      disabled={savingDeviceName}
+                      onClick={() => void handleSaveDeviceName()}
+                      aria-label="Save device name"
+                      className="p-1 rounded-lg bg-[#0492c2] text-white disabled:opacity-50"
+                    >
+                      <Check className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingDeviceName(false)}
+                      aria-label="Cancel rename"
+                      className="p-1 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400">
+                {stats ? `${stats.total} local` : '—'}
+              </span>
+            </div>
+            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+              Photos, videos, and project drafts stay only on the device where they were created—never uploaded to our cloud. Only project names, types, and device labels are synced here so you know where each project is stored.
+            </p>
+          </div>
+
+          {/* Per-Device Breakdown Pills */}
+          {registrySummary && registrySummary.byDevice.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                Devices Holding Your Projects
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {registrySummary.byDevice.map((dev) => {
+                  const DevIcon = dev.deviceKind === 'mobile' ? Smartphone : Laptop;
+                  return (
+                    <div
+                      key={dev.deviceId}
+                      className="flex items-center justify-between gap-2.5 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/25"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center shrink-0">
+                          <DevIcon className="w-3.5 h-3.5" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className="text-xs font-bold truncate">{dev.deviceName}</p>
+                            {dev.isCurrentDevice && (
+                              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25 shrink-0">
+                                This device
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-slate-400">
+                            {dev.activeCount} editing · {dev.totalCreatedCount} created
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Project List with Storage Device Beside Every Entry */}
+          <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-xs font-extrabold">Projects &amp; Where They&apos;re Stored</span>
+              <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setRegistryFilter('all')}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    registryFilter === 'all'
+                      ? 'bg-white dark:bg-slate-900 text-[#0492c2] shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  All ({registryEntries?.length ?? 0})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRegistryFilter('active')}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${
+                    registryFilter === 'active'
+                      ? 'bg-white dark:bg-slate-900 text-[#0492c2] shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  Editing ({registrySummary?.activeEditing ?? 0})
+                </button>
+              </div>
+            </div>
+
+            {registryEntries === null ? (
+              <div className="space-y-2">
+                <div className="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
+                <div className="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/50 animate-pulse" />
+              </div>
+            ) : visibleProjects.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
+                No projects recorded yet. Create a photo, carousel, or video and it will appear here with the device where it is stored.
+              </p>
+            ) : (
+              <ul className="space-y-2 max-h-[340px] overflow-y-auto pr-0.5">
+                {visibleProjects.map((entry) => {
+                  const isLocal = entry.deviceId === localDeviceId;
+                  const isActive = entry.status === 'active';
+                  const KindIcon =
+                    entry.kind === 'video'
+                      ? Film
+                      : entry.kind === 'photo'
+                        ? ImageIcon
+                        : Layers;
+                  const DeviceIcon =
+                    detectDeviceKind(entry.deviceName) === 'mobile' ? Smartphone : Laptop;
+                  const metaLabel =
+                    entry.kind === 'video'
+                      ? `Video · ${entry.aspectRatio}`
+                      : entry.kind === 'photo'
+                        ? 'Direct Photo'
+                        : `${entry.slideCount} slides · ${entry.aspectRatio}`;
+                  const openPath =
+                    isLocal && isActive
+                      ? entry.kind === 'video'
+                        ? `/video?project=${encodeURIComponent(entry.projectId)}`
+                        : `/editor?project=${encodeURIComponent(entry.projectId)}`
+                      : null;
+
+                  const content = (
+                    <>
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                            isActive
+                              ? 'bg-[#0492c2]/10 text-[#0492c2]'
+                              : 'bg-slate-200/70 dark:bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          <KindIcon className="w-3.5 h-3.5" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p
+                              className={`text-xs font-bold truncate ${
+                                isActive ? '' : 'line-through text-slate-400'
+                              }`}
+                            >
+                              {entry.title}
+                            </p>
+                            <span
+                              className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide shrink-0 ${
+                                isActive
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25'
+                                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                              }`}
+                            >
+                              {isActive ? 'Editing' : 'Removed'}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+                            {metaLabel} · {formatRelativeTime(entry.updatedAt)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border max-w-[165px] ${
+                            isLocal
+                              ? 'bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] border-[#0492c2]/25'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          }`}
+                          title={
+                            isLocal
+                              ? `Stored locally on this device (${entry.deviceName})`
+                              : `Stored locally on ${entry.deviceName}`
+                          }
+                        >
+                          <DeviceIcon className="w-3 h-3 shrink-0" />
+                          <span className="truncate">Stored on {entry.deviceName}</span>
+                        </span>
+                        {openPath && (
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
+                        )}
+                      </div>
+                    </>
+                  );
+
+                  return (
+                    <li key={`${entry.deviceId}-${entry.projectId}`}>
+                      {openPath ? (
+                        <Link
+                          to={openPath}
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/35 hover:border-[#0492c2]/45 transition-colors"
+                        >
+                          {content}
+                        </Link>
+                      ) : (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20">
+                          {content}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </section>
 
         {/* Active Devices & Security Audit Log */}
@@ -474,7 +867,7 @@ export const ProfilePage: React.FC = () => {
               <span className="text-sm font-bold">My Projects</span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <span>{stats ? stats.total : '—'}</span>
+              <span>{registrySummary ? registrySummary.activeEditing : stats ? stats.total : '—'}</span>
               <ChevronRight className="w-4 h-4" />
             </div>
           </Link>

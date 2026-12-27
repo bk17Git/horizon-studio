@@ -18,6 +18,10 @@ import {
   removePref,
   setPref,
 } from '../platform/storage';
+import {
+  markProjectMetadataDeleted,
+  upsertProjectMetadata,
+} from '../platform/projectRegistry';
 import { sanitizeBackground } from './validation';
 
 const VIDEO_CRASH_KEY = 'horizon_video_crash_v1';
@@ -214,6 +218,13 @@ export async function saveVideoProject(project: VideoProjectState): Promise<void
   }
 
   const meta = buildMeta(project);
+  void upsertProjectMetadata({
+    projectId: meta.id,
+    kind: 'video',
+    title: meta.title,
+    aspectRatio: meta.aspectRatio,
+    slideCount: 0,
+  });
   if (isIndexedDbAvailable()) {
     const ok = await putInDb(VIDEO_PROJECTS_STORE, meta);
     if (ok) {
@@ -288,6 +299,7 @@ export async function loadSavedVideoProjectById(id: string): Promise<VideoProjec
 
 export async function deleteSavedVideoProject(id: string): Promise<SavedVideoProjectMeta[]> {
   clearVideoCrashCheckpointIfMatches(id);
+  void markProjectMetadataDeleted(id);
 
   const projectToDelete = await loadSavedVideoProjectById(id);
   if (isIndexedDbAvailable()) {

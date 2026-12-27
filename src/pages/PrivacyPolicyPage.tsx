@@ -7,7 +7,7 @@ export const PrivacyPolicyPage: React.FC = () => {
       activePage="privacy"
       title="Privacy Policy"
       effectiveDate="26 December 2026"
-      lastUpdated="26 December 2026"
+      lastUpdated="28 December 2026"
     >
       <section>
         <p>
@@ -28,7 +28,7 @@ export const PrivacyPolicyPage: React.FC = () => {
           If original files remain on your device (for example, if you uninstall and reinstall a mobile app while the files are still saved on your phone), you may still access them where supported by your operating system. On web browsers, clearing browser or site data, using private browsing, or changing devices may remove locally stored drafts. <strong>If you delete or lose the original files on your device or clear your browser storage, your photos, videos, and projects are permanently lost and cannot be recovered by Horizon Studio.</strong>
         </p>
         <p>
-          Signing in with Google or an email one-time code is required to access and use Horizon Studio&rsquo;s editing tools. Your account is used only for authentication and account management—it does not upload your photos, videos, or project drafts to our cloud.
+          Signing in with Google or an email one-time code is required to access and use Horizon Studio&rsquo;s editing tools. Your account is used for authentication, account management, and an optional lightweight metadata-only project index (title, format, slide count, status, timestamps, and a friendly device label) so your Profile can show total projects across your devices and which device stores each project. No photos, videos, audio, thumbnails, or project drafts are uploaded to our cloud.
         </p>
       </section>
 
@@ -50,7 +50,10 @@ export const PrivacyPolicyPage: React.FC = () => {
 
         <h3>Your photos, videos, and projects</h3>
         <p>
-          We do <strong>not</strong> collect or upload your photos, videos, project drafts, thumbnails, or exported media to our cloud servers. Those files remain strictly on your device under your control.
+          We do <strong>not</strong> collect or upload your photos, videos, audio, project drafts, thumbnails, or exported media to our cloud servers. Those files remain strictly on your device under your control.
+        </p>
+        <p>
+          To help users signed in on multiple devices (such as a laptop and a phone), Horizon Studio stores only lightweight project metadata linked to your account: project title, format/type (photo, carousel, or video), aspect ratio, slide count, active/deleted status, timestamps, and a random device identifier with a browser-derived or user-chosen device label. This metadata is shown inside your Profile so you can see total projects created and which device stores each project.
         </p>
 
         <h3>Communications</h3>
