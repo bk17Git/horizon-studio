@@ -1059,6 +1059,7 @@ assert(
 
 // 17. Cross-Device Metadata-Only Project Registry (Local Media Stay on Device)
 const registrySrc = fs.readFileSync(path.join(process.cwd(), 'src/platform/projectRegistry.ts'), 'utf8');
+const registryCodeOnly = registrySrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 const sampleSummary = summarizeProjectRegistry(
   [
     {
@@ -1120,9 +1121,9 @@ assert(
     detectDeviceKind('iPhone · Safari') === 'mobile' &&
     detectDeviceKind('MacBook / Mac · Chrome') === 'desktop' &&
     sanitizeDeviceName('  Work   MacBook  ').length <= 60 &&
-    !registrySrc.includes('layers') &&
-    !registrySrc.includes('assets') &&
-    !registrySrc.includes('.storage') &&
+    !registryCodeOnly.includes('layers') &&
+    !registryCodeOnly.includes('assets') &&
+    !registryCodeOnly.includes('.storage') &&
     profilePageSrc.includes('data-section="cross-device-projects"') &&
     profilePageSrc.includes('Total Created') &&
     profilePageSrc.includes('Editing Now') &&
