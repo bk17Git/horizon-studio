@@ -1,7 +1,69 @@
+import { sanitizeSafeMediaUrl } from '../utils/validation';
+
 export interface LoadedImageAsset {
   src: string;
   width: number;
   height: number;
+}
+
+export const MAX_IMAGE_FILE_BYTES = 25 * 1024 * 1024; // 25 MB safety cap
+const ALLOWED_RASTER_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+  'image/heic',
+  'image/heif',
+]);
+
+/**
+ * Verify binary file header bytes match a known raster image format (blocks spoofed SVG/HTML/script files).
+ */
+export function hasValidRasterImageMagicBytes(bytes: Uint8Array): boolean {
+  if (!bytes || bytes.length < 12) return false;
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return true;
+  }
+  // GIF: GIF87a / GIF89a
+  if (
+    bytes[0] === 0x47 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x38
+  ) {
+    return true;
+  }
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return true;
+  }
+  // AVIF / HEIC / HEIF (ISO BMFF): ....ftyp
+  if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
+    return true;
+  }
+  return false;
 }
 
 let pendingDirectPhotoAsset: LoadedImageAsset | null = null;
@@ -20,16 +82,27 @@ export function consumePendingDirectPhoto(): LoadedImageAsset | null {
 }
 
 /**
- * Validate and load a local image File as a data URL with natural dimensions.
+ * Validate and load a local raster image File as a data URL with natural dimensions.
+ * Rejects SVG/script uploads, spoofed headers, and oversized files before decoding.
  * Isolated here so native mobile bridges can later read via Capacitor Filesystem/Camera URIs.
  */
-export function readImageFileAsset(file: File): Promise<LoadedImageAsset | null> {
-  return new Promise((resolve) => {
-    if (!file || !file.type.startsWith('image/')) {
-      resolve(null);
-      return;
+export async function readImageFileAsset(file: File): Promise<LoadedImageAsset | null> {
+  if (!file || !ALLOWED_RASTER_MIMES.has(file.type.toLowerCase())) {
+    return null;
+  }
+  if (file.size <= 0 || file.size > MAX_IMAGE_FILE_BYTES) {
+    return null;
+  }
+  try {
+    const headerBuf = await file.slice(0, 16).arrayBuffer();
+    if (!hasValidRasterImageMagicBytes(new Uint8Array(headerBuf))) {
+      return null;
     }
+  } catch {
+    return null;
+  }
 
+  return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const src = ev.target?.result;
@@ -58,20 +131,23 @@ export function readImageFileAsset(file: File): Promise<LoadedImageAsset | null>
  * Load natural dimensions for a remote or pre-validated image source.
  */
 export function loadImageDimensions(src: string): Promise<LoadedImageAsset | null> {
+  const safeSrc = sanitizeSafeMediaUrl(src);
+  if (!safeSrc) return Promise.resolve(null);
+
   return new Promise((resolve) => {
     const img = new Image();
-    if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+    if (!safeSrc.startsWith('data:') && !safeSrc.startsWith('blob:')) {
       img.crossOrigin = 'anonymous';
     }
     img.onload = () => {
       resolve({
-        src,
+        src: safeSrc,
         width: img.naturalWidth || 800,
         height: img.naturalHeight || 800,
       });
     };
     img.onerror = () => resolve(null);
-    img.src = src;
+    img.src = safeSrc;
   });
 }
 

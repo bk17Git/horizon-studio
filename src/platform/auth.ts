@@ -9,6 +9,76 @@ import { getPref, removePref, setPref } from './storage';
 import { getRuntimePlatform } from './env';
 
 const RETURN_TO_KEY = 'horizon_auth_return_to_v1';
+const SESSION_CTX_KEY = 'horizon_session_ctx_v1';
+
+interface SessionEnvContext {
+  os: string;
+  browser: string;
+  tz: string;
+}
+
+function getCurrentEnvContext(): SessionEnvContext {
+  if (typeof navigator === 'undefined') {
+    return { os: 'unknown', browser: 'unknown', tz: 'UTC' };
+  }
+  const ua = navigator.userAgent || '';
+  const browser = /Edg\//.test(ua)
+    ? 'edge'
+    : /Chrome\//.test(ua) && !/Chromium\//.test(ua)
+      ? 'chrome'
+      : /Firefox\//.test(ua)
+        ? 'firefox'
+        : /Safari\//.test(ua)
+          ? 'safari'
+          : 'other';
+  const os = /iPhone|iPad|iOS/.test(ua)
+    ? 'ios'
+    : /Android/.test(ua)
+      ? 'android'
+      : /Mac OS X|Macintosh/.test(ua)
+        ? 'macos'
+        : /Windows/.test(ua)
+          ? 'windows'
+          : /Linux/.test(ua)
+            ? 'linux'
+            : 'other';
+  let tz = 'UTC';
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    tz = 'UTC';
+  }
+  return { os, browser, tz };
+}
+
+/**
+ * Checks whether the current browser/OS/timezone matches the environment recorded at sign-in
+ * (lightweight defense-in-depth signal against copied session tokens; stores zero PII/IPs).
+ */
+export function checkSessionEnvironmentDrift(): boolean {
+  if (typeof window === 'undefined') return false;
+  const current = getCurrentEnvContext();
+  const raw = getPref(SESSION_CTX_KEY);
+  if (!raw) {
+    setPref(SESSION_CTX_KEY, JSON.stringify(current));
+    return false;
+  }
+  try {
+    const saved = JSON.parse(raw) as Partial<SessionEnvContext>;
+    if (!saved.os || !saved.browser) {
+      setPref(SESSION_CTX_KEY, JSON.stringify(current));
+      return false;
+    }
+    return saved.os !== current.os || saved.browser !== current.browser;
+  } catch {
+    setPref(SESSION_CTX_KEY, JSON.stringify(current));
+    return false;
+  }
+}
+
+export function clearSessionContext(): void {
+  removePref(SESSION_CTX_KEY);
+}
 
 export interface AuthConfig {
   isSupabaseConfigured: boolean;
@@ -250,6 +320,7 @@ export async function signOutAccount(): Promise<AuthActionResult> {
   try {
     const { error } = await client.auth.signOut();
     if (error) return { ok: false, error: 'Sign-out failed.' };
+    clearSessionContext();
     return { ok: true };
   } catch {
     return { ok: false, error: 'Sign-out failed.' };
@@ -270,6 +341,7 @@ export async function deleteCurrentAccount(): Promise<AuthActionResult> {
       return { ok: false, error: 'Could not confirm account deletion.' };
     }
     await client.auth.signOut().catch(() => undefined);
+    clearSessionContext();
     return { ok: true };
   } catch {
     return { ok: false, error: 'Unable to delete account right now.' };

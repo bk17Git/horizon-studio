@@ -28,6 +28,7 @@ import { useTheme } from '../context/ThemeContext';
 import {
   ActiveDeviceSession,
   SecurityAuditEntry,
+  checkSessionEnvironmentDrift,
   listActiveSessions,
   listSecurityAuditLog,
   signOutOtherDevices,
@@ -107,6 +108,8 @@ export const ProfilePage: React.FC = () => {
   const [auditEntries, setAuditEntries] = useState<SecurityAuditEntry[] | null>(null);
   const [revokingOthers, setRevokingOthers] = useState(false);
   const [securityNotice, setSecurityNotice] = useState<string | null>(null);
+  const [envDriftDetected, setEnvDriftDetected] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -140,6 +143,7 @@ export const ProfilePage: React.FC = () => {
         setSessions([]);
         setAuditEntries([]);
       });
+    setEnvDriftDetected(checkSessionEnvironmentDrift());
     return () => {
       active = false;
     };
@@ -328,6 +332,21 @@ export const ProfilePage: React.FC = () => {
               </button>
             )}
           </div>
+
+          {envDriftDetected && (
+            <div
+              data-session-drift-warning
+              className="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-700 dark:text-amber-300"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold">Unusual browser or OS change detected</p>
+                <p className="text-[11px] leading-relaxed opacity-90">
+                  This session looks different from when you signed in. If this wasn&apos;t you, sign out other devices or sign out and back in.
+                </p>
+              </div>
+            </div>
+          )}
 
           {securityNotice && (
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-600 dark:text-emerald-300 font-semibold">
@@ -558,21 +577,35 @@ export const ProfilePage: React.FC = () => {
           ) : (
             <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-3">
               <p className="text-xs text-rose-600 dark:text-rose-300 font-semibold leading-relaxed">
-                Permanently delete your Horizon Studio account? Photos, videos, and drafts stored on this device remain on your device.
+                Permanently delete your Horizon Studio account? Photos, videos, and drafts stored on this device remain on your device. Type <strong>DELETE</strong> to confirm.
               </p>
+              <input
+                type="text"
+                data-input="confirm-delete-account"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder="Type DELETE"
+                aria-label="Type DELETE to confirm account deletion"
+                autoComplete="off"
+                className="w-full px-3 py-2 rounded-xl border border-rose-500/35 bg-white dark:bg-slate-900 text-xs font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+              />
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setConfirmDelete(false)}
+                  onClick={() => {
+                    setConfirmDelete(false);
+                    setDeleteConfirmText('');
+                  }}
                   className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  disabled={deleting}
+                  data-action="confirm-delete-account-btn"
+                  disabled={deleting || deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
                   onClick={() => void handleDeleteAccount()}
-                  className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-45"
                 >
                   {deleting ? 'Deleting...' : 'Confirm Delete'}
                 </button>

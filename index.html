@@ -98,19 +98,8 @@
       }
     </script>
 
-    <!-- Anti-flicker Dark Mode Init -->
-    <script>
-      try {
-        const savedTheme = localStorage.getItem('horizon-theme');
-        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-          document.documentElement.style.colorScheme = 'dark';
-        } else {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.style.colorScheme = 'light';
-        }
-      } catch (e) {}
-    </script>
+    <!-- Anti-flicker Dark Mode Init (external for strict CSP without 'unsafe-inline') -->
+    <script src="/theme-init.js"></script>
   </head>
   <body class="bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200">
     <div id="root"></div>
@@ -123,15 +112,7 @@
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- Register PWA Service Worker -->
-    <script>
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch((err) => {
-            console.log('SW registration skipped in dev:', err);
-          });
-        });
-      }
-    </script>
+    <!-- Register PWA Service Worker (external for strict CSP without 'unsafe-inline') -->
+    <script src="/sw-register.js" defer></script>
   </body>
 </html>

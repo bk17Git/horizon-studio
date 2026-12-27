@@ -1,0 +1,5 @@
+Contact: mailto:bastav@lightwayco.space
+Preferred-Languages: en
+Canonical: https://horizon.lightwayco.space/.well-known/security.txt
+Policy: https://horizon.lightwayco.space/privacy
+Expires: 2027-12-27T00:00:00.000Z

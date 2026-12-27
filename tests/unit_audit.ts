@@ -66,6 +66,7 @@ import {
 } from '../src/engine/exportGraph';
 import { SEC_US } from '../src/types/video';
 import { getPref, isIndexedDbAvailable } from '../src/platform/storage';
+import { hasValidRasterImageMagicBytes } from '../src/platform/media';
 import {
   normalizeSavedProject,
   saveCrashCheckpointSync,
@@ -1019,8 +1020,36 @@ assert(
     platformAuthSrc.includes('security_audit_log') &&
     profilePageSrc.includes('Logged-In Devices') &&
     profilePageSrc.includes('Security Activity') &&
+    profilePageSrc.includes('data-input="confirm-delete-account"') &&
+    profilePageSrc.includes('data-session-drift-warning') &&
     !deleteFnSrc.includes("'Access-Control-Allow-Origin': '*'"),
-  'Uniform login error text, active device listing, append-only audit log UI, and locked CORS on delete-account are active'
+  'Uniform login error text, active device listing, session drift check, typed DELETE guard, append-only audit log UI, and locked CORS on delete-account are active'
+);
+
+// 16. 2025–2026 AI Cyberattack Hardening (No unsafe-inline JS, Pinned Supply Chain, Magic-Byte Media Guard, security.txt)
+const indexHtmlTxt = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+const pkgJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+const securityTxtExists = fs.existsSync(path.join(process.cwd(), 'public', '.well-known', 'security.txt'));
+const allDepsPinned = [...Object.values(pkgJson.dependencies || {}), ...Object.values(pkgJson.devDependencies || {})].every(
+  (ver) => typeof ver === 'string' && !/^[~^*><]/.test(ver)
+);
+const scriptSrcDirective = headersTxt.match(/script-src\s+[^;]+/)?.[0] || '';
+const fakeSvgBytes = new TextEncoder().encode('<svg onload=alert(1)>');
+const validPngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+const validJpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
+assert(
+  !scriptSrcDirective.includes("'unsafe-inline'") &&
+    headersTxt.includes('Cross-Origin-Resource-Policy: same-site') &&
+    fs.existsSync(path.join(process.cwd(), 'public', 'theme-init.js')) &&
+    fs.existsSync(path.join(process.cwd(), 'public', 'sw-register.js')) &&
+    indexHtmlTxt.includes('src="/theme-init.js"') &&
+    indexHtmlTxt.includes('src="/sw-register.js"') &&
+    allDepsPinned &&
+    securityTxtExists &&
+    !hasValidRasterImageMagicBytes(fakeSvgBytes) &&
+    hasValidRasterImageMagicBytes(validPngBytes) &&
+    hasValidRasterImageMagicBytes(validJpegBytes),
+  'Strict script-src CSP (zero unsafe-inline), exact-pinned npm dependencies, RFC 9116 security.txt, and raster magic-byte validation pass'
 );
 
 console.log('\n----------------------------------------------------');
