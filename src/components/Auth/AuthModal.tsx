@@ -18,7 +18,7 @@ export const AuthModal: React.FC = () => {
       <div
         data-modal="auth"
         onClick={(e) => e.stopPropagation()}
-        className="horizon-modal-card relative w-full max-w-md rounded-3xl border shadow-2xl p-6 sm:p-7 max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+        className="horizon-modal-card relative w-full max-w-md rounded-[2rem] border shadow-morfy p-6 sm:p-7 max-h-[92vh] overflow-y-auto bg-white dark:bg-[#171324] border-[#ece8f1] dark:border-[#2a233d] text-[#1f1e24] dark:text-[#f5f2fa]"
       >
         <button
           type="button"

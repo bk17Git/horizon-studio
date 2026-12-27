@@ -209,7 +209,7 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div
       data-page="projects"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-[#faf8fb] dark:bg-[#0e0b16] text-[#1f1e24] dark:text-[#f5f2fa]"
     >
       <AppShellNav activeTab="projects" />
 
@@ -219,7 +219,7 @@ export const ProjectsPage: React.FC = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Projects</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fdeaf1] dark:bg-[#f47ca4]/20 text-[#e86390] dark:text-[#f8a3bf]">
                 {counts.all}
               </span>
             </div>
@@ -234,7 +234,7 @@ export const ProjectsPage: React.FC = () => {
             data-projects-add-mobile
             aria-label="Create new project"
             onClick={() => openCreate(projectFilter === 'video' ? 'video' : 'photo')}
-            className="sm:hidden w-9 h-9 rounded-full bg-[#0492c2] hover:bg-[#037ea8] text-white flex items-center justify-center shadow-md shadow-[#0492c2]/25 shrink-0 transition-transform active:scale-95"
+            className="sm:hidden w-9 h-9 rounded-full bg-[#f47ca4] hover:bg-[#e86390] text-white flex items-center justify-center shadow-morfy-rose shrink-0 transition-transform active:scale-95"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
           </button>
@@ -244,7 +244,7 @@ export const ProjectsPage: React.FC = () => {
             type="button"
             data-projects-add-desktop
             onClick={() => openCreate(projectFilter === 'video' ? 'video' : 'photo')}
-            className="hidden sm:inline-flex horizon-cta-shine items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-sm font-bold shadow-lg shadow-[#0492c2]/25 shrink-0 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="hidden sm:inline-flex horizon-cta-shine items-center gap-1.5 px-4 py-2 rounded-full bg-[#f47ca4] hover:bg-[#e86390] text-white text-sm font-bold shadow-morfy-rose shrink-0 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>New Project</span>
@@ -262,7 +262,7 @@ export const ProjectsPage: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search your projects..."
               aria-label="Search projects"
-              className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
+              className="w-full pl-10 pr-9 py-2.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#171324] shadow-tool text-sm focus:outline-none focus:ring-2 focus:ring-[#f47ca4]/40"
             />
             {searchQuery && (
               <button
@@ -276,7 +276,7 @@ export const ProjectsPage: React.FC = () => {
             )}
           </div>
 
-          <label className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0 self-start sm:self-auto">
+          <label className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#171324] shadow-tool text-xs font-bold text-[#777382] dark:text-[#a9a2bc] shrink-0 self-start sm:self-auto">
             <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
             <select
               aria-label="Sort projects"
@@ -303,8 +303,8 @@ export const ProjectsPage: React.FC = () => {
                 onClick={() => setProjectFilter(id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border transition-all active:scale-95 ${
                   active
-                    ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                    ? 'bg-[#f47ca4] text-white border-[#f47ca4] shadow-morfy-rose'
+                    : 'bg-white dark:bg-[#171324] text-[#777382] dark:text-[#a9a2bc] border-[#ece8f1] dark:border-[#2a233d] hover:border-[#f47ca4]/50'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -347,38 +347,40 @@ export const ProjectsPage: React.FC = () => {
                       handleOpenProject(item);
                     }
                   }}
-                  className="group flex items-center gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all hover:shadow-md bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-[#0492c2]/50"
+                  className="group flex items-center gap-3.5 p-3.5 rounded-[1.5rem] border cursor-pointer transition-all hover:shadow-morfy bg-white dark:bg-[#171324] border-[#ece8f1] dark:border-[#2a233d] hover:border-[#f47ca4]/50"
                 >
                   <div
-                    className={`w-16 h-16 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border ${
+                    className={`w-16 h-16 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center ${
                       isVideo
-                        ? 'bg-gradient-to-br from-[#0284c7] to-[#0f172a] border-slate-700/20'
-                        : 'bg-gradient-to-br from-sky-100 to-cyan-50 dark:from-slate-800 dark:to-slate-900 border-slate-200 dark:border-slate-700'
+                        ? 'bg-gradient-to-br from-[#f4c6e5] via-[#cbb9fb] to-[#a7d5fb]'
+                        : item.kind === 'carousel'
+                          ? 'bg-gradient-to-br from-[#d9e8ff] via-[#e4d9ff] to-[#fde5ef]'
+                          : 'bg-gradient-to-br from-[#ffe4dc] via-[#fde5f0] to-[#ebe5ff]'
                     }`}
                   >
                     {item.kind !== 'video' && item.thumbnailUrl ? (
                       <img src={item.thumbnailUrl} alt="" className="w-full h-full object-cover" />
                     ) : isVideo ? (
-                      <Film className="w-6 h-6 text-white/90" />
+                      <Film className="w-6 h-6 text-[#e86390]" />
                     ) : item.kind === 'carousel' ? (
-                      <Layers className="w-6 h-6 text-[#0492c2]" />
+                      <Layers className="w-6 h-6 text-[#7c61e2]" />
                     ) : (
-                      <ImageIcon className="w-6 h-6 text-[#0492c2]" />
+                      <ImageIcon className="w-6 h-6 text-[#e07a64]" />
                     )}
                   </div>
 
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-sm font-bold truncate group-hover:text-[#0492c2] dark:group-hover:text-[#38bdf8] transition-colors">
+                    <p className="text-sm font-bold truncate group-hover:text-[#e86390] transition-colors">
                       {item.title}
                     </p>
                     <div className="flex items-center gap-2">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
                           isVideo
-                            ? 'bg-cyan-500/15 text-[#0492c2] dark:text-[#38bdf8]'
+                            ? 'bg-[#fdeaf1] dark:bg-[#f47ca4]/20 text-[#e86390] dark:text-[#f8a3bf]'
                             : item.kind === 'carousel'
-                              ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                              ? 'bg-[#efeafe] dark:bg-[#b8a6f8]/20 text-[#7c61e2] dark:text-[#c9bafa]'
+                              : 'bg-[#e8f3ff] dark:bg-[#8bc6f8]/20 text-[#4895dc] dark:text-[#9dd1fa]'
                         }`}
                       >
                         {item.kind === 'video'
@@ -407,8 +409,8 @@ export const ProjectsPage: React.FC = () => {
             })}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-slate-300/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 p-10 sm:p-14 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center mx-auto">
+          <div className="rounded-[2rem] border border-dashed border-[#e5dce9] dark:border-[#2a233d] bg-white/75 dark:bg-[#171324]/50 p-10 sm:p-14 text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#fdeaf1] text-[#e86390] flex items-center justify-center mx-auto">
               <FolderOpen className="w-6 h-6" />
             </div>
             <p className="text-base font-extrabold">
@@ -427,7 +429,7 @@ export const ProjectsPage: React.FC = () => {
                     setSearchQuery('');
                     setProjectFilter('all');
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#0492c2] text-white text-xs font-bold"
+                  className="px-5 py-2.5 rounded-full bg-[#f47ca4] text-white text-xs font-bold shadow-morfy-rose"
                 >
                   Clear Filters
                 </button>
@@ -436,7 +438,7 @@ export const ProjectsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openCreate('photo', 0)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0492c2] hover:bg-[#037ea8]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold text-white bg-[#f47ca4] hover:bg-[#e86390] shadow-morfy-rose"
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
                     New Photo

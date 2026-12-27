@@ -29,7 +29,7 @@ function applyThemeToDOM(t: Theme) {
   // Update theme-color meta tag for mobile browsers & PWA
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', t === 'dark' ? '#0f172a' : '#ffffff');
+    metaThemeColor.setAttribute('content', t === 'dark' ? '#0e0b16' : '#faf8fb');
   }
 }
 

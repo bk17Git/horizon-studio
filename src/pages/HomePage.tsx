@@ -7,8 +7,9 @@ import {
   Film,
   LayoutTemplate,
   Trash2,
-  ArrowRight,
+  ChevronRight,
   Clock,
+  Play,
   Sparkles,
 } from 'lucide-react';
 import { AspectRatioType } from '../types/scrl';
@@ -187,11 +188,13 @@ export const HomePage: React.FC = () => {
     return '';
   }, [user]);
 
-  const quickActions: {
+  const quickTools: {
     id: string;
     label: string;
     sublabel: string;
     icon: React.ElementType;
+    bg: string;
+    accent: string;
     onClick: () => void;
   }[] = [
     {
@@ -199,6 +202,8 @@ export const HomePage: React.FC = () => {
       label: 'Photo',
       sublabel: 'Direct edit',
       icon: ImageIcon,
+      bg: 'bg-[#efeafe] dark:bg-[#231b3c]',
+      accent: 'text-[#7c61e2] dark:text-[#c9bafa]',
       onClick: () => openCreate('photo', 0),
     },
     {
@@ -206,6 +211,8 @@ export const HomePage: React.FC = () => {
       label: 'Carousel',
       sublabel: 'Multi-slide',
       icon: Layers,
+      bg: 'bg-[#e8f3ff] dark:bg-[#19283f]',
+      accent: 'text-[#4895dc] dark:text-[#9dd1fa]',
       onClick: () => openCreate('photo', Math.max(2, slideCount || 3)),
     },
     {
@@ -213,6 +220,8 @@ export const HomePage: React.FC = () => {
       label: 'Video',
       sublabel: 'Timeline & MP4',
       icon: Film,
+      bg: 'bg-[#fdeaf1] dark:bg-[#331a2c]',
+      accent: 'text-[#e86390] dark:text-[#f8a3bf]',
       onClick: () => openCreate('video'),
     },
     {
@@ -220,6 +229,8 @@ export const HomePage: React.FC = () => {
       label: 'Templates',
       sublabel: `${TEMPLATES_CATALOG.length} layouts`,
       icon: LayoutTemplate,
+      bg: 'bg-[#fff0ea] dark:bg-[#34211e]',
+      accent: 'text-[#e07a64] dark:text-[#f9c3b8]',
       onClick: () => navigate('/templates'),
     },
   ];
@@ -229,232 +240,274 @@ export const HomePage: React.FC = () => {
   return (
     <div
       data-page="app-home"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-[#faf8fb] dark:bg-[#0e0b16] text-[#1f1e24] dark:text-[#f5f2fa]"
     >
+      {/* Subtle futuristic iridescent backdrop glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-70 dark:opacity-25"
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 40% at 85% 4%, rgba(244, 124, 164, 0.14), transparent 65%), radial-gradient(ellipse 50% 35% at 10% 10%, rgba(184, 166, 248, 0.16), transparent 65%)',
+        }}
+      />
+
       <AppShellNav
         activeTab="home"
         onOpenCreate={() => openCreate('photo')}
         onOpenHelp={() => setShowHelpModal(true)}
       />
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-28 md:pb-12 space-y-7 sm:space-y-9">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-28 md:pb-12 space-y-7 sm:space-y-9">
         {/* Personalized Greeting */}
         <section className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8]">
+            <p className="text-xs font-bold text-[#f47ca4]">
               {firstName ? `Welcome back, ${firstName}` : 'Horizon Studio'}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
-              What are you creating today?
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5 text-[#1f1e24] dark:text-white">
+              My Studio
             </h1>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800">
-            <Sparkles className="w-3 h-3 text-[#0492c2]" />
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-white/90 dark:bg-[#171324] border border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a9a2bc] shadow-tool">
+            <Sparkles className="w-3 h-3 text-[#f47ca4]" />
             Local-only · Free Plan
           </span>
         </section>
 
-        {/* Hero Create Banner + Quick Actions */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
-          <button
-            type="button"
-            data-action="create-new-project"
-            onClick={() => openCreate('photo')}
-            className="group relative lg:col-span-7 overflow-hidden rounded-[1.75rem] p-7 sm:p-9 text-white text-center flex flex-col items-center justify-center gap-3 shadow-xl transition-all hover:scale-[1.01] active:scale-[0.985] bg-gradient-to-br from-[#0284c7] via-[#0492c2] to-[#06b6d4] shadow-[#0492c2]/25"
-          >
-            <span className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-white/15 blur-sm transition-transform duration-500 group-hover:scale-110" />
-            <span className="pointer-events-none absolute -left-16 -bottom-20 h-56 w-56 rounded-full bg-white/10" />
-            <span className="pointer-events-none absolute right-10 bottom-2 h-24 w-24 rounded-full bg-white/10" />
-
-            <span className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:rotate-90">
-              <Plus className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.5]" />
-            </span>
-
-            <div className="relative z-10 space-y-1">
-              <span className="block text-xl sm:text-2xl font-extrabold tracking-tight">
-                Create New Project
-              </span>
-              <span className="block text-xs sm:text-sm font-medium text-white/85">
-                Start a photo, carousel, or video project
+        {/* Hero Iridescent Create Card + My Projects Showcase */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">My Projects</h2>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#9895a3]">
+                {totalProjects} saved locally
               </span>
             </div>
+            <button
+              type="button"
+              data-action="create-new-project"
+              onClick={() => openCreate('photo')}
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#f47ca4] hover:text-[#e86390] transition-colors"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              Create
+            </button>
+          </div>
 
-            <div className="relative z-10 flex items-center gap-2 mt-1">
-              <span className="px-2.5 py-1 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
-                Photo
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
-                Carousel
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
-                Video
-              </span>
-            </div>
-          </button>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+            {/* Primary Morfy-style Iridescent Create Card */}
+            <button
+              type="button"
+              onClick={() => openCreate('photo')}
+              className="group relative lg:col-span-5 overflow-hidden rounded-[2rem] p-6 sm:p-7 text-left flex items-center justify-between gap-4 bg-white dark:bg-[#171324] border border-[#ece8f1] dark:border-[#2a233d] shadow-morfy transition-all hover:scale-[1.01] active:scale-[0.985]"
+            >
+              {/* Soft iridescent glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full blur-2xl opacity-70 transition-transform duration-500 group-hover:scale-110"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(244,124,164,0.34), rgba(184,166,248,0.28) 55%, rgba(139,198,248,0.18) 100%)',
+                }}
+              />
+              <div className="relative z-10 space-y-2 min-w-0">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#fdeaf1] dark:bg-[#f47ca4]/20 text-[#e86390] dark:text-[#f8a3bf]">
+                  New Canvas
+                </span>
+                <span className="block text-xl sm:text-2xl font-extrabold tracking-tight text-[#1f1e24] dark:text-white leading-tight">
+                  Create New Project
+                </span>
+                <span className="block text-xs text-[#777382] dark:text-[#a9a2bc]">
+                  Photo, seamless carousel, or video reel
+                </span>
+                <span className="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-full bg-gradient-to-r from-[#f47ca4] via-[#d792ee] to-[#8bc6f8] text-white text-xs font-bold shadow-morfy-rose">
+                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                  Start Creating
+                </span>
+              </div>
 
-          {/* Quick Action Circular Buttons */}
-          <div className="lg:col-span-5 rounded-[1.75rem] border p-5 sm:p-6 flex flex-col justify-center bg-white dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-800/80">
-            <p className="hidden lg:block text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-              Quick Start
-            </p>
-            <div className="grid grid-cols-4 lg:grid-cols-2 gap-3 sm:gap-4">
-              {quickActions.map(({ id, label, sublabel, icon: Icon, onClick }) => (
-                <button
-                  key={id}
-                  type="button"
-                  data-quick-action={id}
-                  onClick={onClick}
-                  className="group flex flex-col lg:flex-row items-center lg:gap-3.5 gap-2 lg:p-3 lg:rounded-2xl lg:border transition-all active:scale-95 text-center lg:text-left border-transparent lg:hover:border-[#0492c2]/35 lg:bg-slate-50/80 lg:dark:bg-slate-800/50"
-                >
-                  <span className="w-14 h-14 lg:w-12 lg:h-12 rounded-full flex items-center justify-center border transition-all group-hover:scale-105 shrink-0 bg-slate-100 dark:bg-slate-800 border-slate-200/70 dark:border-slate-700 text-[#0492c2] dark:text-[#38bdf8] group-hover:bg-[#0492c2]/10">
-                    <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block text-xs sm:text-sm font-bold leading-tight truncate">
-                      {label}
-                    </span>
-                    <span className="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      {sublabel}
-                    </span>
+              <div className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 shrink-0 horizon-liquid-orb" aria-hidden="true" />
+            </button>
+
+            {/* Recent Project Cards (horizontal scroll on mobile, 2x2 grid on desktop) */}
+            <div className="lg:col-span-7 flex flex-col justify-between gap-3">
+              {recentPreview.length > 0 ? (
+                <>
+                  <div className="flex sm:grid sm:grid-cols-2 gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none snap-x snap-mandatory">
+                    {recentPreview.map((item, idx) => {
+                      const isVideo = item.kind === 'video';
+                      const coverBg = isVideo
+                        ? 'from-[#f4c6e5] via-[#cbb9fb] to-[#a7d5fb]'
+                        : item.kind === 'carousel'
+                          ? 'from-[#d9e8ff] via-[#e4d9ff] to-[#fde5ef]'
+                          : 'from-[#ffe4dc] via-[#fde5f0] to-[#ebe5ff]';
+                      return (
+                        <div
+                          key={`${item.kind}-${item.id}`}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() =>
+                            navigate(
+                              isVideo
+                                ? `/video?projectId=${encodeURIComponent(item.id)}`
+                                : `/editor?projectId=${encodeURIComponent(item.id)}`
+                            )
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              navigate(
+                                isVideo
+                                  ? `/video?projectId=${encodeURIComponent(item.id)}`
+                                  : `/editor?projectId=${encodeURIComponent(item.id)}`
+                              );
+                            }
+                          }}
+                          className="group snap-start shrink-0 w-[250px] sm:w-auto rounded-[1.6rem] p-2.5 border bg-white dark:bg-[#171324] border-[#ece8f1] dark:border-[#2a233d] shadow-morfy cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col gap-2.5"
+                        >
+                          <div className="flex items-stretch gap-2 h-24">
+                            <div
+                              className={`relative flex-1 rounded-2xl overflow-hidden bg-gradient-to-br ${coverBg} flex items-center justify-center`}
+                            >
+                              {item.kind !== 'video' && item.thumbnailUrl ? (
+                                <img src={item.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+                              ) : (
+                                <span className="w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-sm text-[#e86390]">
+                                  {isVideo ? (
+                                    <Play className="w-4 h-4 ml-0.5 fill-current" />
+                                  ) : item.kind === 'carousel' ? (
+                                    <Layers className="w-4 h-4" />
+                                  ) : (
+                                    <ImageIcon className="w-4 h-4" />
+                                  )}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Signature Morfy Vertical "EDIT" Rose Pill on first card */}
+                            {idx === 0 && (
+                              <span className="w-7 rounded-xl bg-[#f47ca4] text-white flex items-center justify-center text-[8px] font-extrabold tracking-widest uppercase [writing-mode:vertical-rl] rotate-180 shrink-0 shadow-sm">
+                                EDIT MORE
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 px-1">
+                            <div className="min-w-0">
+                              <p className="text-[9px] font-bold uppercase tracking-wider text-[#9895a3] flex items-center gap-1">
+                                <span className="text-[#f47ca4]">
+                                  {isVideo
+                                    ? `VIDEO · ${formatTimeUs(item.durationUs)}`
+                                    : item.kind === 'carousel'
+                                      ? `${item.slideCount} SLIDES`
+                                      : `PHOTO · ${item.aspectRatio}`}
+                                </span>
+                                <span>·</span>
+                                <Clock className="w-2.5 h-2.5" />
+                                <span className="truncate">{formatUpdatedLabel(item.updatedAt)}</span>
+                              </p>
+                              <p className="text-xs sm:text-sm font-extrabold truncate mt-0.5 text-[#1f1e24] dark:text-white">
+                                {item.title}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${item.title}`}
+                              onClick={(e) => void handleDeleteProject(item, e)}
+                              className="p-1.5 rounded-full text-[#9895a3] hover:text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </button>
-              ))}
+                  <div className="flex items-center justify-between px-1">
+                    <div className="flex items-center gap-1.5">
+                      {recentPreview.map((item, i) => (
+                        <span
+                          key={item.id}
+                          className={`h-1.5 rounded-full transition-all ${
+                            i === 0 ? 'w-5 bg-[#f47ca4]' : 'w-1.5 bg-[#e6dbe6] dark:bg-[#2a233d]'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <Link
+                      to="/projects"
+                      data-nav-see-all-projects
+                      className="inline-flex items-center gap-0.5 text-xs font-bold text-[#f47ca4] hover:text-[#e86390]"
+                    >
+                      All projects
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <div className="h-full rounded-[2rem] border border-dashed border-[#e5dce9] dark:border-[#2a233d] bg-white/70 dark:bg-[#171324]/60 p-7 flex flex-col items-center justify-center text-center gap-2">
+                  <p className="text-sm font-extrabold">No projects on this device yet</p>
+                  <p className="text-xs text-[#777382] dark:text-[#a9a2bc] max-w-xs">
+                    Everything stays private in your browser. Start a photo, carousel, or video below.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Compact Recent Projects (top 4 only — full manager lives at /projects) */}
+        {/* Quick Tools Row (Morfy pastel "Character Voices" rainbow cards!) */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Recent Projects</h2>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                {totalProjects}
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Quick Tools</h2>
+            <div className="flex items-center gap-1.5 text-[#777382] dark:text-[#a9a2bc]">
+              <span className="w-6 h-6 rounded-full border border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#171324] flex items-center justify-center">
+                <ChevronRight className="w-3.5 h-3.5 rotate-180 opacity-45" />
+              </span>
+              <span className="w-6 h-6 rounded-full border border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#171324] flex items-center justify-center">
+                <ChevronRight className="w-3.5 h-3.5" />
               </span>
             </div>
-            <Link
-              to="/projects"
-              data-nav-see-all-projects
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
-            >
-              See All
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
 
-          {recentPreview.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {recentPreview.map((item) => {
-                const isVideo = item.kind === 'video';
-                return (
-                  <div
-                    key={`${item.kind}-${item.id}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() =>
-                      navigate(
-                        isVideo
-                          ? `/video?projectId=${encodeURIComponent(item.id)}`
-                          : `/editor?projectId=${encodeURIComponent(item.id)}`
-                      )
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        navigate(
-                          isVideo
-                            ? `/video?projectId=${encodeURIComponent(item.id)}`
-                            : `/editor?projectId=${encodeURIComponent(item.id)}`
-                        );
-                      }
-                    }}
-                    className="group flex items-center gap-3.5 p-3 rounded-2xl border cursor-pointer transition-all hover:shadow-md bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-[#0492c2]/50"
-                  >
-                    <div
-                      className={`w-14 h-14 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border ${
-                        isVideo
-                          ? 'bg-gradient-to-br from-[#0284c7] to-[#0f172a] border-slate-700/20'
-                          : 'bg-gradient-to-br from-sky-100 to-cyan-50 dark:from-slate-800 dark:to-slate-900 border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      {item.kind !== 'video' && item.thumbnailUrl ? (
-                        <img src={item.thumbnailUrl} alt="" className="w-full h-full object-cover" />
-                      ) : isVideo ? (
-                        <Film className="w-5 h-5 text-white/90" />
-                      ) : item.kind === 'carousel' ? (
-                        <Layers className="w-5 h-5 text-[#0492c2]" />
-                      ) : (
-                        <ImageIcon className="w-5 h-5 text-[#0492c2]" />
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="text-sm font-bold truncate">{item.title}</p>
-                      <p className="text-[11px] font-semibold text-[#0492c2] dark:text-[#38bdf8]">
-                        {item.kind === 'video'
-                          ? `Video · ${formatTimeUs(item.durationUs)}`
-                          : item.kind === 'carousel'
-                            ? `Carousel · ${item.slideCount} slides`
-                            : `Photo · ${item.aspectRatio}`}
-                      </p>
-                      <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <Clock className="w-3 h-3" />
-                        {formatUpdatedLabel(item.updatedAt)}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-label={`Delete ${item.title}`}
-                      onClick={(e) => void handleDeleteProject(item, e)}
-                      className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-3xl border border-dashed border-slate-300/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 p-7 sm:p-9 text-center space-y-3">
-              <p className="text-sm font-bold">No projects on this device yet</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Everything you create is saved locally in your browser—start with a photo, carousel, or video.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openCreate('photo', 0)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0492c2]"
+          <div className="grid grid-cols-4 gap-2.5 sm:gap-4">
+            {quickTools.map(({ id, label, sublabel, icon: Icon, bg, accent, onClick }) => (
+              <button
+                key={id}
+                type="button"
+                data-quick-action={id}
+                onClick={onClick}
+                className={`group rounded-[1.5rem] sm:rounded-[1.8rem] p-3 sm:p-5 flex flex-col items-center justify-between gap-2.5 sm:gap-3 transition-all hover:-translate-y-1 active:scale-95 border border-white/80 dark:border-white/5 shadow-morfy ${bg}`}
+              >
+                <span className={`text-[11px] sm:text-sm font-extrabold truncate max-w-full text-[#1f1e24] dark:text-white`}>
+                  {label}
+                </span>
+                <span className="text-[10px] text-[#777382] dark:text-[#b2abc4] hidden sm:block -mt-2">
+                  {sublabel}
+                </span>
+                <span
+                  className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-white/90 dark:bg-[#171324]/90 shadow-sm flex items-center justify-center transition-transform group-hover:scale-110 ${accent}`}
                 >
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  New Photo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openCreate('video')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  <Film className="w-3.5 h-3.5" />
-                  New Video
-                </button>
-              </div>
-            </div>
-          )}
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.2} />
+                </span>
+              </button>
+            ))}
+          </div>
         </section>
 
         {/* Popular Templates Row */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Popular Templates</h2>
+            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Templates</h2>
             <button
               type="button"
               data-nav-templates
               onClick={() => navigate('/templates')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
+              className="inline-flex items-center gap-0.5 text-xs font-bold text-[#f47ca4] hover:text-[#e86390]"
             >
-              See All
-              <ArrowRight className="w-3.5 h-3.5" />
+              More
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
@@ -469,13 +522,13 @@ export const HomePage: React.FC = () => {
         </section>
 
         {/* Compact Legal Footer */}
-        <footer className="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <footer className="pt-6 border-t border-[#ece8f1] dark:border-[#241d36] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9895a3]">
           <span>Horizon Studio from LightWayCo · Stored locally on your device</span>
           <div className="flex items-center gap-4">
-            <Link to="/privacy" data-footer-privacy className="hover:underline">
+            <Link to="/privacy" data-footer-privacy className="hover:text-[#f47ca4] hover:underline">
               Privacy Policy
             </Link>
-            <Link to="/terms" data-footer-terms className="hover:underline">
+            <Link to="/terms" data-footer-terms className="hover:text-[#f47ca4] hover:underline">
               Terms of Service
             </Link>
           </div>

@@ -44,8 +44,8 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
     <div className="flex flex-col space-y-3 p-4 pb-12">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <LayoutTemplate className="w-4 h-4 text-[#0492c2]" />
+          <h3 className="text-sm font-extrabold text-[#1f1e24] dark:text-white flex items-center gap-1.5">
+            <LayoutTemplate className="w-4 h-4 text-[#f47ca4]" />
             Creator Templates
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
@@ -76,8 +76,8 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
               onClick={() => setModeFilter(tab.id)}
               className={`min-h-[34px] px-2 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${
                 active
-                  ? 'bg-white dark:bg-slate-900 text-[#0492c2] shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#171324] text-[#e05688] dark:text-[#f9a6c3] shadow-sm'
+                  : 'text-[#777382] dark:text-[#a69fb8] hover:text-[#1f1e24] dark:hover:text-white'
               }`}
             >
               {tab.label}
@@ -97,8 +97,8 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
               onClick={() => setCategoryFilter(cat)}
               className={`min-h-[34px] px-3 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 border transition-all ${
                 active
-                  ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                  ? 'bg-[#f47ca4] text-white border-[#f47ca4] shadow-sm'
+                  : 'bg-white dark:bg-[#171324] text-[#5c5868] dark:text-[#c9c3d8] border-[#ece8f1] dark:border-[#2a233d] hover:border-[#f47ca4]/50'
               }`}
             >
               {cat}
@@ -116,7 +116,7 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
             data-template-card={tmpl.id}
             data-template-mode={tmpl.mode}
             onClick={() => onApplyTemplate?.(tmpl.id)}
-            className="group text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2] dark:hover:border-[#0492c2] overflow-hidden shadow-sm hover:shadow-md transition-all"
+            className="group text-left rounded-[1.25rem] border border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#171324] hover:border-[#f47ca4] dark:hover:border-[#f47ca4] overflow-hidden shadow-morfy transition-all"
           >
             <div className="relative h-28 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
               <img
@@ -166,7 +166,7 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                     {tmpl.name}
                   </h4>
                 </div>
-                <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-slate-900 text-[10px] font-extrabold shadow group-hover:bg-[#0492c2] group-hover:text-white transition-colors">
+                <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-[#1f1e24] text-[10px] font-extrabold shadow group-hover:bg-[#f47ca4] group-hover:text-white transition-colors">
                   Use
                   <ArrowRight className="w-3 h-3" />
                 </span>

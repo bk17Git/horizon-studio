@@ -69,21 +69,21 @@ export const PWAInstallPrompt: React.FC = () => {
   if (isInstalled || (!showBanner && !showIOSGuide)) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 max-w-sm border rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+    <div className="fixed bottom-24 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 max-w-sm border rounded-[1.5rem] p-3.5 shadow-morfy flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300 bg-white/95 dark:bg-[#171324]/95 backdrop-blur-xl border-[#ece8f1] dark:border-[#2a233d]">
       <div className="flex items-center gap-3 min-w-0">
         <HorizonLogo size="md" className="w-10 h-10" />
         <div className="min-w-0">
-          <p className="text-xs font-bold leading-tight text-slate-900 dark:text-slate-100">
+          <p className="text-xs font-bold leading-tight text-[#1f1e24] dark:text-[#f6f3fa]">
             Install Horizon App
           </p>
           {showBanner ? (
-            <p className="text-[11px] truncate text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] truncate text-[#777382] dark:text-[#a69fb8]">
               Add to Home Screen for fullscreen mode
             </p>
           ) : (
-            <p className="text-[11px] leading-snug flex items-center gap-1 flex-wrap mt-0.5 text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] leading-snug flex items-center gap-1 flex-wrap mt-0.5 text-[#777382] dark:text-[#a69fb8]">
               <span>Tap</span>
-              <Share className="w-3 h-3 inline text-[#0492c2]" />
+              <Share className="w-3 h-3 inline text-[#f47ca4]" />
               <span>then &ldquo;Add to Home Screen&rdquo;</span>
             </p>
           )}
@@ -94,14 +94,14 @@ export const PWAInstallPrompt: React.FC = () => {
         {showBanner && (
           <button
             onClick={handleInstall}
-            className="px-3 py-1.5 rounded-xl text-white text-xs font-bold transition-all shadow-sm bg-[#0492c2] hover:bg-[#037ea8]"
+            className="px-3.5 py-1.5 rounded-full text-white text-xs font-bold transition-all shadow-morfy-rose bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] hover:opacity-95"
           >
             Install
           </button>
         )}
         <button
           onClick={() => (showBanner ? setShowBanner(false) : dismissIOS())}
-          className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+          className="p-1.5 rounded-full text-[#9895a3] hover:text-[#1f1e24] dark:hover:text-white hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] transition-colors"
           title="Dismiss"
           aria-label="Dismiss install banner"
         >

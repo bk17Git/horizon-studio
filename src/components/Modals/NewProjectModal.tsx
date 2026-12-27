@@ -99,7 +99,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
     navigate(`/video?${new URLSearchParams({ ratio: videoRatio }).toString()}`);
   };
 
-  const activeRing = 'border-[#0492c2] bg-[#0492c2]/5 dark:bg-[#0492c2]/15';
+  const activeRing = 'border-[#f47ca4] bg-[#fdeaf1]/60 dark:bg-[#f47ca4]/15';
 
   return (
     <div
@@ -109,7 +109,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
       <div
         data-modal="new-project"
         onClick={(e) => e.stopPropagation()}
-        className="horizon-modal-card relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 sm:p-7 border max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+        className="horizon-modal-card relative w-full max-w-lg rounded-t-[2rem] sm:rounded-[2rem] shadow-morfy p-6 sm:p-7 border max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#171324] border-[#ece8f1] dark:border-[#2a233d] text-[#1f1e24] dark:text-[#f5f2fa]"
       >
         <button
           type="button"
@@ -128,15 +128,15 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
         </div>
 
         {/* Equal Photo / Carousel vs Video Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border mb-5 bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full border mb-5 bg-[#faf8fb] dark:bg-[#0e0b16] border-[#ece8f1] dark:border-[#2a233d]">
           <button
             type="button"
             data-create-tab="photo"
             onClick={() => setTab('photo')}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            className={`flex items-center justify-center gap-2 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
               tab === 'photo'
-                ? 'bg-white dark:bg-slate-900 text-[#0492c2] dark:text-[#38bdf8] shadow-sm'
-                : 'text-slate-500 dark:text-slate-400'
+                ? 'bg-white dark:bg-[#171324] text-[#e86390] dark:text-[#f8a3bf] shadow-tool'
+                : 'text-[#777382] dark:text-[#a9a2bc]'
             }`}
           >
             <ImageIcon className="w-4 h-4" />
@@ -146,10 +146,10 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             type="button"
             data-create-tab="video"
             onClick={() => setTab('video')}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+            className={`flex items-center justify-center gap-2 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
               tab === 'video'
-                ? 'bg-white dark:bg-slate-900 text-[#0492c2] dark:text-[#38bdf8] shadow-sm'
-                : 'text-slate-500 dark:text-slate-400'
+                ? 'bg-white dark:bg-[#171324] text-[#e86390] dark:text-[#f8a3bf] shadow-tool'
+                : 'text-[#777382] dark:text-[#a9a2bc]'
             }`}
           >
             <Film className="w-4 h-4" />
@@ -174,9 +174,9 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                 data-action="direct-photo-open"
                 disabled={isLoadingDirectPhoto}
                 onClick={() => directPhotoInputRef.current?.click()}
-                className="w-full p-3.5 rounded-2xl border-2 flex items-center gap-3 text-left transition-all active:scale-[0.99] disabled:opacity-60 border-[#0492c2]/35 hover:border-[#0492c2] bg-[#0492c2]/5 dark:bg-[#0492c2]/15"
+                className="w-full p-3.5 rounded-2xl border-2 flex items-center gap-3 text-left transition-all active:scale-[0.99] disabled:opacity-60 border-[#f47ca4]/35 hover:border-[#f47ca4] bg-[#fdeaf1]/50 dark:bg-[#f47ca4]/10"
               >
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 bg-[#0492c2]">
+                <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0 bg-gradient-to-br from-[#f47ca4] to-[#b8a6f8]">
                   <ImagePlus className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -196,7 +196,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                   Aspect Ratio
                 </label>
                 {slideCount === 0 && (
-                  <span className="text-[10px] font-semibold text-[#0492c2]">
+                  <span className="text-[10px] font-semibold text-[#e86390]">
                     Auto-fits photo
                   </span>
                 )}
@@ -216,7 +216,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                     >
                       <div
                         className={`mx-auto border-2 rounded-sm mb-1.5 ${
-                          isActive ? 'border-[#0492c2]' : 'border-slate-300 dark:border-slate-600'
+                          isActive ? 'border-[#f47ca4]' : 'border-slate-300 dark:border-slate-600'
                         }`}
                         style={{
                           width: `${Math.min(24, 24 * cfg.ratio)}px`,
@@ -243,7 +243,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                   max={10}
                   value={slideCount}
                   onChange={(e) => setSlideCount(Number(e.target.value))}
-                  className="flex-1 h-2 rounded-lg cursor-pointer accent-[#0492c2] bg-slate-200 dark:bg-slate-700"
+                  className="flex-1 h-2 rounded-lg cursor-pointer accent-[#f47ca4] bg-[#efeaf3] dark:bg-[#2a233d]"
                 />
                 <div className="w-10 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-extrabold text-sm">
                   {slideCount}
@@ -263,7 +263,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                     type="button"
                     onClick={() => setBgColor(c)}
                     className={`w-7 h-7 rounded-full border-2 transition-all ${
-                      bgColor === c ? 'border-[#0492c2] scale-110' : 'border-slate-200 dark:border-slate-700'
+                      bgColor === c ? 'border-[#f47ca4] scale-110' : 'border-slate-200 dark:border-slate-700'
                     }`}
                     style={{ background: c }}
                   />
@@ -281,7 +281,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             <button
               type="button"
               onClick={handleStartPhotoProject}
-              className="horizon-cta-shine w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-white font-bold text-sm shadow-lg transition-all active:scale-[0.98] bg-[#0492c2] hover:bg-[#037ea8]"
+              className="horizon-cta-shine w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-white font-bold text-sm shadow-morfy-rose transition-all active:scale-[0.98] bg-gradient-to-r from-[#f47ca4] via-[#d792ee] to-[#8bc6f8]"
             >
               <Monitor className="w-4 h-4" />
               Open Photo Editor
@@ -309,7 +309,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                     <div className="flex items-center justify-between">
                       <div
                         className={`border-2 rounded-sm ${
-                          isActive ? 'border-[#0492c2]' : 'border-slate-300 dark:border-slate-600'
+                          isActive ? 'border-[#f47ca4]' : 'border-slate-300 dark:border-slate-600'
                         }`}
                         style={{
                           width: `${Math.min(28, 28 * cfg.ratio)}px`,
@@ -328,7 +328,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             </div>
 
             <div className="flex items-start gap-2.5 p-3 rounded-2xl border text-[11px] bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
-              <HardDrive className="w-4 h-4 shrink-0 text-[#0492c2] mt-0.5" />
+              <HardDrive className="w-4 h-4 shrink-0 text-[#f47ca4] mt-0.5" />
               <span>
                 Videos stay strictly on your device—trim, grade with 3D LUTs, add text &amp; audio, and export MP4 right in your browser.
               </span>
@@ -338,7 +338,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               type="button"
               data-action="start-video-studio"
               onClick={handleStartVideoProject}
-              className="horizon-cta-shine w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-white font-bold text-sm shadow-lg transition-all active:scale-[0.98] bg-[#0492c2] hover:bg-[#037ea8]"
+              className="horizon-cta-shine w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-white font-bold text-sm shadow-morfy-rose transition-all active:scale-[0.98] bg-gradient-to-r from-[#f47ca4] via-[#d792ee] to-[#8bc6f8]"
             >
               <Film className="w-4 h-4" />
               Open Video Studio ({videoRatio})

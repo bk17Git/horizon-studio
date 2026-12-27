@@ -138,14 +138,14 @@ function EditorRoute() {
 
 function EditorLoadingScreen({ label = 'Loading Horizon Studio...' }: { label?: string }) {
   return (
-    <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#f8fafc] gap-4">
+    <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#faf8fb] dark:bg-[#0e0b16] gap-4">
       <HorizonLogo size="lg" className="animate-pulse" />
       <div className="flex flex-col items-center gap-1">
-        <p className="text-sm font-bold text-slate-700">{label}</p>
-        <p className="text-xs text-slate-400">Preparing your canvas</p>
+        <p className="text-sm font-bold text-[#1f1e24] dark:text-[#f6f3fa]">{label}</p>
+        <p className="text-xs text-[#777382] dark:text-[#a69fb8]">Preparing your canvas</p>
       </div>
-      <div className="w-32 h-1 bg-slate-200 rounded-full overflow-hidden">
-        <div className="h-full bg-[#0492c2] rounded-full animate-[loading_1.5s_ease-in-out_infinite]" style={{ width: '60%' }} />
+      <div className="w-32 h-1.5 bg-[#ece8f1] dark:bg-[#2a233d] rounded-full overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-[#f47ca4] via-[#b8a6f8] to-[#8bc6f8] rounded-full animate-[loading_1.5s_ease-in-out_infinite]" style={{ width: '60%' }} />
       </div>
     </div>
   );

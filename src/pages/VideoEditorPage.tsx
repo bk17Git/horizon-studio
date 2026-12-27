@@ -902,7 +902,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         visible: true,
         zIndex: project.timeline.overlays.length + 1,
         shapeKind: kind,
-        fill: preset?.fill || '#0492c2',
+        fill: preset?.fill || '#f47ca4',
         stroke: preset?.stroke || 'transparent',
         strokeWidth: preset?.strokeWidth || 0,
         strokeStyle: preset?.strokeStyle || 'solid',
@@ -933,13 +933,13 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
     onGestureEnd: () => setHistory((h) => clearHistoryCoalesce(h)),
   };
 
-  const accentBg = 'bg-[#0492c2] hover:bg-[#037ea8]';
-  const accentText = 'text-[#0492c2]';
+  const accentBg = 'bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] hover:opacity-95 shadow-morfy-rose';
+  const accentText = 'text-[#f47ca4]';
   const overlayVisibleNow =
     selectedOverlay && playheadUs >= selectedOverlay.startUs && playheadUs <= selectedOverlay.endUs;
 
   return (
-    <div className="h-app-dvh w-screen overflow-hidden flex flex-col font-sans bg-[#080c14] text-slate-100">
+    <div className="h-app-dvh w-screen overflow-hidden flex flex-col font-sans bg-[#faf8fb] dark:bg-[#0e0b16] text-[#1f1e24] dark:text-[#f6f3fa]">
       {/* Hidden quick picker for empty stage & toolbar Add */}
       <input
         ref={quickMediaInputRef}
@@ -954,13 +954,13 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
       />
 
       {/* Top Studio Header */}
-      <header className="h-11 sm:h-14 px-2 sm:px-4 border-b flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 bg-[#0b101b] border-slate-800">
+      <header className="h-11 sm:h-14 px-2 sm:px-4 border-b flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 bg-white/90 dark:bg-[#171324]/95 backdrop-blur-xl border-[#ece8f1] dark:border-[#2a233d]">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={() => navigate('/')}
             aria-label="Back to Home"
-            className="p-2 rounded-xl hover:bg-white/10 text-slate-300 shrink-0"
+            className="p-2 rounded-full hover:bg-[#fdeaf1] dark:hover:bg-[#341a2b] text-[#5c5868] dark:text-[#c9c3d8] shrink-0 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -971,9 +971,9 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             value={project.title}
             onChange={(e) => dispatch({ type: 'SET_TITLE', title: e.target.value }, { coalesceKey: 'title' })}
             onBlur={() => setHistory((h) => clearHistoryCoalesce(h))}
-            className="bg-transparent text-xs sm:text-sm font-extrabold text-white border border-transparent hover:border-slate-700 focus:border-[#0492c2] rounded-lg px-1.5 py-1 focus:outline-none min-w-0 w-20 sm:w-44 truncate"
+            className="bg-transparent text-xs sm:text-sm font-extrabold text-[#1f1e24] dark:text-white border border-transparent hover:border-[#ece8f1] dark:hover:border-[#2a233d] focus:border-[#f47ca4] rounded-xl px-1.5 py-1 focus:outline-none min-w-0 w-20 sm:w-44 truncate"
           />
-          <span className="hidden lg:inline text-[10px] font-medium text-slate-500 whitespace-nowrap">
+          <span className="hidden lg:inline text-[10px] font-medium text-[#9895a3] dark:text-[#7f7792] whitespace-nowrap">
             {saveLabel}
           </span>
         </div>
@@ -985,7 +985,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             disabled={history.past.length === 0}
             aria-label="Undo"
             title="Undo (Cmd/Ctrl+Z)"
-            className="p-2 rounded-xl hover:bg-white/10 text-slate-300 disabled:opacity-30"
+            className="p-2 rounded-full hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] text-[#5c5868] dark:text-[#c9c3d8] disabled:opacity-30"
           >
             <Undo2 className="w-4 h-4" />
           </button>
@@ -995,7 +995,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             disabled={history.future.length === 0}
             aria-label="Redo"
             title="Redo (Cmd/Ctrl+Shift+Z)"
-            className="p-2 rounded-xl hover:bg-white/10 text-slate-300 disabled:opacity-30"
+            className="p-2 rounded-full hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] text-[#5c5868] dark:text-[#c9c3d8] disabled:opacity-30"
           >
             <Redo2 className="w-4 h-4" />
           </button>
@@ -1004,7 +1004,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             aria-label="Aspect Ratio"
             value={project.aspectRatio}
             onChange={(e) => dispatch({ type: 'SET_ASPECT_RATIO', aspectRatio: e.target.value as AspectRatioType })}
-            className="px-1.5 sm:px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-100"
+            className="px-2 sm:px-2.5 py-1.5 rounded-full bg-[#f5f2f8] dark:bg-[#1f1930] border border-[#ece8f1] dark:border-[#2a233d] text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa]"
           >
             {(Object.keys(ASPECT_RATIOS) as AspectRatioType[]).map((r) => (
               <option key={r} value={r}>
@@ -1017,7 +1017,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             aria-label="Frames per second"
             value={project.timeline.fps}
             onChange={(e) => dispatch({ type: 'SET_FPS', fps: Number(e.target.value) as VideoFps })}
-            className="hidden sm:block px-2 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-100"
+            className="hidden sm:block px-2.5 py-1.5 rounded-full bg-[#f5f2f8] dark:bg-[#1f1930] border border-[#ece8f1] dark:border-[#2a233d] text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa]"
           >
             <option value={24}>24 fps</option>
             <option value={30}>30 fps</option>
@@ -1029,9 +1029,9 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             onClick={handleGrabFrameToPhoto}
             disabled={project.timeline.main.length === 0}
             title="Grab current frame into Photo Editor"
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700 hover:border-slate-500 text-xs font-bold text-slate-200 disabled:opacity-35"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#1f1930] hover:border-[#f47ca4]/50 text-xs font-bold text-[#5c5868] dark:text-[#c9c3d8] disabled:opacity-35"
           >
-            <Camera className="w-3.5 h-3.5" />
+            <Camera className="w-3.5 h-3.5 text-[#b8a6f8]" />
             <span>Frame</span>
           </button>
 
@@ -1045,9 +1045,9 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
             }}
             title="Preview on Instagram Reels, TikTok, YouTube & X"
             aria-label="Social Media Preview"
-            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-700 hover:border-slate-500 text-xs font-bold text-slate-200 disabled:opacity-35 shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#1f1930] hover:border-[#f47ca4]/50 text-xs font-bold text-[#5c5868] dark:text-[#c9c3d8] disabled:opacity-35 shrink-0"
           >
-            <Smartphone className="w-3.5 h-3.5 text-[#38bdf8]" />
+            <Smartphone className="w-3.5 h-3.5 text-[#f47ca4]" />
             <span className="hidden sm:inline">Preview</span>
           </button>
 
@@ -1059,7 +1059,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
               setIsPlaying(false);
               setShowExportModal(true);
             }}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-white font-bold text-xs shadow-lg disabled:opacity-40 transition-all ${accentBg}`}
+            className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-white font-bold text-xs shadow-lg disabled:opacity-40 transition-all ${accentBg}`}
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>
@@ -1072,7 +1072,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         {/* Desktop Icon Rail */}
         <nav
           aria-label="Video editing tools"
-          className="hidden md:flex w-[72px] shrink-0 border-r flex-col items-center py-3 gap-1.5 bg-[#0b101b] border-slate-800"
+          className="hidden md:flex w-[74px] shrink-0 border-r flex-col items-center py-3 gap-1.5 bg-white dark:bg-[#141020] border-[#ece8f1] dark:border-[#2a233d]"
         >
           {TOOL_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -1083,10 +1083,10 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                 type="button"
                 data-video-tab={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-14 py-2 rounded-xl flex flex-col items-center gap-1 text-[10px] font-bold transition-colors ${
+                className={`w-14 py-2 rounded-2xl flex flex-col items-center gap-1 text-[10px] font-bold transition-colors ${
                   active
-                    ? 'bg-[#0492c2]/20 text-sky-300'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                    ? 'bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3]'
+                    : 'text-[#777382] dark:text-[#a69fb8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] hover:text-[#1f1e24] dark:hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -1097,15 +1097,15 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         </nav>
 
         {/* Desktop Side Panel */}
-        <aside className="hidden md:block w-[296px] shrink-0 border-r overflow-y-auto bg-[#0d1320] border-slate-800">
+        <aside className="hidden md:block w-[296px] shrink-0 border-r overflow-y-auto bg-white/80 dark:bg-[#171324] border-[#ece8f1] dark:border-[#2a233d]">
           <VideoToolPanels {...toolPanelsProps} />
         </aside>
 
         {/* Live Hybrid Preview Stage */}
-        <main className="flex-1 flex flex-col items-center justify-center px-1 pt-1 pb-0.5 sm:p-5 min-w-0 min-h-0 relative bg-[radial-gradient(ellipse_at_center,rgba(30,41,59,0.35),rgba(8,12,20,1))]">
+        <main className="flex-1 flex flex-col items-center justify-center px-1 pt-1 pb-0.5 sm:p-5 min-w-0 min-h-0 relative bg-[radial-gradient(ellipse_at_center,rgba(244,124,164,0.12),rgba(250,248,251,1))] dark:bg-[radial-gradient(ellipse_at_center,rgba(184,166,248,0.10),rgba(14,11,22,1))]">
           <div className="flex-1 w-full flex items-center justify-center min-h-[160px] relative">
             <div
-              className="relative max-h-full max-w-full shadow-2xl rounded-xl sm:rounded-2xl overflow-hidden border border-white/10"
+              className="relative max-h-full max-w-full shadow-morfy rounded-2xl sm:rounded-3xl overflow-hidden border border-[#ece8f1] dark:border-[#2a233d]"
               style={{
                 aspectRatio: `${previewDims.width} / ${previewDims.height}`,
                 height: '100%',
@@ -1143,13 +1143,13 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
 
               {/* Friendly Non-Intimidating Empty Launcher */}
               {project.timeline.main.length === 0 && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center gap-3 bg-slate-950/75 backdrop-blur-[2px]">
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#0492c2]/20">
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center gap-3 bg-gradient-to-br from-[#fdeaf1]/95 via-[#efeafe]/95 to-[#e8f3ff]/95 dark:from-[#1f1328]/95 dark:via-[#171324]/95 dark:to-[#132033]/95 backdrop-blur-sm">
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-white/80 dark:bg-white/10 shadow-sm">
                     <Film className={`w-6 h-6 ${accentText}`} />
                   </div>
                   <div>
-                    <p className="text-sm font-extrabold text-white">Easy Video Editing</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5 max-w-[210px]">
+                    <p className="text-sm font-extrabold text-[#1f1e24] dark:text-white">Easy Video Editing</p>
+                    <p className="text-[11px] text-[#5c5868] dark:text-[#c9c3d8] mt-0.5 max-w-[210px]">
                       Pick a clip from your phone or computer — edit simply, no experience needed.
                     </p>
                   </div>
@@ -1157,27 +1157,27 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                     <button
                       type="button"
                       onClick={() => quickMediaInputRef.current?.click()}
-                      className={`w-full py-2.5 rounded-xl text-xs font-bold text-white shadow flex items-center justify-center gap-1.5 ${accentBg}`}
+                      className={`w-full py-2.5 rounded-full text-xs font-bold text-white shadow flex items-center justify-center gap-1.5 ${accentBg}`}
                     >
                       <Upload className="w-3.5 h-3.5" />
                       Add Video or Photo
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleAddTitleCard('HORIZON REEL', '#0492c2', '#ffffff')}
-                      className="w-full py-2 rounded-xl text-[11px] font-bold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15"
+                      onClick={() => handleAddTitleCard('HORIZON REEL', '#f47ca4', '#ffffff')}
+                      className="w-full py-2 rounded-full text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa] bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-[#ece8f1] dark:border-white/15"
                     >
                       Try with a Title Card
                     </button>
                   </div>
-                  <p className="text-[9px] text-slate-500">No watermark · Undo anytime · Local only</p>
+                  <p className="text-[9px] text-[#777382] dark:text-[#a69fb8]">No watermark · Undo anytime · Local only</p>
                 </div>
               )}
 
               {/* Reel Safe Zone Overlay */}
               {safeZoneVisible && (
-                <div className="absolute inset-x-[12%] top-[10%] bottom-[22%] border border-dashed border-white/40 rounded-lg pointer-events-none">
-                  <span className="text-[9px] font-mono text-white/70 px-1.5 py-0.5 bg-black/50 rounded-br">
+                <div className="absolute inset-x-[12%] top-[10%] bottom-[22%] border border-dashed border-white/60 rounded-lg pointer-events-none">
+                  <span className="text-[9px] font-mono text-white/90 px-1.5 py-0.5 bg-black/50 rounded-br">
                     Reels Safe Zone
                   </span>
                 </div>
@@ -1192,17 +1192,17 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                     left: `${selectedOverlay.layer.x * 100}%`,
                     top: `${selectedOverlay.layer.y * 100}%`,
                   }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-12 rounded-xl border-2 border-dashed cursor-move touch-none border-violet-400/90 bg-white/5"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-24 h-12 rounded-xl border-2 border-dashed cursor-move touch-none border-[#b8a6f8] bg-white/10"
                 />
               )}
             </div>
           </div>
 
           {/* Transport Bar */}
-          <div className="w-full max-w-lg flex items-center justify-between gap-2 py-1 sm:pt-3 sm:pb-0 px-1.5 sm:px-1 shrink-0">
-            <div className="flex items-center gap-1 text-[11px] font-mono text-slate-300 min-w-[92px]">
-              <span ref={timecodeDomRef} className={accentText}>{formatTimeUs(playheadUs)}</span>
-              <span className="text-slate-600">/</span>
+          <div className="w-full max-w-lg flex items-center justify-between gap-2 py-1.5 sm:pt-3 sm:pb-0 px-1.5 sm:px-1 shrink-0">
+            <div className="flex items-center gap-1 text-[11px] font-mono text-[#777382] dark:text-[#a69fb8] min-w-[92px]">
+              <span ref={timecodeDomRef} className="font-bold text-[#e05688] dark:text-[#f9a6c3]">{formatTimeUs(playheadUs)}</span>
+              <span className="opacity-50">/</span>
               <span>{formatTimeUs(project.timeline.durationUs)}</span>
             </div>
 
@@ -1215,7 +1215,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                   updatePlayheadVisuals(0);
                 }}
                 aria-label="Jump to start"
-                className="p-1.5 sm:p-2 rounded-full hover:bg-white/10 text-slate-300"
+                className="p-1.5 sm:p-2 rounded-full hover:bg-[#fdeaf1] dark:hover:bg-[#341a2b] text-[#5c5868] dark:text-[#c9c3d8]"
               >
                 <SkipBack className="w-4 h-4" />
               </button>
@@ -1237,7 +1237,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                   updatePlayheadVisuals(project.timeline.durationUs);
                 }}
                 aria-label="Jump to end"
-                className="p-1.5 sm:p-2 rounded-full hover:bg-white/10 text-slate-300"
+                className="p-1.5 sm:p-2 rounded-full hover:bg-[#fdeaf1] dark:hover:bg-[#341a2b] text-[#5c5868] dark:text-[#c9c3d8]"
               >
                 <SkipForward className="w-4 h-4" />
               </button>
@@ -1247,10 +1247,10 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
               <button
                 type="button"
                 onClick={() => setSafeZoneVisible((v) => !v)}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${
+                className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
                   safeZoneVisible
-                    ? 'border-[#0492c2] text-sky-300'
-                    : 'border-slate-700 text-slate-400'
+                    ? 'border-[#f47ca4] bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3]'
+                    : 'border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8]'
                 }`}
               >
                 Safe
@@ -1259,25 +1259,25 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                 type="button"
                 onClick={() => setIsMuted((m) => !m)}
                 aria-label={isMuted ? 'Unmute preview' : 'Mute preview'}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-slate-300"
+                className="p-1.5 rounded-full hover:bg-[#fdeaf1] dark:hover:bg-[#341a2b] text-[#5c5868] dark:text-[#c9c3d8]"
               >
-                {isMuted ? <VolumeX className="w-4 h-4 text-amber-400" /> : <Volume2 className="w-4 h-4" />}
+                {isMuted ? <VolumeX className="w-4 h-4 text-[#e05688]" /> : <Volume2 className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
           {/* Mobile Drawer Sheet */}
           {mobileSheetOpen && (
-            <div className="md:hidden absolute inset-x-0 bottom-0 z-30 max-h-[52dvh] overflow-y-auto rounded-t-3xl border-t border-slate-700 bg-[#0d1320]/98 backdrop-blur-lg shadow-2xl">
-              <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 border-b border-slate-800 bg-[#0d1320]">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+            <div className="md:hidden absolute inset-x-0 bottom-0 z-30 max-h-[52dvh] overflow-y-auto rounded-t-[1.75rem] border-t border-[#ece8f1] dark:border-[#2a233d] bg-white/95 dark:bg-[#171324]/95 backdrop-blur-xl shadow-morfy">
+              <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 border-b border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#171324]">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#1f1e24] dark:text-[#f6f3fa]">
                   {TOOL_TABS.find((t) => t.id === activeTab)?.label || activeTab}
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileSheetOpen(false)}
                   aria-label="Close panel"
-                  className="p-1.5 rounded-full hover:bg-white/10 text-slate-400"
+                  className="p-1.5 rounded-full hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] text-[#777382] dark:text-[#a69fb8]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1288,7 +1288,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
 
           {/* Subtle non-blocking Toast (above transport bar, never covering top of video!) */}
           {toast && (
-            <div className="absolute bottom-14 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-900/95 border border-white/15 text-[11px] font-bold text-white shadow-xl pointer-events-none z-40">
+            <div className="absolute bottom-14 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-[#1f1e24]/90 dark:bg-white/90 text-white dark:text-[#1f1e24] text-[11px] font-bold shadow-xl pointer-events-none z-40">
               {toast}
             </div>
           )}
@@ -1375,7 +1375,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
       {/* Mobile Bottom Tool Bar (safe-area aware) */}
       <nav
         aria-label="Mobile video tools"
-        className="md:hidden flex items-center justify-around border-t py-1 px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shrink-0 overflow-x-auto scrollbar-none bg-[#0b101b] border-slate-800"
+        className="md:hidden flex items-center justify-around border-t py-1.5 px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] shrink-0 overflow-x-auto scrollbar-none bg-white/95 dark:bg-[#141020]/95 backdrop-blur-xl border-[#ece8f1] dark:border-[#2a233d]"
       >
         {TOOL_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -1392,8 +1392,8 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
                   setMobileSheetOpen(true);
                 }
               }}
-              className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 min-w-[44px] ${
-                active ? accentText : 'text-slate-400'
+              className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-bold shrink-0 min-w-[44px] transition-colors ${
+                active ? 'text-[#f47ca4]' : 'text-[#9895a3] dark:text-[#7f7792]'
               }`}
             >
               <Icon className="w-4 h-4" />
