@@ -222,12 +222,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
             <ShieldCheck className="w-3.5 h-3.5" />
             {isTurnstileConfigured ? 'Protected by Cloudflare Turnstile' : 'Sign-In Required'}
           </span>
-          <span
-            data-auth-plan-badge
-            className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
-          >
-            Free Plan
-          </span>
         </div>
 
         <h2 className="text-xl font-extrabold tracking-tight transition-all duration-300">
