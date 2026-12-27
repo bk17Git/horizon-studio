@@ -51,7 +51,7 @@ export const HorizonLogo: React.FC<HorizonLogoProps> = ({
 
   return (
     <div
-      className={`horizon-logo-badge ${sizeCls} rounded-2xl bg-white dark:bg-[#171324] border border-[#ece8f1] dark:border-[#2a233d] flex items-center justify-center p-1 shadow-md shadow-[#f47ca4]/15 overflow-hidden shrink-0 ${className}`}
+      className={`horizon-logo-badge ${sizeCls} rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 flex items-center justify-center p-1 shadow-md shadow-[#02bedd]/15 overflow-hidden shrink-0 ${className}`}
     >
       <img
         src="/icons/horizon-mark.png"

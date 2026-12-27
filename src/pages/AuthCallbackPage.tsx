@@ -57,22 +57,22 @@ export const AuthCallbackPage: React.FC = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#faf8fb] dark:bg-[#0e0b16] text-[#1f1e24] dark:text-[#f6f3fa] p-6 gap-4 text-center">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#f8fafc] dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 p-6 gap-4 text-center">
       <HorizonLogo size="lg" />
       {errorMsg ? (
-        <div className="max-w-sm space-y-3 rounded-[1.75rem] bg-white dark:bg-[#171324] border border-[#ece8f1] dark:border-[#2a233d] p-6 shadow-morfy">
+        <div className="max-w-sm space-y-3">
           <p className="text-sm font-bold text-rose-500">Sign-in could not complete</p>
-          <p className="text-xs text-[#777382] dark:text-[#a69fb8]">{errorMsg}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{errorMsg}</p>
           <button
             type="button"
             onClick={() => navigate('/', { replace: true })}
-            className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] text-white text-xs font-bold shadow-morfy-rose"
+            className="px-5 py-2.5 rounded-xl bg-[#0492c2] text-white text-xs font-bold"
           >
             Back to Home
           </button>
         </div>
       ) : (
-        <p className="text-sm font-bold text-[#777382] dark:text-[#a69fb8] animate-pulse">Completing sign-in...</p>
+        <p className="text-sm font-bold animate-pulse">Completing sign-in...</p>
       )}
     </div>
   );

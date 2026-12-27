@@ -15,9 +15,9 @@ interface AppShellNavProps {
 }
 
 /**
- * Shared responsive navigation shell styled in the airy Morfy iridescent pastel theme:
- * - Desktop (md+): frosted top header with Home, Templates, Projects, circular pastel controls, Profile avatar, and + New Project.
- * - Mobile (<md): compact top bar + frosted rounded bottom tab bar with rose-pink active indicator dot.
+ * Shared responsive navigation shell:
+ * - Desktop (md+): top header bar with Home, Templates, Projects, utility controls, Profile avatar, and optional + New Project.
+ * - Mobile (<md): clean compact top bar + fixed bottom tab bar (Home, Templates, Projects, Profile).
  */
 export const AppShellNav: React.FC<AppShellNavProps> = ({
   activeTab,
@@ -43,10 +43,10 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
 
   return (
     <>
-      {/* TOP BAR */}
+      {/* TOP BAR (compact on mobile, full navigation on desktop) */}
       <nav
         aria-label="Main navigation"
-        className="sticky top-0 z-40 backdrop-blur-xl border-b transition-colors bg-[#faf8fb]/88 dark:bg-[#0e0b16]/88 border-[#ece8f1]/80 dark:border-[#241d36]/80"
+        className="sticky top-0 z-40 backdrop-blur-xl border-b transition-colors bg-white/90 dark:bg-[#0b0f19]/90 border-slate-100 dark:border-slate-800/80"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
@@ -57,17 +57,17 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
           >
             <HorizonLogo size="md" />
             <div className="leading-tight">
-              <span className="block text-[17px] sm:text-lg font-extrabold tracking-tight text-[#1f1e24] dark:text-white">
+              <span className="block text-[16px] sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Horizon
               </span>
-              <span className="hidden sm:block text-[10px] font-medium text-[#9895a3] dark:text-[#a9a2bc]">
+              <span className="hidden sm:block text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 from LightWayCo
               </span>
             </div>
           </button>
 
           {/* Desktop Primary Tabs */}
-          <div className="hidden md:flex items-center gap-1 p-1 rounded-full border bg-white/85 dark:bg-[#171324] border-[#ece8f1] dark:border-[#2a233d] shadow-tool">
+          <div className="hidden md:flex items-center gap-1 p-1 rounded-2xl border bg-slate-100/80 dark:bg-slate-900/90 border-slate-200/70 dark:border-slate-800">
             {primaryNavItems.map(({ id, label, icon: Icon, path }) => {
               const isActive = activeTab === id;
               return (
@@ -76,20 +76,20 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
                   type="button"
                   data-desktop-nav={id}
                   onClick={() => navigate(path)}
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
+                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-bold border transition-all ${
                     isActive
-                      ? 'bg-[#fdeaf1] dark:bg-[#f47ca4]/20 text-[#e86390] dark:text-[#f8a3bf]'
-                      : 'text-[#777382] dark:text-[#a9a2bc] hover:text-[#1f1e24] dark:hover:text-white'
+                      ? 'bg-[#0492c2]/10 text-[#0492c2] dark:bg-[#0492c2]/20 dark:text-[#38bdf8] border-[#0492c2]/20 shadow-sm'
+                      : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4" strokeWidth={isActive ? 2.4 : 2} />
+                  <Icon className="w-4 h-4" />
                   <span>{label}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Right Pastel Circular Controls */}
+          {/* Right Utility Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {onOpenHelp && (
               <button
@@ -98,7 +98,7 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
                 data-action="open-help"
                 aria-label="Help and Tutorial"
                 title="Help & Quick Tutorial"
-                className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border transition-colors bg-[#efeafe]/80 dark:bg-[#b8a6f8]/15 border-[#b8a6f8]/25 text-[#7c61e2] dark:text-[#c9bafa] hover:bg-[#efeafe]"
+                className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-colors bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400"
               >
                 <HelpCircle className="w-4 h-4" />
               </button>
@@ -106,7 +106,7 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
 
             <ThemeToggle />
 
-            {/* Desktop profile avatar */}
+            {/* Desktop profile avatar routing to /profile */}
             <div className="hidden md:flex items-center">
               <AuthButton />
             </div>
@@ -116,21 +116,21 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
                 type="button"
                 data-nav-new-project
                 onClick={onOpenCreate}
-                className="hidden md:inline-flex horizon-cta-shine items-center gap-1.5 px-4 py-2 rounded-full text-white font-bold text-sm shadow-morfy-rose transition-all hover:scale-[1.02] active:scale-[0.98] bg-[#f47ca4] hover:bg-[#e86390]"
+                className="hidden md:inline-flex horizon-cta-shine items-center gap-1.5 px-4 py-2 rounded-xl text-white font-bold text-sm shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] bg-[#0492c2] hover:bg-[#037ea8] shadow-[#0492c2]/25"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>Create</span>
+                <Plus className="w-4 h-4" />
+                <span>New Project</span>
               </button>
             )}
           </div>
         </div>
       </nav>
 
-      {/* MOBILE BOTTOM TAB BAR */}
+      {/* MOBILE BOTTOM TAB BAR (hidden on md+ desktop) */}
       <nav
         aria-label="Mobile navigation"
         data-mobile-bottom-nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t backdrop-blur-xl pb-[env(safe-area-inset-bottom)] bg-white/92 dark:bg-[#171324]/92 border-[#ece8f1]/90 dark:border-[#2a233d] rounded-t-[1.5rem] shadow-[0_-8px_30px_-14px_rgba(162,122,184,0.22)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t backdrop-blur-xl pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-[#0b0f19]/95 border-slate-200/80 dark:border-slate-800/90"
       >
         <div className="grid grid-cols-4 h-16 px-2">
           {primaryNavItems.map(({ id, label, icon: Icon, path }) => {
@@ -143,17 +143,17 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
                 onClick={() => navigate(path)}
                 className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl transition-colors active:scale-95 ${
                   isActive
-                    ? 'text-[#f47ca4]'
-                    : 'text-[#9895a3] dark:text-[#8e86a3]'
+                    ? 'text-[#0492c2] dark:text-[#38bdf8]'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
+                {isActive && (
+                  <span className="absolute top-1.5 h-0.5 w-6 rounded-full bg-[#0492c2] dark:bg-[#38bdf8]" />
+                )}
                 <Icon className="w-5 h-5" strokeWidth={isActive ? 2.4 : 1.9} />
                 <span className={`text-[10px] ${isActive ? 'font-bold' : 'font-semibold'}`}>
                   {label}
                 </span>
-                {isActive && (
-                  <span className="h-1 w-1 rounded-full bg-[#f47ca4] -mt-0.5" />
-                )}
               </button>
             );
           })}
@@ -164,16 +164,21 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
             onClick={() => navigate('/profile')}
             className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl transition-colors active:scale-95 ${
               isProfileActive
-                ? 'text-[#f47ca4]'
-                : 'text-[#9895a3] dark:text-[#8e86a3]'
+                ? 'text-[#0492c2] dark:text-[#38bdf8]'
+                : 'text-slate-500 dark:text-slate-400'
             }`}
           >
+            {isProfileActive && (
+              <span className="absolute top-1.5 h-0.5 w-6 rounded-full bg-[#0492c2] dark:bg-[#38bdf8]" />
+            )}
             {avatarUrl ? (
               <img
                 src={avatarUrl}
                 alt=""
-                className={`w-5 h-5 rounded-full object-cover ring-2 ${
-                  isProfileActive ? 'ring-[#f47ca4]' : 'ring-[#ece8f1] dark:ring-[#2a233d]'
+                className={`w-5 h-5 rounded-full object-cover ring-1 ${
+                  isProfileActive
+                    ? 'ring-[#0492c2] dark:ring-[#38bdf8]'
+                    : 'ring-slate-300 dark:ring-slate-600'
                 }`}
               />
             ) : (
@@ -182,9 +187,6 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
             <span className={`text-[10px] ${isProfileActive ? 'font-bold' : 'font-semibold'}`}>
               Profile
             </span>
-            {isProfileActive && (
-              <span className="h-1 w-1 rounded-full bg-[#f47ca4] -mt-0.5" />
-            )}
           </button>
         </div>
       </nav>

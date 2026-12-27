@@ -31,7 +31,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Single Photo or Multi-Slide Carousel',
     subtitle: 'Start with 1 frame or expand up to 10 connected Instagram carousel slides.',
     icon: ImagePlus,
-    accentClass: 'bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3]',
+    accentClass: 'bg-sky-500/15 text-[#0492c2] dark:text-sky-400',
     tips: [
       {
         heading: 'Add Your Photos',
@@ -140,7 +140,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isFirstTime = fals
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="horizon-modal-card relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#171324] rounded-[2rem] shadow-morfy border border-[#ece8f1] dark:border-[#2a233d] p-5 sm:p-7 flex flex-col"
+        className="horizon-modal-card relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 flex flex-col"
       >
         {/* Top Header */}
         <div key={stepIndex} className="horizon-panel-enter">
@@ -150,7 +150,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isFirstTime = fals
               <Icon className="w-5 h-5" />
             </div>
             <div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#e05688] dark:text-[#f9a6c3]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#0492c2] dark:text-sky-400">
                 <HelpCircle className="w-3 h-3" />
                 {isFirstTime ? 'Welcome to Horizon · ' : ''}
                 {current.badge}
@@ -181,7 +181,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isFirstTime = fals
               key={i}
               className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex items-start gap-2.5"
             >
-              <div className="w-5 h-5 rounded-full bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3] text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-5 h-5 rounded-full bg-[#0492c2]/15 text-[#0492c2] dark:text-sky-400 text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                 {i + 1}
               </div>
               <div className="min-w-0">
@@ -206,8 +206,8 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isFirstTime = fals
               aria-label={`Go to tutorial step ${idx + 1}`}
               className={`h-2 rounded-full transition-all ${
                 idx === stepIndex
-                  ? 'w-7 bg-[#f47ca4]'
-                  : 'w-2 bg-[#ece8f1] dark:bg-[#2a233d] hover:bg-[#e0d8ea]'
+                  ? 'w-7 bg-[#0492c2]'
+                  : 'w-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600'
               }`}
             />
           ))}
@@ -236,7 +236,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({ isFirstTime = fals
             <button
               onClick={() => setStepIndex((i) => Math.min(TUTORIAL_STEPS.length - 1, i + 1))}
               data-action="tutorial-next"
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-morfy-rose transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#0492c2]/25 transition-all active:scale-95"
             >
               <span>Next</span>
               <ChevronRight className="w-4 h-4" />

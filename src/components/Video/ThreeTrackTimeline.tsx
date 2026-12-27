@@ -116,9 +116,9 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
   const usToPx = (us: TimeUs) => (us / SEC_US) * zoomPxPerSec;
   const pxToUs = (px: number) => Math.max(0, Math.round((px / zoomPxPerSec) * SEC_US));
 
-  const accentBorder = 'border-[#f47ca4]';
-  const accentText = 'text-[#f47ca4]';
-  const accentBg = 'bg-[#f47ca4]';
+  const accentBorder = 'border-[#0492c2]';
+  const accentText = 'text-[#0492c2]';
+  const accentBg = 'bg-[#0492c2]';
 
   const startScrub = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -169,15 +169,15 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
   const tickCount = Math.ceil(maxVisualUs / SEC_US / tickStepSec) + 1;
 
   return (
-    <div className="border-t flex flex-col select-none shrink-0 bg-white dark:bg-[#141020] border-[#ece8f1] dark:border-[#2a233d]">
+    <div className="border-t flex flex-col select-none shrink-0 bg-[#0d1320] border-slate-800">
       {/* Simple-First Action Toolbar */}
-      <div className="flex items-center justify-between gap-2 px-2 sm:px-4 py-1 sm:py-1.5 border-b border-[#ece8f1] dark:border-[#2a233d] overflow-x-auto scrollbar-none touch-pan-x">
+      <div className="flex items-center justify-between gap-2 px-2 sm:px-4 py-1 sm:py-1.5 border-b border-slate-800/80 overflow-x-auto scrollbar-none touch-pan-x">
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={onQuickAdd}
             title="Add video, photo, or title card"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold text-white transition-all min-h-[32px] bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] hover:opacity-95 shadow-sm"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors min-h-[32px] bg-[#0492c2] hover:bg-[#037ea8]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add</span>
@@ -189,7 +189,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             onClick={onSplit}
             disabled={project.timeline.main.length === 0}
             title="Split clip at playhead (S)"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa] bg-[#f5f2f8] dark:bg-[#1f1930] hover:bg-[#fdeaf1] dark:hover:bg-[#341a2b] disabled:opacity-35 transition-colors min-h-[32px]"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-100 bg-slate-800/60 hover:bg-slate-700 disabled:opacity-35 transition-colors min-h-[32px]"
           >
             <Scissors className="w-3.5 h-3.5" />
             <span>Split</span>
@@ -200,7 +200,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
               type="button"
               onClick={onQuickSpeed}
               title="Change clip speed"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] transition-colors min-h-[32px]"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-200 hover:bg-slate-800 transition-colors min-h-[32px]"
             >
               <Gauge className="w-3.5 h-3.5" />
               <span>{selectedMain.speed}×</span>
@@ -213,7 +213,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             onClick={onDuplicate}
             disabled={!selectedMain}
             title="Duplicate selected clip"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] disabled:opacity-35 transition-colors min-h-[32px]"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-200 hover:bg-slate-800 disabled:opacity-35 transition-colors min-h-[32px]"
           >
             <Copy className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Duplicate</span>
@@ -225,7 +225,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             onClick={onDelete}
             disabled={!selection}
             title="Delete selected item (Del)"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-rose-500 hover:bg-rose-500/10 disabled:opacity-35 transition-colors min-h-[32px]"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-rose-400 hover:bg-rose-950/50 disabled:opacity-35 transition-colors min-h-[32px]"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Delete</span>
@@ -233,14 +233,14 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
 
           {selectedMain && (
             <>
-              <div className="w-px h-4 bg-[#ece8f1] dark:bg-[#2a233d] mx-0.5" />
+              <div className="w-px h-4 bg-slate-700 mx-0.5" />
               <button
                 type="button"
                 onClick={() => onMoveMain(-1)}
                 disabled={selectedMainIdx <= 0}
                 title="Move clip earlier"
                 aria-label="Move clip earlier"
-                className="p-1.5 rounded-full text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] disabled:opacity-30 min-w-[32px] min-h-[32px] flex items-center justify-center"
+                className="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 disabled:opacity-30 min-w-[32px] min-h-[32px] flex items-center justify-center"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
               </button>
@@ -250,7 +250,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                 disabled={selectedMainIdx === -1 || selectedMainIdx >= project.timeline.main.length - 1}
                 title="Move clip later"
                 aria-label="Move clip later"
-                className="p-1.5 rounded-full text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] disabled:opacity-30 min-w-[32px] min-h-[32px] flex items-center justify-center"
+                className="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 disabled:opacity-30 min-w-[32px] min-h-[32px] flex items-center justify-center"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -258,7 +258,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                 type="button"
                 onClick={onToggleFit}
                 title={selectedMain.fit === 'cover' ? 'Switch to Fit (Contain)' : 'Switch to Fill (Cover)'}
-                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-full text-[11px] font-bold text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] min-h-[32px]"
+                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-200 hover:bg-slate-800 min-h-[32px]"
               >
                 {selectedMain.fit === 'cover' ? (
                   <Minimize2 className="w-3.5 h-3.5" />
@@ -273,10 +273,10 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                   onClick={onToggleMuteMain}
                   title={selectedMain.muted ? 'Unmute clip audio' : 'Mute clip audio'}
                   aria-label={selectedMain.muted ? 'Unmute clip audio' : 'Mute clip audio'}
-                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-full text-[11px] font-bold text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] min-h-[32px]"
+                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-200 hover:bg-slate-800 min-h-[32px]"
                 >
                   {selectedMain.muted ? (
-                    <VolumeX className="w-3.5 h-3.5 text-[#e05688]" />
+                    <VolumeX className="w-3.5 h-3.5 text-amber-400" />
                   ) : (
                     <Volume2 className="w-3.5 h-3.5" />
                   )}
@@ -287,14 +287,14 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          <span ref={timelineMetaRef} className="hidden sm:inline text-[10px] font-mono text-[#9895a3] dark:text-[#7f7792] mr-1">
+          <span ref={timelineMetaRef} className="hidden sm:inline text-[10px] font-mono text-slate-400 mr-1">
             {project.timeline.main.length} clip{project.timeline.main.length === 1 ? '' : 's'} · {formatTimeUs(project.timeline.durationUs)}
           </span>
           <button
             type="button"
             onClick={() => onZoomChange(Math.max(24, zoomPxPerSec - 20))}
             aria-label="Zoom out timeline"
-            className="p-1.5 rounded-full text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] min-w-[30px] min-h-[30px] flex items-center justify-center"
+            className="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 min-w-[30px] min-h-[30px] flex items-center justify-center"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
@@ -302,7 +302,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             type="button"
             onClick={() => onZoomChange(Math.min(200, zoomPxPerSec + 20))}
             aria-label="Zoom in timeline"
-            className="p-1.5 rounded-full text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] min-w-[30px] min-h-[30px] flex items-center justify-center"
+            className="p-1.5 rounded-lg text-slate-300 hover:bg-slate-800 min-w-[30px] min-h-[30px] flex items-center justify-center"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
@@ -312,26 +312,26 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
       {/* Scrollable Tracks */}
       <div className="flex max-h-[210px]">
         {/* Fixed Left Track Headers */}
-        <div className="w-10 sm:w-20 shrink-0 border-r border-[#ece8f1] dark:border-[#2a233d] flex flex-col bg-[#faf8fb] dark:bg-[#0e0b16]">
-          <div className="h-5 sm:h-6 border-b border-[#ece8f1] dark:border-[#2a233d]" />
-          <div className="h-[62px] sm:h-[60px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-[#777382] dark:text-[#a69fb8] border-b border-[#ece8f1]/80 dark:border-[#2a233d]/60">
+        <div className="w-10 sm:w-20 shrink-0 border-r border-slate-800/80 flex flex-col bg-slate-950/60">
+          <div className="h-5 sm:h-6 border-b border-slate-800/80" />
+          <div className="h-[62px] sm:h-[60px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/50">
             <Film className={`w-3.5 h-3.5 ${accentText}`} />
             <span className="hidden sm:inline">Main</span>
           </div>
           <div
             className={`${
               project.timeline.overlays.length > 0 ? 'h-[36px]' : 'h-[28px]'
-            } sm:h-[40px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-[#777382] dark:text-[#a69fb8] border-b border-[#ece8f1]/80 dark:border-[#2a233d]/60`}
+            } sm:h-[40px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/50`}
           >
-            <Type className="w-3.5 h-3.5 text-[#b8a6f8]" />
+            <Type className="w-3.5 h-3.5 text-violet-400" />
             <span className="hidden sm:inline">Text</span>
           </div>
           <div
             className={`${
               project.timeline.audio.length > 0 ? 'h-[38px]' : 'h-[28px]'
-            } sm:h-[44px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-[#777382] dark:text-[#a69fb8]`}
+            } sm:h-[44px] flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400`}
           >
-            <Music className="w-3.5 h-3.5 text-[#8bc6f8]" />
+            <Music className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden sm:inline">Audio</span>
           </div>
         </div>
@@ -347,7 +347,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             <div
               data-timeline-ruler
               onPointerDown={startScrub}
-              className="h-5 sm:h-6 border-b border-[#ece8f1] dark:border-[#2a233d] relative cursor-ew-resize bg-[#f5f2f8]/70 dark:bg-[#171324]/70 touch-none"
+              className="h-5 sm:h-6 border-b border-slate-800/80 relative cursor-ew-resize bg-slate-900/40 touch-none"
             >
               {Array.from({ length: tickCount }).map((_, idx) => {
                 const sec = idx * tickStepSec;
@@ -358,10 +358,10 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                     className="absolute top-0 bottom-0 flex flex-col justify-between"
                     style={{ left: `${x}px` }}
                   >
-                    <span className="text-[9px] font-mono text-[#9895a3] dark:text-[#7f7792] pl-2 leading-tight whitespace-nowrap">
+                    <span className="text-[9px] font-mono text-slate-400 pl-2 leading-tight whitespace-nowrap">
                       {formatTimeUs(sec * SEC_US, false)}
                     </span>
-                    <div className="w-px h-2 bg-[#d9d2e4] dark:bg-[#3a3152]" />
+                    <div className="w-px h-2 bg-slate-700" />
                   </div>
                 );
               })}
@@ -369,7 +369,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
 
             {/* Track 1: Main Video/Photo Track */}
             <div
-              className="h-[62px] sm:h-[60px] relative border-b border-[#ece8f1]/80 dark:border-[#2a233d]/60 flex items-center"
+              className="h-[62px] sm:h-[60px] relative border-b border-slate-800/50 flex items-center"
               onClick={() => onSelect(null)}
             >
               {project.timeline.main.length === 0 ? (
@@ -379,7 +379,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                     e.stopPropagation();
                     onQuickAdd();
                   }}
-                  className="ml-5 px-3.5 py-1.5 rounded-full border border-dashed border-[#f47ca4]/60 hover:border-[#f47ca4] bg-[#fdeaf1]/60 dark:bg-[#341a2b]/40 text-[11px] font-semibold text-[#e05688] dark:text-[#f9a6c3] transition-colors"
+                  className="ml-5 px-3 py-1.5 rounded-xl border border-dashed border-slate-600 hover:border-slate-400 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-colors"
                 >
                   + Tap to add your first video or photo
                 </button>
@@ -404,11 +404,11 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                         }}
                         style={{ left: `${left}px`, width: `${width}px` }}
                         className={`absolute top-1.5 bottom-1.5 rounded-xl overflow-hidden cursor-pointer border-2 transition-shadow ${
-                          isSel ? `${accentBorder} shadow-md shadow-[#f47ca4]/25 z-10` : 'border-[#e6dfe9] dark:border-[#342c4a] hover:border-[#f47ca4]/60'
-                        } bg-[#fdeaf1] dark:bg-[#221b33]`}
+                          isSel ? `${accentBorder} shadow-lg z-10` : 'border-slate-700 hover:border-slate-500'
+                        } bg-slate-800`}
                       >
                         {/* Thumbnail strip */}
-                        <div className="absolute inset-0 flex overflow-hidden opacity-90">
+                        <div className="absolute inset-0 flex overflow-hidden opacity-85">
                           {thumbs.length > 0 ? (
                             thumbs.map((src, tIdx) => (
                               <img
@@ -421,12 +421,12 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                             ))
                           ) : (
                             <div
-                              className="w-full h-full flex items-center justify-center text-[10px] font-bold text-white/90"
+                              className="w-full h-full flex items-center justify-center text-[10px] font-bold text-slate-300"
                               style={{
                                 background:
                                   seg.kind === 'image-still'
-                                    ? 'linear-gradient(135deg, #f47ca4 0%, #b8a6f8 100%)'
-                                    : 'linear-gradient(135deg, #b8a6f8 0%, #8bc6f8 100%)',
+                                    ? 'linear-gradient(135deg, #0e7490 0%, #1e293b 100%)'
+                                    : 'linear-gradient(135deg, #334155 0%, #0f172a 100%)',
                               }}
                             >
                               {seg.kind === 'image-still' ? 'IMG' : 'VID'}
@@ -444,7 +444,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                               {formatTimeUs(durUs)}
                             </span>
                             {seg.speed !== 1 && (
-                              <span className={`text-[8px] font-bold text-white px-1 rounded ${accentBg}`}>
+                              <span className={`text-[8px] font-bold text-slate-950 px-1 rounded ${accentBg}`}>
                                 {seg.speed}x
                               </span>
                             )}
@@ -472,7 +472,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                               title="Drag to trim start"
                               className={`absolute left-0 top-0 bottom-0 w-5 sm:w-3.5 ${accentBg} flex items-center justify-center cursor-col-resize z-20 touch-none`}
                             >
-                              <div className="w-0.5 h-5 rounded-full bg-white/90" />
+                              <div className="w-0.5 h-5 rounded-full bg-slate-950/75" />
                             </div>
                             <div
                               onPointerDown={(e) => {
@@ -492,7 +492,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                               title="Drag to trim end"
                               className={`absolute right-0 top-0 bottom-0 w-5 sm:w-3.5 ${accentBg} flex items-center justify-center cursor-col-resize z-20 touch-none`}
                             >
-                              <div className="w-0.5 h-5 rounded-full bg-white/90" />
+                              <div className="w-0.5 h-5 rounded-full bg-slate-950/75" />
                             </div>
                           </>
                         )}
@@ -510,10 +510,10 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                           style={{ left: `${left + width - 12}px` }}
                           title={hasTrans ? `Transition: ${seg.transitionOut!.presetId}` : 'Add transition'}
                           aria-label={hasTrans ? `Edit transition ${seg.transitionOut!.presetId}` : 'Add transition'}
-                          className={`absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-full z-30 flex items-center justify-center border shadow transition-transform hover:scale-110 ${
+                          className={`absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg z-30 flex items-center justify-center border shadow transition-transform hover:scale-110 ${
                             hasTrans
-                              ? 'bg-[#f47ca4] border-white text-white'
-                              : 'bg-white dark:bg-[#171324] border-[#ece8f1] dark:border-[#3a3152] text-[#777382] dark:text-[#c9c3d8] hover:border-[#f47ca4]'
+                              ? 'bg-[#0492c2] border-sky-200 text-white'
+                              : 'bg-slate-900 border-slate-500 text-slate-300 hover:bg-slate-700'
                           }`}
                         >
                           <Sparkles className="w-3 h-3" />
@@ -529,7 +529,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
             <div
               className={`${
                 project.timeline.overlays.length > 0 ? 'h-[36px]' : 'h-[28px]'
-              } sm:h-[40px] relative border-b border-[#ece8f1]/80 dark:border-[#2a233d]/60`}
+              } sm:h-[40px] relative border-b border-slate-800/50`}
               onClick={() => onSelect(null)}
             >
               {project.timeline.overlays.map((ov: TimedOverlayItem) => {
@@ -556,10 +556,10 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                       });
                     }}
                     style={{ left: `${left}px`, width: `${width}px` }}
-                    className={`absolute top-1 bottom-1 rounded-xl px-2.5 flex items-center gap-1 cursor-grab active:cursor-grabbing border overflow-hidden touch-none ${
+                    className={`absolute top-1 bottom-1 rounded-lg px-2.5 flex items-center gap-1 cursor-grab active:cursor-grabbing border overflow-hidden touch-none ${
                       isSel
-                        ? 'bg-[#b8a6f8] border-[#7c61e8] text-white z-10 shadow'
-                        : 'bg-[#efeafe] dark:bg-[#241e3c] border-[#d3c8fc] dark:border-[#4b3e7a] text-[#533bb5] dark:text-[#d0c4fb] hover:border-[#b8a6f8]'
+                        ? 'bg-violet-600/85 border-violet-200 text-white z-10 shadow'
+                        : 'bg-violet-950/75 border-violet-500/50 text-violet-100 hover:border-violet-300'
                     }`}
                   >
                     {ov.layer.type === 'text' ? (
@@ -585,7 +585,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                               );
                             });
                           }}
-                          className="absolute left-0 top-0 bottom-0 w-4 sm:w-2.5 bg-white/80 cursor-col-resize touch-none"
+                          className="absolute left-0 top-0 bottom-0 w-4 sm:w-2.5 bg-violet-200/90 cursor-col-resize touch-none"
                         />
                         <div
                           data-trim-handle="right"
@@ -602,7 +602,7 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                               );
                             });
                           }}
-                          className="absolute right-0 top-0 bottom-0 w-4 sm:w-2.5 bg-white/80 cursor-col-resize touch-none"
+                          className="absolute right-0 top-0 bottom-0 w-4 sm:w-2.5 bg-violet-200/90 cursor-col-resize touch-none"
                         />
                       </>
                     )}
@@ -646,22 +646,22 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                       });
                     }}
                     style={{ left: `${left}px`, width: `${width}px` }}
-                    className={`absolute top-1.5 bottom-1.5 rounded-xl overflow-hidden cursor-grab active:cursor-grabbing border touch-none ${
+                    className={`absolute top-1.5 bottom-1.5 rounded-lg overflow-hidden cursor-grab active:cursor-grabbing border touch-none ${
                       isSel
                         ? isVoice
-                          ? 'bg-[#f47ca4] border-[#e05688] text-white z-10'
-                          : 'bg-[#8bc6f8] border-[#4c98e6] text-white z-10'
+                          ? 'bg-amber-600/80 border-amber-200 z-10'
+                          : 'bg-emerald-600/80 border-emerald-200 z-10'
                         : isVoice
-                          ? 'bg-[#fdeaf1] dark:bg-[#341a2b] border-[#f6bdd1] dark:border-[#6e3250] text-[#b33866] dark:text-[#f9a6c3]'
-                          : 'bg-[#e8f3ff] dark:bg-[#172638] border-[#bcdbfa] dark:border-[#2e4d70] text-[#2868ab] dark:text-[#a7d5fb]'
+                          ? 'bg-amber-950/75 border-amber-500/50'
+                          : 'bg-emerald-950/75 border-emerald-500/50'
                     }`}
                   >
-                    <div className="absolute inset-0 flex items-center gap-[1px] px-1 opacity-60 pointer-events-none">
+                    <div className="absolute inset-0 flex items-center gap-[1px] px-1 opacity-55 pointer-events-none">
                       {(peaks.length > 0 ? peaks.slice(0, 60) : Array.from({ length: 24 }, (_, i) => 0.25 + 0.5 * Math.abs(Math.sin(i * 0.7)))).map(
                         (p, i) => (
                           <div
                             key={i}
-                            className={`flex-1 rounded-full ${isSel ? 'bg-white' : isVoice ? 'bg-[#f47ca4]' : 'bg-[#8bc6f8]'}`}
+                            className={`flex-1 rounded-full ${isVoice ? 'bg-amber-200' : 'bg-emerald-300'}`}
                             style={{ height: `${Math.max(14, Math.round(p * 86))}%` }}
                           />
                         )
@@ -669,11 +669,11 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                     </div>
                     <div className="relative z-[2] h-full px-2 flex items-center gap-1 pointer-events-none">
                       {isVoice ? (
-                        <Mic className="w-3 h-3 shrink-0" />
+                        <Mic className="w-3 h-3 text-amber-100 shrink-0" />
                       ) : (
-                        <Music className="w-3 h-3 shrink-0" />
+                        <Music className="w-3 h-3 text-emerald-100 shrink-0" />
                       )}
-                      <span className="text-[9px] font-bold truncate">
+                      <span className="text-[9px] font-bold text-white truncate drop-shadow">
                         {clip.name}
                       </span>
                     </div>
@@ -707,9 +707,9 @@ export const ThreeTrackTimeline: React.FC<ThreeTrackTimelineProps> = ({
                 left: 0,
                 transform: `translate3d(${TRACK_ORIGIN_OFFSET_PX + usToPx(playheadUs)}px, 0, 0)`,
               }}
-              className="absolute top-0 bottom-0 w-[2px] bg-[#f47ca4] shadow-[0_0_8px_rgba(244,124,164,0.85)] pointer-events-none z-40 will-change-transform"
+              className="absolute top-0 bottom-0 w-[2px] bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)] pointer-events-none z-40 will-change-transform"
             >
-              <div className={`w-3.5 h-3 -ml-[6px] rounded-full ${accentBg} border-2 border-white shadow`} />
+              <div className={`w-3 h-3 -ml-[5px] rounded-b-sm rounded-t-sm ${accentBg} border border-white shadow`} />
             </div>
           </div>
         </div>

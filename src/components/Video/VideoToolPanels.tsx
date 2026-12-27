@@ -73,8 +73,8 @@ const SliderRow: React.FC<{
 }> = ({ label, value, min, max, step = 1, suffix = '', onChange, onEnd }) => (
   <div className="space-y-1">
     <div className="flex items-center justify-between text-[11px]">
-      <span className="font-semibold text-[#5c5868] dark:text-[#c9c3d8]">{label}</span>
-      <span className="font-mono text-[#9895a3] dark:text-[#7f7792]">
+      <span className="font-semibold text-slate-300">{label}</span>
+      <span className="font-mono text-slate-400">
         {value > 0 && min < 0 ? '+' : ''}
         {value}
         {suffix}
@@ -128,15 +128,15 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
   const [showChromaSection, setShowChromaSection] = useState(false);
 
   const adj = selectedMain?.adjustments || DEFAULT_ADJUSTMENTS;
-  const accentBtn = 'bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] hover:opacity-95 shadow-morfy-rose';
-  const activeRing = 'border-[#f47ca4] bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3]';
+  const accentBtn = 'bg-[#0492c2] hover:bg-[#037ea8]';
+  const activeRing = 'border-[#0492c2] bg-[#0492c2]/15';
 
   if (activeTab === 'media') {
     return (
       <div className="p-4 space-y-4 pb-8">
         <div>
-          <h3 className="text-sm font-bold text-[#1f1e24] dark:text-white">Add &amp; Clip Controls</h3>
-          <p className="text-xs text-[#777382] dark:text-[#a69fb8] mt-0.5">
+          <h3 className="text-sm font-bold text-white">Add &amp; Clip Controls</h3>
+          <p className="text-xs text-slate-400 mt-0.5">
             Drop videos or photos right from your device. Zero uploads, private &amp; fast.
           </p>
         </div>
@@ -157,7 +157,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
           type="button"
           data-action="video-import-media"
           onClick={() => mediaInputRef.current?.click()}
-          className={`w-full py-3.5 px-4 rounded-full text-white font-bold text-xs flex items-center justify-center gap-2 transition-transform active:scale-[0.98] min-h-[46px] ${accentBtn}`}
+          className={`w-full py-3.5 px-4 rounded-2xl text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.98] min-h-[46px] ${accentBtn}`}
         >
           <Upload className="w-4 h-4" />
           Add Video or Photo from Device
@@ -165,18 +165,18 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
 
         {/* Friendly Quick Guide (only when empty) */}
         {project.timeline.main.length === 0 && (
-          <div className="rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] bg-[#faf8fb] dark:bg-[#1f1930]/60 p-3 space-y-1.5 text-[11px] text-[#5c5868] dark:text-[#c9c3d8]">
-            <p className="font-bold text-[#1f1e24] dark:text-white">3 simple steps:</p>
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3 space-y-1.5 text-[11px] text-slate-300">
+            <p className="font-bold text-white">3 simple steps:</p>
             <p>1. Pick clips or try a Title Card below</p>
             <p>2. Drag the edges to trim, tap Split to cut</p>
             <p>3. Hit Export for crisp MP4 — no watermark</p>
           </div>
         )}
 
-        <div className="space-y-2.5 pt-2 border-t border-[#ece8f1] dark:border-[#2a233d]">
+        <div className="space-y-2.5 pt-2 border-t border-slate-800">
           <div className="flex items-center gap-1.5">
-            <Film className="w-3.5 h-3.5 text-[#f47ca4]" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c5868] dark:text-[#c9c3d8]">
+            <Film className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
               Quick Title Card (3s)
             </span>
           </div>
@@ -185,7 +185,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
             value={cardLabel}
             onChange={(e) => setCardLabel(e.target.value)}
             placeholder="Card headline..."
-            className="w-full px-3.5 py-2.5 rounded-2xl bg-[#faf8fb] dark:bg-[#0e0b16] border border-[#ece8f1] dark:border-[#2a233d] text-xs text-[#1f1e24] dark:text-white focus:outline-none focus:border-[#f47ca4]"
+            className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-[#0492c2]"
           />
           <div className="grid grid-cols-2 gap-2">
             {QUICK_CARD_PALETTES.map((pal) => (
@@ -194,13 +194,13 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                 type="button"
                 data-action={`add-title-card-${pal.id}`}
                 onClick={() => onAddTitleCard(cardLabel.trim() || pal.label, pal.bg, pal.text)}
-                className="p-2.5 rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] hover:border-[#f47ca4]/60 text-left flex items-center gap-2 bg-white dark:bg-[#1f1930]/60 transition-colors min-h-[44px]"
+                className="p-2.5 rounded-xl border border-slate-700 hover:border-slate-400 text-left flex items-center gap-2 bg-slate-900/70 transition-colors min-h-[44px]"
               >
                 <span
-                  className="w-7 h-7 rounded-lg shrink-0 border border-black/10 dark:border-white/15"
+                  className="w-7 h-7 rounded-lg shrink-0 border border-white/15"
                   style={{ background: pal.bg }}
                 />
-                <span className="text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa] truncate">{pal.label}</span>
+                <span className="text-[11px] font-bold text-slate-200 truncate">{pal.label}</span>
               </button>
             ))}
           </div>
@@ -208,22 +208,22 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
 
         {/* Selected Clip Quick Controls */}
         {selectedMain && (
-          <div className="space-y-3 pt-3 border-t border-[#ece8f1] dark:border-[#2a233d]">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5c5868] dark:text-[#c9c3d8] block truncate">
+          <div className="space-y-3 pt-3 border-t border-slate-800">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block truncate">
               Editing · {selectedMain.name}
             </span>
             <div>
-              <span className="text-[11px] text-[#777382] dark:text-[#a69fb8] font-semibold block mb-1.5">Clip Speed</span>
+              <span className="text-[11px] text-slate-400 font-semibold block mb-1.5">Clip Speed</span>
               <div className="grid grid-cols-4 gap-1.5">
                 {SPEED_PRESETS.map((sp) => (
                   <button
                     key={sp}
                     type="button"
                     onClick={() => onSpeedChange(sp)}
-                    className={`py-2 rounded-full text-[11px] font-bold border transition-colors ${
+                    className={`py-2 rounded-lg text-[11px] font-bold border transition-colors ${
                       Math.abs(selectedMain.speed - sp) < 0.01
-                        ? activeRing
-                        : 'border-[#ece8f1] dark:border-[#2a233d] text-[#5c5868] dark:text-[#c9c3d8] hover:border-[#f47ca4]/50'
+                        ? `${activeRing} text-white`
+                        : 'border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
                     {sp}×
@@ -235,7 +235,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
               <button
                 type="button"
                 onClick={onFlipH}
-                className="flex-1 py-2.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] text-xs font-bold text-[#1f1e24] dark:text-[#f6f3fa] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930]"
+                className="flex-1 py-2.5 rounded-xl border border-slate-700 text-xs font-bold text-slate-200 hover:bg-slate-800"
               >
                 {selectedMain.flipH ? 'Unflip H' : 'Flip Horizontal'}
               </button>
@@ -243,9 +243,9 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                 <button
                   type="button"
                   onClick={onGrabFrame}
-                  className="flex-1 py-2.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] text-xs font-bold text-[#1f1e24] dark:text-[#f6f3fa] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] inline-flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-700 text-xs font-bold text-slate-200 hover:bg-slate-800 inline-flex items-center justify-center gap-1.5"
                 >
-                  <Camera className="w-3.5 h-3.5 text-[#b8a6f8]" />
+                  <Camera className="w-3.5 h-3.5" />
                   Save Frame
                 </button>
               )}
@@ -266,25 +266,25 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
 
         {/* Imported Bin */}
         {Object.keys(project.assets).length > 0 && (
-          <div className="pt-3 border-t border-[#ece8f1] dark:border-[#2a233d]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#9895a3] dark:text-[#7f7792] block mb-2">
+          <div className="pt-3 border-t border-slate-800">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
               Project Bin ({Object.keys(project.assets).length})
             </span>
             <div className="space-y-1.5">
               {Object.values(project.assets).map((asset) => (
                 <div
                   key={asset.id}
-                  className="px-2.5 py-2 rounded-2xl bg-[#faf8fb] dark:bg-[#1f1930]/60 border border-[#ece8f1] dark:border-[#2a233d] flex items-center gap-2 text-[11px]"
+                  className="px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-2 text-[11px]"
                 >
                   {asset.kind === 'video' ? (
-                    <Film className="w-3.5 h-3.5 text-[#f47ca4] shrink-0" />
+                    <Film className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                   ) : asset.kind === 'audio' ? (
-                    <Music className="w-3.5 h-3.5 text-[#8bc6f8] shrink-0" />
+                    <Music className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                   ) : (
-                    <ImageIcon className="w-3.5 h-3.5 text-[#b8a6f8] shrink-0" />
+                    <ImageIcon className="w-3.5 h-3.5 text-violet-400 shrink-0" />
                   )}
-                  <span className="truncate flex-1 text-[#1f1e24] dark:text-[#f6f3fa]">{asset.name}</span>
-                  <span className="font-mono text-[10px] text-[#9895a3] dark:text-[#7f7792]">{formatTimeUs(asset.durationUs)}</span>
+                  <span className="truncate flex-1 text-slate-200">{asset.name}</span>
+                  <span className="font-mono text-[10px] text-slate-500">{formatTimeUs(asset.durationUs)}</span>
                 </div>
               ))}
             </div>
@@ -301,15 +301,15 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
       <div className="p-4 space-y-4 pb-8">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#1f1e24] dark:text-white">1-Tap Film Filters</h3>
-            <p className="text-xs text-[#777382] dark:text-[#a69fb8]">Tap any look to grade your clip instantly.</p>
+            <h3 className="text-sm font-bold text-white">1-Tap Film Filters</h3>
+            <p className="text-xs text-slate-400">Tap any look to grade your clip instantly.</p>
           </div>
           {selectedMain && (
             <button
               type="button"
               onClick={onApplyAdjustAll}
               title="Apply grade to all clips"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#f5f2f8] dark:bg-[#1f1930] hover:bg-[#fdeaf1] dark:hover:bg-[#341a2b] text-[10px] font-bold text-[#5c5868] dark:text-[#c9c3d8] shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 shrink-0"
             >
               <CopyCheck className="w-3 h-3" />
               All Clips
@@ -318,7 +318,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
         </div>
 
         {!selectedMain && (
-          <p className="text-xs text-[#a1486b] dark:text-[#f9a6c3] bg-[#fdeaf1] dark:bg-[#341a2b]/60 border border-[#f47ca4]/30 p-3 rounded-2xl">
+          <p className="text-xs text-amber-300/90 bg-amber-950/40 border border-amber-500/30 p-3 rounded-xl">
             Add or tap a clip on the timeline first to apply a film look.
           </p>
         )}
@@ -330,7 +330,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
               type="button"
               onClick={() => setLutCat(c)}
               className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 border transition-colors ${
-                lutCat === c ? activeRing : 'border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8]'
+                lutCat === c ? `${activeRing} text-white` : 'border-slate-700 text-slate-400'
               }`}
             >
               {c}
@@ -355,8 +355,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
             type="button"
             disabled={!selectedMain}
             onClick={() => onAdjustChange({ activeLutId: null })}
-            className={`p-3 rounded-2xl border text-left text-xs font-bold disabled:opacity-40 ${
-              !adj.activeLutId ? activeRing : 'border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#1f1930]/60 text-[#5c5868] dark:text-[#c9c3d8]'
+            className={`p-3 rounded-xl border text-left text-xs font-bold disabled:opacity-40 ${
+              !adj.activeLutId ? `${activeRing} text-white` : 'border-slate-800 bg-slate-900 text-slate-300'
             }`}
           >
             Original
@@ -370,8 +370,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                 data-video-lut={lut.id}
                 disabled={!selectedMain}
                 onClick={() => onAdjustChange({ activeLutId: lut.id, lutIntensity: 100 })}
-                className={`p-2.5 rounded-2xl border text-left transition-all disabled:opacity-40 ${
-                  active ? activeRing : 'border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#1f1930]/60 hover:border-[#f47ca4]/50'
+                className={`p-2.5 rounded-xl border text-left transition-all disabled:opacity-40 ${
+                  active ? activeRing : 'border-slate-800 bg-slate-900 hover:border-slate-600'
                 }`}
               >
                 <div className="flex h-4 rounded-md overflow-hidden mb-1.5">
@@ -380,8 +380,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                   ))}
                 </div>
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa] truncate">{lut.name}</span>
-                  {active && <Check className="w-3 h-3 text-[#f47ca4] shrink-0" />}
+                  <span className="text-[11px] font-bold text-slate-100 truncate">{lut.name}</span>
+                  {active && <Check className="w-3 h-3 text-[#4ade80] shrink-0" />}
                 </div>
               </button>
             );
@@ -396,14 +396,14 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
       <div className="p-4 space-y-4 pb-8">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-[#1f1e24] dark:text-white">Color &amp; Light</h3>
-            <p className="text-xs text-[#777382] dark:text-[#a69fb8]">Start with a 1-tap preset, fine-tune if needed.</p>
+            <h3 className="text-sm font-bold text-white">Color &amp; Light</h3>
+            <p className="text-xs text-slate-400">Start with a 1-tap preset, fine-tune if needed.</p>
           </div>
           {selectedMain && (
             <button
               type="button"
               onClick={onResetAdjust}
-              className="p-2 rounded-full bg-[#f5f2f8] dark:bg-[#1f1930] hover:bg-[#fdeaf1] dark:hover:bg-[#341a2b] text-[#5c5868] dark:text-[#c9c3d8]"
+              className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
               title="Reset adjustments"
               aria-label="Reset adjustments"
             >
@@ -413,7 +413,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
         </div>
 
         {!selectedMain ? (
-          <p className="text-xs text-[#a1486b] dark:text-[#f9a6c3] bg-[#fdeaf1] dark:bg-[#341a2b]/60 border border-[#f47ca4]/30 p-3 rounded-2xl">
+          <p className="text-xs text-amber-300/90 bg-amber-950/40 border border-amber-500/30 p-3 rounded-xl">
             Tap a clip on the timeline to enhance color or remove a green screen.
           </p>
         ) : (
@@ -425,13 +425,13 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                   key={preset.id}
                   type="button"
                   onClick={() => onAdjustChange({ ...DEFAULT_ADJUSTMENTS, ...preset.patch })}
-                  className="p-2.5 rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] hover:border-[#f47ca4]/60 bg-white dark:bg-[#1f1930]/60 text-left transition-colors"
+                  className="p-2.5 rounded-xl border border-slate-700/80 hover:border-sky-400/70 bg-slate-900 text-left transition-colors"
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1f1e24] dark:text-white">
-                    <Wand2 className="w-3 h-3 text-[#f47ca4]" />
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                    <Wand2 className="w-3 h-3 text-sky-400" />
                     <span>{preset.label}</span>
                   </div>
-                  <span className="text-[10px] text-[#777382] dark:text-[#a69fb8] block mt-0.5">{preset.desc}</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5">{preset.desc}</span>
                 </button>
               ))}
             </div>
@@ -444,11 +444,11 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
             </div>
 
             {/* Collapsible Pro Fine-Tuning */}
-            <div className="border-t border-[#ece8f1] dark:border-[#2a233d] pt-2">
+            <div className="border-t border-slate-800 pt-2">
               <button
                 type="button"
                 onClick={() => setShowFineSliders((s) => !s)}
-                className="w-full py-2 flex items-center justify-between text-xs font-bold text-[#5c5868] dark:text-[#c9c3d8] hover:text-[#1f1e24] dark:hover:text-white"
+                className="w-full py-2 flex items-center justify-between text-xs font-bold text-slate-200 hover:text-white"
               >
                 <span>Fine-tune (Exposure, Warmth, Grain...)</span>
                 {showFineSliders ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -467,17 +467,17 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
             </div>
 
             {/* Collapsible Chroma Key */}
-            <div className="border-t border-[#ece8f1] dark:border-[#2a233d] pt-2">
+            <div className="border-t border-slate-800 pt-2">
               <button
                 type="button"
                 onClick={() => setShowChromaSection((s) => !s)}
-                className="w-full py-2 flex items-center justify-between text-xs font-bold text-[#5c5868] dark:text-[#c9c3d8] hover:text-[#1f1e24] dark:hover:text-white"
+                className="w-full py-2 flex items-center justify-between text-xs font-bold text-slate-200 hover:text-white"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Scissors className="w-3.5 h-3.5 text-emerald-500" />
+                  <Scissors className="w-3.5 h-3.5 text-emerald-400" />
                   Green Screen / Chroma Key
                   {adj.chromaKeyEnabled && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[9px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">ON</span>
+                    <span className="px-1.5 py-0.5 rounded-full text-[9px] bg-emerald-600/30 text-emerald-300">ON</span>
                   )}
                 </span>
                 {showChromaSection ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -487,10 +487,10 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                   <button
                     type="button"
                     onClick={() => onAdjustChange({ chromaKeyEnabled: !adj.chromaKeyEnabled })}
-                    className={`w-full py-2 rounded-full text-xs font-bold border ${
+                    className={`w-full py-2 rounded-xl text-xs font-bold border ${
                       adj.chromaKeyEnabled
-                        ? 'bg-emerald-500/15 border-emerald-400 text-emerald-700 dark:text-emerald-200'
-                        : 'border-[#ece8f1] dark:border-[#2a233d] text-[#5c5868] dark:text-[#c9c3d8]'
+                        ? 'bg-emerald-600/30 border-emerald-400 text-emerald-200'
+                        : 'border-slate-700 text-slate-300'
                     }`}
                   >
                     {adj.chromaKeyEnabled ? 'Turn Chroma Key OFF' : 'Enable Chroma Key'}
@@ -507,11 +507,11 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                             key={p.hex}
                             type="button"
                             onClick={() => onAdjustChange({ chromaKeyColor: p.hex })}
-                            className={`flex-1 py-1.5 rounded-full border text-[10px] font-bold flex items-center justify-center gap-1.5 ${
-                              adj.chromaKeyColor === p.hex ? activeRing : 'border-[#ece8f1] dark:border-[#2a233d] text-[#5c5868] dark:text-[#c9c3d8]'
+                            className={`flex-1 py-1.5 rounded-lg border text-[10px] font-bold flex items-center justify-center gap-1.5 ${
+                              adj.chromaKeyColor === p.hex ? activeRing : 'border-slate-700 text-slate-300'
                             }`}
                           >
-                            <span className="w-3 h-3 rounded-full border border-black/15" style={{ background: p.hex }} />
+                            <span className="w-3 h-3 rounded-full border border-white/25" style={{ background: p.hex }} />
                             {p.label}
                           </button>
                         ))}
@@ -535,8 +535,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
     return (
       <div className="p-4 space-y-4 pb-8">
         <div>
-          <h3 className="text-sm font-bold text-[#1f1e24] dark:text-white">Text &amp; Captions</h3>
-          <p className="text-xs text-[#777382] dark:text-[#a69fb8]">Tap a preset, then drag it right on the video.</p>
+          <h3 className="text-sm font-bold text-white">Text &amp; Captions</h3>
+          <p className="text-xs text-slate-400">Tap a preset, then drag it right on the video.</p>
         </div>
 
         <div className="space-y-2">
@@ -544,47 +544,47 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
             type="button"
             data-action="video-add-headline"
             onClick={() => onAddTextOverlay('CREATE BEYOND LIMITS', 'Bebas Neue', '#ffffff', 'rgba(0,0,0,0.45)')}
-            className="w-full p-3 rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] hover:border-[#b8a6f8] bg-white dark:bg-[#1f1930]/60 text-left flex items-center justify-between min-h-[48px]"
+            className="w-full p-3 rounded-xl border border-slate-700 hover:border-slate-500 bg-slate-900 text-left flex items-center justify-between min-h-[48px]"
           >
             <div>
-              <span className="text-sm font-extrabold text-[#1f1e24] dark:text-white block">Add Bold Hook Title</span>
-              <span className="text-[10px] text-[#777382] dark:text-[#a69fb8]">Bebas Neue · Pop Animation</span>
+              <span className="text-sm font-extrabold text-white block">Add Bold Hook Title</span>
+              <span className="text-[10px] text-slate-400">Bebas Neue · Pop Animation</span>
             </div>
-            <Plus className="w-4 h-4 text-[#b8a6f8]" />
+            <Plus className="w-4 h-4 text-slate-400" />
           </button>
           <button
             type="button"
-            onClick={() => onAddTextOverlay('your caption goes here', 'Inter', '#1f1e24', '#ffffff')}
-            className="w-full p-3 rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] hover:border-[#b8a6f8] bg-white dark:bg-[#1f1930]/60 text-left flex items-center justify-between min-h-[48px]"
+            onClick={() => onAddTextOverlay('your caption goes here', 'Inter', '#0f172a', '#ffffff')}
+            className="w-full p-3 rounded-xl border border-slate-700 hover:border-slate-500 bg-slate-900 text-left flex items-center justify-between min-h-[48px]"
           >
             <div>
-              <span className="text-sm font-bold text-[#1f1e24] dark:text-white block">Add Caption Pill</span>
-              <span className="text-[10px] text-[#777382] dark:text-[#a69fb8]">Inter · High-Contrast Pill</span>
+              <span className="text-sm font-bold text-white block">Add Caption Pill</span>
+              <span className="text-[10px] text-slate-400">Inter · High-Contrast Pill</span>
             </div>
-            <Plus className="w-4 h-4 text-[#b8a6f8]" />
+            <Plus className="w-4 h-4 text-slate-400" />
           </button>
         </div>
 
         {activeText && selectedOverlay && (
-          <div className="space-y-3 pt-3 border-t border-[#ece8f1] dark:border-[#2a233d]">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1f1e24] dark:text-white">
-              <Type className="w-3.5 h-3.5 text-[#b8a6f8]" />
+          <div className="space-y-3 pt-3 border-t border-slate-800">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+              <Type className="w-3.5 h-3.5 text-violet-400" />
               Edit Selected Text
             </div>
             <textarea
               rows={2}
               value={activeText.text}
               onChange={(e) => onUpdateOverlayLayer({ text: e.target.value }, 'ov-text')}
-              className="w-full px-3 py-2 rounded-2xl bg-[#faf8fb] dark:bg-[#0e0b16] border border-[#ece8f1] dark:border-[#2a233d] text-xs text-[#1f1e24] dark:text-white focus:outline-none focus:border-[#b8a6f8]"
+              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-400"
             />
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#777382] dark:text-[#a69fb8] block mb-1.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
                 Font
               </label>
               <select
                 value={activeText.fontFamily}
                 onChange={(e) => onUpdateOverlayLayer({ fontFamily: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-2xl bg-[#faf8fb] dark:bg-[#0e0b16] border border-[#ece8f1] dark:border-[#2a233d] text-xs text-[#1f1e24] dark:text-white"
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"
               >
                 {VIDEO_FONTS.map((f) => (
                   <option key={f.family} value={f.family}>
@@ -603,16 +603,16 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
               onEnd={onGestureEnd}
             />
             <div className="grid grid-cols-2 gap-2">
-              <label className="text-[10px] text-[#777382] dark:text-[#a69fb8] font-bold flex flex-col gap-1">
+              <label className="text-[10px] text-slate-400 font-bold flex flex-col gap-1">
                 Text Color
                 <input
                   type="color"
                   value={activeText.color.startsWith('#') ? activeText.color : '#ffffff'}
                   onChange={(e) => onUpdateOverlayLayer({ color: e.target.value }, 'ov-col')}
-                  className="w-full h-9 rounded-xl border border-[#ece8f1] dark:border-[#2a233d] bg-transparent cursor-pointer"
+                  className="w-full h-9 rounded-lg border border-slate-700 bg-transparent cursor-pointer"
                 />
               </label>
-              <label className="text-[10px] text-[#777382] dark:text-[#a69fb8] font-bold flex flex-col gap-1">
+              <label className="text-[10px] text-slate-400 font-bold flex flex-col gap-1">
                 Pill Background
                 <button
                   type="button"
@@ -622,7 +622,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                         activeText.backgroundColor === 'transparent' ? 'rgba(0,0,0,0.65)' : 'transparent',
                     })
                   }
-                  className="h-9 rounded-xl border border-[#ece8f1] dark:border-[#2a233d] text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930]"
+                  className="h-9 rounded-lg border border-slate-700 text-[11px] font-bold text-slate-200 hover:bg-slate-800"
                 >
                   {activeText.backgroundColor === 'transparent' ? 'None' : 'Pill ON'}
                 </button>
@@ -630,11 +630,11 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <span className="text-[10px] text-[#777382] dark:text-[#a69fb8] font-bold block mb-1">Enter Style</span>
+                <span className="text-[10px] text-slate-400 font-bold block mb-1">Enter Style</span>
                 <select
                   value={selectedOverlay.enterAnim}
                   onChange={(e) => onUpdateOverlayAnim(e.target.value as TextAnimId, selectedOverlay.exitAnim)}
-                  className="w-full px-2 py-2 rounded-xl bg-[#faf8fb] dark:bg-[#0e0b16] border border-[#ece8f1] dark:border-[#2a233d] text-[11px] text-[#1f1e24] dark:text-white"
+                  className="w-full px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white"
                 >
                   {TEXT_ANIM_PRESETS.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -644,11 +644,11 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                 </select>
               </div>
               <div>
-                <span className="text-[10px] text-[#777382] dark:text-[#a69fb8] font-bold block mb-1">Exit Style</span>
+                <span className="text-[10px] text-slate-400 font-bold block mb-1">Exit Style</span>
                 <select
                   value={selectedOverlay.exitAnim}
                   onChange={(e) => onUpdateOverlayAnim(selectedOverlay.enterAnim, e.target.value as TextAnimId)}
-                  className="w-full px-2 py-2 rounded-xl bg-[#faf8fb] dark:bg-[#0e0b16] border border-[#ece8f1] dark:border-[#2a233d] text-[11px] text-[#1f1e24] dark:text-white"
+                  className="w-full px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white"
                 >
                   {TEXT_ANIM_PRESETS.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -669,8 +669,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
     return (
       <div className="p-4 space-y-4 pb-8">
         <div>
-          <h3 className="text-sm font-bold text-[#1f1e24] dark:text-white">Shapes &amp; Stickers</h3>
-          <p className="text-xs text-[#777382] dark:text-[#a69fb8]">All 14 crisp vector shapes shared with Photo Editor.</p>
+          <h3 className="text-sm font-bold text-white">Shapes &amp; Stickers</h3>
+          <p className="text-xs text-slate-400">All 14 crisp vector shapes shared with Photo Editor.</p>
         </div>
 
         <div className="grid grid-cols-3 sm:grid-cols-2 gap-2">
@@ -679,31 +679,31 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
               key={item.kind}
               type="button"
               onClick={() => onAddShapeOverlay(item.kind, item.preset)}
-              className="p-2.5 rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] hover:border-[#f47ca4] bg-white dark:bg-[#1f1930]/60 flex flex-col items-center gap-1.5 transition-colors"
+              className="p-2.5 rounded-xl border border-slate-800 hover:border-violet-400 bg-slate-900 flex flex-col items-center gap-1.5 transition-colors"
             >
               <div className="w-8 h-8 flex items-center justify-center">
                 <ShapeGraphic
                   shapeKind={item.kind}
-                  fill={item.preset.fill === '#ffffff' ? '#b8a6f8' : item.preset.fill || '#f47ca4'}
+                  fill={item.preset.fill === '#ffffff' ? '#cbd5e1' : item.preset.fill || '#0492c2'}
                   stroke={item.preset.stroke || 'transparent'}
                   strokeWidth={item.kind === 'speech' ? 3 : 0}
                   thumbnail
                 />
               </div>
-              <span className="text-[10px] font-bold text-[#5c5868] dark:text-[#c9c3d8] truncate max-w-full">{item.label}</span>
+              <span className="text-[10px] font-bold text-slate-300 truncate max-w-full">{item.label}</span>
             </button>
           ))}
         </div>
 
         {activeShape && (
-          <div className="space-y-3 pt-3 border-t border-[#ece8f1] dark:border-[#2a233d]">
-            <label className="text-[10px] font-bold uppercase text-[#777382] dark:text-[#a69fb8] block">
+          <div className="space-y-3 pt-3 border-t border-slate-800">
+            <label className="text-[10px] font-bold uppercase text-slate-400 block">
               Shape Fill Color
               <input
                 type="color"
-                value={activeShape.fill.startsWith('#') ? activeShape.fill : '#f47ca4'}
+                value={activeShape.fill.startsWith('#') ? activeShape.fill : '#0492c2'}
                 onChange={(e) => onUpdateOverlayLayer({ fill: e.target.value }, 'sh-fill')}
-                className="w-full h-9 mt-1 rounded-xl border border-[#ece8f1] dark:border-[#2a233d] bg-transparent cursor-pointer"
+                className="w-full h-9 mt-1 rounded-lg border border-slate-700 bg-transparent cursor-pointer"
               />
             </label>
             <SliderRow
@@ -732,12 +732,12 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
     return (
       <div className="p-4 space-y-4 pb-8">
         <div>
-          <h3 className="text-sm font-bold text-[#1f1e24] dark:text-white">Smooth Transitions</h3>
-          <p className="text-xs text-[#777382] dark:text-[#a69fb8]">Pick how one clip flows into the next.</p>
+          <h3 className="text-sm font-bold text-white">Smooth Transitions</h3>
+          <p className="text-xs text-slate-400">Pick how one clip flows into the next.</p>
         </div>
 
         {isLast ? (
-          <p className="text-xs text-[#a1486b] dark:text-[#f9a6c3] bg-[#fdeaf1] dark:bg-[#341a2b]/60 border border-[#f47ca4]/30 p-3 rounded-2xl">
+          <p className="text-xs text-amber-300/90 bg-amber-950/40 border border-amber-500/30 p-3 rounded-xl">
             Add 2 or more clips, then tap the sparkle button between them to pick a transition.
           </p>
         ) : (
@@ -751,18 +751,18 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
                     type="button"
                     data-transition-preset={tr.id}
                     onClick={() => onSetTransition(tr.id, tr.defaultDurationUs / 1000 || 500)}
-                    className={`w-full p-3 rounded-2xl border text-left transition-colors ${
-                      active ? activeRing : 'border-[#ece8f1] dark:border-[#2a233d] bg-white dark:bg-[#1f1930]/60 hover:border-[#f47ca4]/50'
+                    className={`w-full p-3 rounded-xl border text-left transition-colors ${
+                      active ? activeRing : 'border-slate-800 bg-slate-900 hover:border-slate-600'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#1f1e24] dark:text-white flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#f47ca4]" />
+                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-sky-400" />
                         {tr.label}
                       </span>
-                      {active && <Check className="w-3.5 h-3.5 text-[#f47ca4]" />}
+                      {active && <Check className="w-3.5 h-3.5 text-[#4ade80]" />}
                     </div>
-                    <p className="text-[10px] text-[#777382] dark:text-[#a69fb8] mt-0.5">{tr.desc}</p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">{tr.desc}</p>
                   </button>
                 );
               })}
@@ -788,16 +788,16 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
   return (
     <div className="p-4 space-y-4 pb-8">
       <div>
-        <h3 className="text-sm font-bold text-[#1f1e24] dark:text-white">Music &amp; Voiceover</h3>
-        <p className="text-xs text-[#777382] dark:text-[#a69fb8]">Music automatically dips under voiceover clips.</p>
+        <h3 className="text-sm font-bold text-white">Music &amp; Voiceover</h3>
+        <p className="text-xs text-slate-400">Music automatically dips under voiceover clips.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => setAudioRole('music')}
-          className={`py-2.5 rounded-full border text-xs font-bold flex items-center justify-center gap-1.5 ${
-            audioRole === 'music' ? 'border-[#8bc6f8] bg-[#e8f3ff] dark:bg-[#172638] text-[#2868ab] dark:text-[#a7d5fb]' : 'border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8]'
+          className={`py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 ${
+            audioRole === 'music' ? activeRing + ' text-white' : 'border-slate-700 text-slate-400'
           }`}
         >
           <Music className="w-3.5 h-3.5" /> Music
@@ -805,8 +805,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
         <button
           type="button"
           onClick={() => setAudioRole('voiceover')}
-          className={`py-2.5 rounded-full border text-xs font-bold flex items-center justify-center gap-1.5 ${
-            audioRole === 'voiceover' ? activeRing : 'border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8]'
+          className={`py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 ${
+            audioRole === 'voiceover' ? 'border-amber-400 bg-amber-950/50 text-amber-200' : 'border-slate-700 text-slate-400'
           }`}
         >
           <Mic className="w-3.5 h-3.5" /> Voiceover
@@ -826,7 +826,7 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
       <button
         type="button"
         onClick={() => audioInputRef.current?.click()}
-        className={`w-full py-3 px-4 rounded-full text-white font-bold text-xs flex items-center justify-center gap-2 min-h-[44px] ${accentBtn}`}
+        className={`w-full py-3 px-4 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-2 min-h-[44px] ${accentBtn}`}
       >
         <Upload className="w-3.5 h-3.5" />
         Add {audioRole === 'voiceover' ? 'Voiceover' : 'Music'} Audio
@@ -843,8 +843,8 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
       />
 
       {selectedAudio && (
-        <div className="space-y-3 pt-3 border-t border-[#ece8f1] dark:border-[#2a233d]">
-          <span className="text-[11px] font-bold text-[#1f1e24] dark:text-[#f6f3fa] block truncate">
+        <div className="space-y-3 pt-3 border-t border-slate-800">
+          <span className="text-[11px] font-bold text-slate-200 block truncate">
             Selected: {selectedAudio.name}
           </span>
           <SliderRow
@@ -877,13 +877,13 @@ export const VideoToolPanels: React.FC<VideoToolPanelsProps> = ({
             onEnd={onGestureEnd}
           />
           {selectedAudio.role === 'music' && (
-            <label className="flex items-center justify-between p-2.5 rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] text-[11px] cursor-pointer">
-              <span className="font-semibold text-[#1f1e24] dark:text-[#f6f3fa]">Auto-duck under voiceover</span>
+            <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-700 text-[11px] cursor-pointer">
+              <span className="font-semibold text-slate-200">Auto-duck under voiceover</span>
               <input
                 type="checkbox"
                 checked={selectedAudio.duckUnderVoice}
                 onChange={(e) => onUpdateAudioClip({ duckUnderVoice: e.target.checked })}
-                className="accent-[#f47ca4]"
+                className="accent-[#4ade80]"
               />
             </label>
           )}

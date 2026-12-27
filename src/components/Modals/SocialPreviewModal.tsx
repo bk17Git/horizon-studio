@@ -484,7 +484,7 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
       >
         {loadingPhoto ? (
           <div className="flex flex-col items-center gap-2 text-slate-400">
-            <div className="w-6 h-6 border-2 border-[#f47ca4] border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-[#0492c2] border-t-transparent rounded-full animate-spin" />
             <span className="text-[10px] font-medium">Rendering preview...</span>
           </div>
         ) : panoramaUrl ? (
@@ -562,12 +562,12 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
       <div
         data-modal="social-preview"
         onClick={(e) => e.stopPropagation()}
-        className="horizon-modal-card relative flex flex-col w-full max-w-xl max-h-[95dvh] rounded-[2rem] border border-[#ece8f1] dark:border-[#2a233d] bg-[#faf8fb] dark:bg-[#171324] text-[#1f1e24] dark:text-[#f6f3fa] shadow-morfy overflow-hidden"
+        className="horizon-modal-card relative flex flex-col w-full max-w-xl max-h-[95dvh] rounded-3xl border border-slate-800 bg-[#0b101b] text-slate-100 shadow-2xl overflow-hidden"
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#ece8f1] dark:border-[#2a233d] bg-white/80 dark:bg-[#171324] shrink-0">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <Smartphone className="w-4 h-4 text-[#f47ca4] shrink-0" />
+            <Smartphone className="w-4 h-4 text-[#0492c2] shrink-0" />
             <h2 className="text-sm sm:text-base font-extrabold truncate">Social Media Preview</h2>
           </div>
 
@@ -576,10 +576,10 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
               type="button"
               onClick={() => setShowOverlay((v) => !v)}
               title={showOverlay ? 'Hide app UI overlay' : 'Show app UI overlay'}
-              className={`px-2.5 py-1 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 transition-colors ${
+              className={`px-2 py-1 rounded-lg text-[10px] font-bold border inline-flex items-center gap-1 transition-colors ${
                 showOverlay
-                  ? 'border-[#f47ca4]/60 bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3]'
-                  : 'border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8]'
+                  ? 'border-[#0492c2]/60 bg-[#0492c2]/15 text-sky-300'
+                  : 'border-slate-700 text-slate-400'
               }`}
             >
               {showOverlay ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
@@ -591,10 +591,10 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                 type="button"
                 onClick={() => setShowSafeZone((v) => !v)}
                 title="Toggle Safe Zone guide"
-                className={`p-1.5 rounded-full border transition-colors ${
+                className={`p-1.5 rounded-lg border transition-colors ${
                   showSafeZone
-                    ? 'border-amber-400 bg-amber-400/15 text-amber-500 dark:text-amber-300'
-                    : 'border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8] hover:text-[#1f1e24] dark:hover:text-white'
+                    ? 'border-amber-400 bg-amber-400/15 text-amber-300'
+                    : 'border-slate-700 text-slate-400 hover:text-white'
                 }`}
               >
                 <Grid3X3 className="w-3.5 h-3.5" />
@@ -606,7 +606,7 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                 type="button"
                 onClick={() => setAppTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
                 title="Switch feed app Light/Dark"
-                className="p-1.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8] hover:text-[#1f1e24] dark:hover:text-white transition-colors"
+                className="p-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white transition-colors"
               >
                 {appTheme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
               </button>
@@ -616,10 +616,10 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
               type="button"
               onClick={() => setShowCustomize((v) => !v)}
               title="Customize handle & caption"
-              className={`p-1.5 rounded-full border transition-colors ${
+              className={`p-1.5 rounded-lg border transition-colors ${
                 showCustomize
-                  ? 'border-[#f47ca4] bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3]'
-                  : 'border-[#ece8f1] dark:border-[#2a233d] text-[#777382] dark:text-[#a69fb8] hover:text-[#1f1e24] dark:hover:text-white'
+                  ? 'border-[#0492c2] bg-[#0492c2]/15 text-sky-300'
+                  : 'border-slate-700 text-slate-400 hover:text-white'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -629,7 +629,7 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
               type="button"
               onClick={onClose}
               aria-label="Close social preview"
-              className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] text-[#777382] dark:text-[#a69fb8] hover:text-[#1f1e24] dark:hover:text-white ml-0.5"
+              className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/10 text-slate-400 hover:text-white ml-0.5"
             >
               <X className="w-4 h-4" />
             </button>
@@ -638,7 +638,7 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
 
         {/* Platform Switcher */}
         <div className="px-3 sm:px-4 pt-2.5 pb-2 flex items-center justify-between gap-2 shrink-0">
-          <div className="grid grid-cols-4 gap-1 p-1 rounded-full bg-[#f5f2f8] dark:bg-[#0e0b16] border border-[#ece8f1] dark:border-[#2a233d] flex-1">
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-900 border border-slate-800 flex-1">
             {PLATFORM_TABS.map((tab) => {
               const active = platform === tab.id;
               return (
@@ -647,10 +647,10 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                   type="button"
                   data-social-platform={tab.id}
                   onClick={() => setPlatform(tab.id)}
-                  className={`py-1.5 px-2 rounded-full text-[11px] font-bold transition-all truncate ${
+                  className={`py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all truncate ${
                     active
-                      ? 'bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] text-white shadow-sm'
-                      : 'text-[#777382] dark:text-[#a69fb8] hover:text-[#1f1e24] dark:hover:text-white'
+                      ? 'bg-[#0492c2] text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-100'
                   }`}
                 >
                   {tab.label}
@@ -660,14 +660,14 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
           </div>
 
           {platform === 'instagram' && !isVideo && (
-            <div className="inline-flex p-0.5 rounded-full bg-[#f5f2f8] dark:bg-[#0e0b16] border border-[#ece8f1] dark:border-[#2a233d] shrink-0">
+            <div className="inline-flex p-0.5 rounded-xl bg-slate-900 border border-slate-800 shrink-0">
               {(['post', 'story'] as IgPhotoFormat[]).map((fmt) => (
                 <button
                   key={fmt}
                   type="button"
                   onClick={() => setIgPhotoFormat(fmt)}
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold capitalize transition-colors ${
-                    igPhotoFormat === fmt ? 'bg-white dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3] shadow-sm' : 'text-[#777382] dark:text-[#a69fb8]'
+                  className={`px-2 py-1 rounded-lg text-[10px] font-bold capitalize transition-colors ${
+                    igPhotoFormat === fmt ? 'bg-slate-700 text-white' : 'text-slate-400'
                   }`}
                 >
                   {fmt}
@@ -679,23 +679,23 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
 
         {/* Collapsible Handle / Caption Customizer */}
         {showCustomize && (
-          <div className="mx-4 mb-2 p-3 rounded-2xl bg-white dark:bg-[#0e0b16]/80 border border-[#ece8f1] dark:border-[#2a233d] grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
-            <label className="text-[10px] font-bold text-[#777382] dark:text-[#a69fb8] flex flex-col gap-1">
+          <div className="mx-4 mb-2 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+            <label className="text-[10px] font-bold text-slate-400 flex flex-col gap-1">
               Handle
               <input
                 type="text"
                 value={handle}
                 onChange={(e) => setHandle(e.target.value.replace(/^@/, ''))}
-                className="px-2.5 py-1.5 rounded-xl bg-[#faf8fb] dark:bg-[#171324] border border-[#ece8f1] dark:border-[#2a233d] text-xs text-[#1f1e24] dark:text-white focus:outline-none focus:border-[#f47ca4]"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-[#0492c2]"
               />
             </label>
-            <label className="text-[10px] font-bold text-[#777382] dark:text-[#a69fb8] flex flex-col gap-1">
+            <label className="text-[10px] font-bold text-slate-400 flex flex-col gap-1">
               Caption
               <input
                 type="text"
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-[#faf8fb] dark:bg-[#171324] border border-[#ece8f1] dark:border-[#2a233d] text-xs text-[#1f1e24] dark:text-white focus:outline-none focus:border-[#f47ca4]"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-[#0492c2]"
               />
             </label>
           </div>
@@ -827,7 +827,7 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                             onClick={() => setCurrentSlide(i)}
                             className={`h-1.5 rounded-full transition-all ${
                               i === currentSlide
-                                ? 'w-3.5 bg-[#f47ca4]'
+                                ? 'w-3.5 bg-[#0492c2]'
                                 : lightFrame
                                   ? 'w-1.5 bg-slate-300'
                                   : 'w-1.5 bg-slate-600'
@@ -1072,14 +1072,14 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
         </div>
 
         {/* Bottom Playback / Carousel Controls */}
-        <div className="px-4 py-2.5 border-t border-[#ece8f1] dark:border-[#2a233d] flex items-center justify-between gap-3 shrink-0 bg-white/85 dark:bg-[#171324]">
+        <div className="px-4 py-2.5 border-t border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-[#0b101b]">
           {isVideo ? (
             <>
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="w-8 h-8 rounded-full bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] text-white flex items-center justify-center shrink-0 shadow-sm"
+                className="w-8 h-8 rounded-full bg-[#0492c2] text-white flex items-center justify-center shrink-0"
               >
                 {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
               </button>
@@ -1095,26 +1095,26 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                   setPlayheadUs(val);
                   renderVideoFrame(val);
                 }}
-                className="flex-1 accent-[#f47ca4]"
+                className="flex-1 accent-[#0492c2]"
               />
-              <span className="text-[11px] font-mono text-[#777382] dark:text-[#a69fb8] shrink-0 tabular-nums">
+              <span className="text-[11px] font-mono text-slate-300 shrink-0 tabular-nums">
                 {formatTimeUs(playheadUs)} / {formatTimeUs(durationUs)}
               </span>
               <button
                 type="button"
                 onClick={() => setIsMuted((m) => !m)}
                 aria-label={isMuted ? 'Unmute preview' : 'Mute preview'}
-                className="p-1.5 rounded-full hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] text-[#5c5868] dark:text-[#c9c3d8] shrink-0"
+                className="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 shrink-0"
               >
-                {isMuted ? <VolumeX className="w-4 h-4 text-[#e05688]" /> : <Volume2 className="w-4 h-4" />}
+                {isMuted ? <VolumeX className="w-4 h-4 text-amber-400" /> : <Volume2 className="w-4 h-4" />}
               </button>
             </>
           ) : (
             <>
-              <span className="text-xs font-semibold text-[#777382] dark:text-[#a69fb8]">
+              <span className="text-xs font-semibold text-slate-400">
                 {isCarousel ? (
                   <>
-                    Slide <span className="text-[#f47ca4] font-bold">{currentSlide + 1}</span> of {totalSlides}
+                    Slide <span className="text-[#38bdf8] font-bold">{currentSlide + 1}</span> of {totalSlides}
                   </>
                 ) : (
                   'Single Photo Preview'
@@ -1124,7 +1124,7 @@ export const SocialPreviewModal: React.FC<SocialPreviewProps> = (props) => {
                 <button
                   type="button"
                   onClick={() => setAutoSwipe((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#fdeaf1] dark:bg-[#341a2b] text-[#e05688] dark:text-[#f9a6c3] hover:bg-[#f47ca4] hover:text-white text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0492c2]/15 text-[#38bdf8] hover:bg-[#0492c2] hover:text-white text-xs font-bold transition-colors"
                 >
                   {autoSwipe ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                   {autoSwipe ? 'Pause' : 'Auto-Swipe'}

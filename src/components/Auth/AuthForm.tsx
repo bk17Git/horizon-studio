@@ -76,7 +76,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
   }, []);
 
   const widgetTheme: 'light' | 'dark' = theme === 'dark' ? 'dark' : 'light';
-  const accentBtn = 'bg-gradient-to-r from-[#f47ca4] via-[#d792ee] to-[#8bc6f8] hover:opacity-95 text-white shadow-[0_12px_28px_-10px_rgba(244,124,164,0.48)]';
+  const accentBtn = 'bg-[#0492c2] hover:bg-[#037ea8] text-white';
 
   const handleOAuth = async (provider: 'google' | 'apple') => {
     setErrorMsg(null);
@@ -218,13 +218,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
       {/* Header */}
       <div className="mb-5">
         <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border bg-[#fdeaf1] dark:bg-[#f47ca4]/15 text-[#e86390] dark:text-[#f8a3bf] border-[#f47ca4]/25">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20">
             <ShieldCheck className="w-3.5 h-3.5" />
             {isTurnstileConfigured ? 'Protected by Cloudflare Turnstile' : 'Sign-In Required'}
           </span>
           <span
             data-auth-plan-badge
-            className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border bg-[#efeafe] dark:bg-[#b8a6f8]/15 text-[#7c61e2] dark:text-[#c9bafa] border-[#b8a6f8]/25"
+            className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
           >
             Free Plan
           </span>
@@ -303,7 +303,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
 
           <div className="relative flex items-center justify-center py-1">
             <div className="w-full border-t border-slate-200 dark:border-slate-700" />
-            <span className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#9895a3] whitespace-nowrap bg-white dark:bg-[#171324]">
+            <span className="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap bg-white dark:bg-slate-900">
               Or Email Code
             </span>
             <div className="w-full border-t border-slate-200 dark:border-slate-700" />
@@ -336,7 +336,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 bg-[#faf8fb] dark:bg-[#0e0b16] border-[#ece8f1] dark:border-[#2a233d] focus:ring-[#f47ca4]/40"
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-[#0492c2]/40"
                 />
               </div>
             </div>
@@ -355,7 +355,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
               type="submit"
               data-action="auth-send-otp"
               disabled={loading || !isConfigured || (isTurnstileConfigured && !captchaToken)}
-              className={`w-full py-3.5 rounded-full font-bold text-sm shadow-lg transition-all disabled:opacity-50 ${accentBtn}`}
+              className={`w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg transition-all disabled:opacity-50 ${accentBtn}`}
             >
               {loading ? 'Sending code...' : 'Send 8-Digit Sign-In Code'}
             </button>
@@ -432,7 +432,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
                 data-action="auth-paste-otp"
                 disabled={otpPhase === 'checking' || otpPhase === 'verified'}
                 onClick={handlePasteClipboard}
-                className="inline-flex items-center gap-1.5 text-[#5c5868] dark:text-[#c9c3d8] hover:text-[#e05688] dark:hover:text-[#f9a6c3] disabled:opacity-40 transition-colors"
+                className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400 disabled:opacity-40 transition-colors"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
                 Paste code
@@ -459,7 +459,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
         <Link
           to="/terms"
           onClick={onNavigateLegal}
-          className="underline underline-offset-2 hover:text-[#e05688] dark:hover:text-[#f9a6c3]"
+          className="underline underline-offset-2 hover:text-[#0492c2] dark:hover:text-sky-400"
         >
           Terms of Service
         </Link>{' '}
@@ -467,7 +467,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
         <Link
           to="/privacy"
           onClick={onNavigateLegal}
-          className="underline underline-offset-2 hover:text-[#e05688] dark:hover:text-[#f9a6c3]"
+          className="underline underline-offset-2 hover:text-[#0492c2] dark:hover:text-sky-400"
         >
           Privacy Policy
         </Link>

@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="h-14 sm:h-16 border-b px-2 sm:px-4 md:px-6 flex items-center justify-between z-30 select-none shadow-sm gap-1.5 sm:gap-2 transition-colors duration-200 bg-[#faf8fb]/95 dark:bg-[#0e0b16]/95 backdrop-blur-lg border-[#ece8f1] dark:border-[#2a233d]">
+      <header className="h-14 sm:h-16 border-b px-2 sm:px-4 md:px-6 flex items-center justify-between z-30 select-none shadow-sm gap-1.5 sm:gap-2 transition-colors duration-200 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
         {/* Left Section: Back + Brand + Undo/Redo */}
         <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
           {onBack && (
@@ -305,7 +305,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Export Button */}
           <button
             onClick={onOpenExport}
-            className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] hover:opacity-95 text-white font-bold text-xs shadow-morfy-rose transition-all hover:scale-105 active:scale-95 shrink-0"
+            className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl bg-scrl-primary hover:bg-scrl-hover text-white font-bold text-xs shadow-md shadow-scrl-primary/25 transition-all hover:scale-105 active:scale-95 shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             <span className="hidden min-[360px]:inline">Export</span>
@@ -436,7 +436,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => setShowMobileSettings(false)}
-              className="w-full py-3 rounded-full bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8] text-white font-bold text-xs shadow-morfy-rose mt-2"
+              className="w-full py-3 rounded-2xl bg-scrl-primary text-white font-bold text-xs shadow-md mt-2"
             >
               Apply Settings
             </button>

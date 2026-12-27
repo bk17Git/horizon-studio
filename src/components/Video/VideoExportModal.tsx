@@ -110,11 +110,11 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
       <div
         data-modal="video-export"
         onClick={(e) => e.stopPropagation()}
-        className="horizon-modal-card w-full max-w-md rounded-[2rem] border shadow-morfy p-6 max-h-[90vh] overflow-y-auto bg-white dark:bg-[#171324] border-[#ece8f1] dark:border-[#2a233d] text-[#1f1e24] dark:text-[#f6f3fa]"
+        className="horizon-modal-card w-full max-w-md rounded-3xl border shadow-2xl p-6 max-h-[90vh] overflow-y-auto bg-slate-900 border-slate-700 text-slate-100"
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Film className="w-5 h-5 text-[#f47ca4]" />
+            <Film className="w-5 h-5 text-[#0492c2]" />
             <h2 className="text-lg font-extrabold">Export Video</h2>
           </div>
           <button
@@ -124,20 +124,20 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
               onClose();
             }}
             aria-label="Close export modal"
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930] text-[#777382] dark:text-[#a69fb8]"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10 text-slate-400"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-xs text-[#777382] dark:text-[#a69fb8] mb-5">
+        <p className="text-xs text-slate-400 mb-5">
           {project.aspectRatio} · {dims.width} × {dims.height} px · {formatTimeUs(project.timeline.durationUs)} · No watermark
         </p>
 
         {!result && !exporting && (
           <div className="space-y-4">
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#777382] dark:text-[#a69fb8] block mb-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
                 Resolution
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -146,10 +146,10 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                     key={r}
                     type="button"
                     onClick={() => setResolution(r)}
-                    className={`py-2.5 rounded-full border text-xs font-bold transition-colors ${
+                    className={`py-2.5 rounded-xl border text-xs font-bold transition-colors ${
                       resolution === r
-                        ? 'bg-[#fdeaf1] dark:bg-[#341a2b] border-[#f47ca4] text-[#e05688] dark:text-[#f9a6c3]'
-                        : 'border-[#ece8f1] dark:border-[#2a233d] text-[#5c5868] dark:text-[#c9c3d8] hover:border-[#f47ca4]/50'
+                        ? 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
+                        : 'border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
                     {r === '1080p' ? '1080p Full HD' : '720p Fast HD'}
@@ -159,7 +159,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#777382] dark:text-[#a69fb8] block mb-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
                 Frame Rate
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -168,10 +168,10 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                     key={f}
                     type="button"
                     onClick={() => setFps(f)}
-                    className={`py-2 rounded-full border text-xs font-bold transition-colors ${
+                    className={`py-2 rounded-xl border text-xs font-bold transition-colors ${
                       fps === f
-                        ? 'bg-[#fdeaf1] dark:bg-[#341a2b] border-[#f47ca4] text-[#e05688] dark:text-[#f9a6c3]'
-                        : 'border-[#ece8f1] dark:border-[#2a233d] text-[#5c5868] dark:text-[#c9c3d8] hover:border-[#f47ca4]/50'
+                        ? 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
+                        : 'border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
                     {f} fps
@@ -181,7 +181,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
             </div>
 
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#777382] dark:text-[#a69fb8] block mb-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
                 Bitrate Quality
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -190,10 +190,10 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                     key={q}
                     type="button"
                     onClick={() => setQuality(q)}
-                    className={`py-2 rounded-full border text-xs font-bold capitalize transition-colors ${
+                    className={`py-2 rounded-xl border text-xs font-bold capitalize transition-colors ${
                       quality === q
-                        ? 'bg-[#fdeaf1] dark:bg-[#341a2b] border-[#f47ca4] text-[#e05688] dark:text-[#f9a6c3]'
-                        : 'border-[#ece8f1] dark:border-[#2a233d] text-[#5c5868] dark:text-[#c9c3d8] hover:border-[#f47ca4]/50'
+                        ? 'bg-[#0492c2]/20 border-[#0492c2] text-sky-300'
+                        : 'border-slate-700 text-slate-300 hover:border-slate-500'
                     }`}
                   >
                     {q === 'high' ? 'High (IG Reels)' : 'Standard (Smaller)'}
@@ -202,18 +202,18 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
               </div>
             </div>
 
-            <label className="flex items-center justify-between p-3 rounded-2xl border border-[#ece8f1] dark:border-[#2a233d] cursor-pointer">
-              <span className="text-xs font-bold text-[#1f1e24] dark:text-[#f6f3fa]">Include Audio Mix &amp; Ducking</span>
+            <label className="flex items-center justify-between p-3 rounded-xl border border-slate-700/80 cursor-pointer">
+              <span className="text-xs font-bold text-slate-200">Include Audio Mix &amp; Ducking</span>
               <input
                 type="checkbox"
                 checked={includeAudio}
                 onChange={(e) => setIncludeAudio(e.target.checked)}
-                className="w-4 h-4 accent-[#f47ca4]"
+                className="w-4 h-4 accent-[#0492c2]"
               />
             </label>
 
             {errorMsg && (
-              <div className="flex items-start gap-2 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-200">
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
@@ -223,7 +223,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
               type="button"
               data-action="start-video-export"
               onClick={handleStartExport}
-              className="w-full py-3.5 rounded-full text-white font-extrabold text-sm shadow-morfy-rose transition-all hover:opacity-95 bg-gradient-to-r from-[#f47ca4] via-[#b8a6f8] to-[#8bc6f8]"
+              className="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-lg transition-all hover:opacity-95 bg-[#0492c2]"
             >
               Export {resolution} Video
             </button>
@@ -236,19 +236,19 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
               <span>{progress?.message || 'Rendering...'}</span>
               <span>{progress?.progress ?? 0}%</span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-[#f5f2f8] dark:bg-[#1f1930] overflow-hidden">
+            <div className="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
               <div
-                className="h-full transition-all duration-200 bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8]"
+                className="h-full transition-all duration-200 bg-[#0492c2]"
                 style={{ width: `${Math.min(100, Math.max(4, progress?.progress ?? 4))}%` }}
               />
             </div>
-            <p className="text-[11px] text-[#777382] dark:text-[#a69fb8]">
+            <p className="text-[11px] text-slate-400">
               Keep this tab active while frames are encoded locally on your device.
             </p>
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className="w-full py-2.5 rounded-full border border-[#ece8f1] dark:border-[#2a233d] text-xs font-bold text-[#5c5868] dark:text-[#c9c3d8] hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930]"
+              className="w-full py-2.5 rounded-xl border border-slate-600 text-xs font-bold text-slate-300 hover:bg-slate-800"
             >
               Cancel Export
             </button>
@@ -257,7 +257,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
 
         {result && previewUrl && (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-200">
+            <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-200">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
                 Ready · {(result.byteSize / (1024 * 1024)).toFixed(2)} MB · {result.extension.toUpperCase()} ({result.encoder === 'webcodecs-mp4' ? 'WebCodecs H.264' : 'MediaRecorder'})
@@ -268,7 +268,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
               src={previewUrl}
               controls
               playsInline
-              className="w-full max-h-[260px] rounded-2xl bg-black border border-[#ece8f1] dark:border-[#2a233d]"
+              className="w-full max-h-[260px] rounded-2xl bg-black border border-slate-700"
             />
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -276,7 +276,7 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
                 type="button"
                 data-action="download-exported-video"
                 onClick={handleDownload}
-                className="flex items-center justify-center gap-2 py-3 rounded-full text-white font-bold text-xs shadow-morfy-rose bg-gradient-to-r from-[#f47ca4] to-[#b8a6f8]"
+                className="flex items-center justify-center gap-2 py-3 rounded-xl text-white font-bold text-xs bg-[#0492c2]"
               >
                 <Download className="w-4 h-4" />
                 Save .{result.extension}
@@ -284,13 +284,13 @@ export const VideoExportModal: React.FC<VideoExportModalProps> = ({
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex items-center justify-center gap-2 py-3 rounded-full border border-[#ece8f1] dark:border-[#2a233d] text-[#1f1e24] dark:text-[#f6f3fa] font-bold text-xs hover:bg-[#f5f2f8] dark:hover:bg-[#1f1930]"
+                className="flex items-center justify-center gap-2 py-3 rounded-xl border border-slate-600 text-slate-100 font-bold text-xs hover:bg-slate-800"
               >
                 <Share2 className="w-4 h-4" />
                 Share
               </button>
             </div>
-            {shareNote && <p className="text-[11px] text-[#777382] dark:text-[#a69fb8] text-center">{shareNote}</p>}
+            {shareNote && <p className="text-[11px] text-slate-400 text-center">{shareNote}</p>}
           </div>
         )}
       </div>
