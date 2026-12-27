@@ -24,6 +24,7 @@ import {
   sanitizeAspectRatio,
   sanitizeSlideCount,
   sanitizeBackground,
+  sanitizeSafeMediaUrl,
   isSafeProjectState,
 } from '../src/utils/validation';
 import {
@@ -979,6 +980,47 @@ assert(
     videoEditorPageSrc.includes('SocialPreviewModal') &&
     headerSrc.includes('data-action="open-social-preview"'),
   'SocialPreviewModal supports Instagram, TikTok, YouTube, and X across both Photo/Direct/Carousel and Video editors'
+);
+
+// 15. Security Hardening (CSP, Safe Media URLs, Uniform Login Errors, Active Devices & Audit Log)
+console.log('\n🔒 15. Auditing Security Headers, URL Guards, Uniform Auth Errors & Audit Log:');
+
+const headersTxt = fs.readFileSync(path.join(process.cwd(), 'public', '_headers'), 'utf8');
+assert(
+  headersTxt.includes('Content-Security-Policy:') &&
+    headersTxt.includes("object-src 'none'") &&
+    headersTxt.includes("frame-ancestors 'none'") &&
+    headersTxt.includes('Strict-Transport-Security:') &&
+    headersTxt.includes('Cross-Origin-Opener-Policy:') &&
+    headersTxt.includes('https://challenges.cloudflare.com') &&
+    headersTxt.includes('https://*.googleusercontent.com') &&
+    headersTxt.includes('https://*.supabase.co'),
+  'public/_headers enforces strict CSP allowlist, HSTS, COOP, and frame protections'
+);
+
+assert(
+  sanitizeSafeMediaUrl('https://images.unsplash.com/photo-1') === 'https://images.unsplash.com/photo-1' &&
+    sanitizeSafeMediaUrl('/assets/sample.png') === '/assets/sample.png' &&
+    sanitizeSafeMediaUrl('blob:https://horizon.lightwayco.space/123') === 'blob:https://horizon.lightwayco.space/123' &&
+    sanitizeSafeMediaUrl('data:image/png;base64,abc') === 'data:image/png;base64,abc' &&
+    sanitizeSafeMediaUrl('javascript:alert(1)') === null &&
+    sanitizeSafeMediaUrl('http://127.0.0.1:8080/admin') === null &&
+    sanitizeSafeMediaUrl('https://169.254.169.254/latest/meta-data/') === null &&
+    sanitizeSafeMediaUrl('https://192.168.1.1/router') === null &&
+    sanitizeSafeMediaUrl('file:///etc/passwd') === null,
+  'sanitizeSafeMediaUrl blocks unsafe schemes and private/metadata hosts while permitting public HTTPS/blob/data images'
+);
+
+const deleteFnSrc = fs.readFileSync(path.join(process.cwd(), 'supabase/functions/delete-account/index.ts'), 'utf8');
+assert(
+  platformAuthSrc.includes('GENERIC_AUTH_ERROR') &&
+    !platformAuthSrc.includes('error.message') &&
+    platformAuthSrc.includes('get_my_sessions') &&
+    platformAuthSrc.includes('security_audit_log') &&
+    profilePageSrc.includes('Logged-In Devices') &&
+    profilePageSrc.includes('Security Activity') &&
+    !deleteFnSrc.includes("'Access-Control-Allow-Origin': '*'"),
+  'Uniform login error text, active device listing, append-only audit log UI, and locked CORS on delete-account are active'
 );
 
 console.log('\n----------------------------------------------------');

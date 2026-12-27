@@ -83,3 +83,32 @@ export function isSafeProjectState(candidate: unknown): candidate is ProjectStat
   if (!Array.isArray(p.layers)) return false;
   return true;
 }
+
+const PRIVATE_HOST_RE =
+  /^(?:localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|\[?::1\]?|.*\.local|.*\.internal)$/i;
+
+/**
+ * Defense-in-depth URL guard for media/image/video sources (blocks unsafe schemes & local/metadata hosts).
+ * Permits relative paths ('/...'), blob:, data:image/, and public https:// URLs only.
+ */
+export function sanitizeSafeMediaUrl(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || /[\r\n\0]/.test(trimmed)) return null;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('\\')) {
+    return trimmed;
+  }
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('blob:') || lower.startsWith('data:image/')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    if (parsed.username || parsed.password) return null;
+    if (PRIVATE_HOST_RE.test(parsed.hostname)) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}

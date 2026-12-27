@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { GENERIC_AUTH_ERROR } from '../../platform/auth';
 import { useTheme } from '../../context/ThemeContext';
 import { getPref, removePref, setPref } from '../../platform/storage';
 import {
@@ -87,7 +88,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     setLoading(true);
     const res = provider === 'google' ? await signInWithGoogle(authReturnTo) : await signInWithApple(authReturnTo);
     setLoading(false);
-    if (!res.ok) setErrorMsg(res.error || 'Could not start sign-in.');
+    if (!res.ok) setErrorMsg(GENERIC_AUTH_ERROR);
   };
 
   const handleSendOtp = async (e: React.FormEvent) => {
@@ -119,7 +120,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
     setCaptchaToken(null);
 
     if (!res.ok) {
-      setErrorMsg(res.error || 'Failed to send login code.');
+      setErrorMsg(GENERIC_AUTH_ERROR);
       return;
     }
 
@@ -157,7 +158,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
         setOtpPhase('error');
         const formatted = `${normalized.slice(0, 4)}-${normalized.slice(4, 8)}`;
         setLastFailedCode(formatted);
-        setErrorMsg(res.error || 'Incorrect or expired code.');
+        setErrorMsg(GENERIC_AUTH_ERROR);
         // Keep the wrong code readable briefly, then reset to dots so the user can retry cleanly
         errorResetTimerRef.current = window.setTimeout(() => {
           setOtp('');
@@ -399,7 +400,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess, onNavigateLegal }
             {otpPhase === 'checking' ? (
               <span className="text-slate-400 animate-pulse">Checking...</span>
             ) : otpPhase === 'error' ? (
-              <span className="text-rose-500 font-semibold">{errorMsg || 'Incorrect code'}</span>
+              <span className="text-rose-500 font-semibold">{errorMsg || GENERIC_AUTH_ERROR}</span>
             ) : lastFailedCode ? (
               <span className="text-slate-500 dark:text-slate-400">
                 <span className="line-through text-rose-500 font-mono">{lastFailedCode}</span>{' '}

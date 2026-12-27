@@ -61,3 +61,103 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- 2. Append-only tamper-proof security audit log (no media, no emails, no raw IPs)
+create table if not exists public.security_audit_log (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid,
+  event_type text not null,
+  device_label text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists security_audit_log_user_created_idx
+  on public.security_audit_log (user_id, created_at desc);
+
+revoke all on public.security_audit_log from public, anon, authenticated;
+grant select on public.security_audit_log to authenticated;
+
+alter table public.security_audit_log enable row level security;
+
+create policy "Users can view own audit log"
+  on public.security_audit_log for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create or replace function public.prevent_audit_log_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  raise exception 'security_audit_log is append-only and cannot be modified or deleted'
+    using errcode = '42501';
+end;
+$$;
+
+revoke execute on function public.prevent_audit_log_mutation() from public, anon, authenticated;
+
+drop trigger if exists security_audit_log_immutable on public.security_audit_log;
+create trigger security_audit_log_immutable
+  before update or delete on public.security_audit_log
+  for each row execute function public.prevent_audit_log_mutation();
+
+-- 3. Authenticated device list RPC (returns caller's own active sessions only; no tokens/IPs)
+create or replace function public.get_my_sessions()
+returns table (
+  session_id text,
+  is_current boolean,
+  user_agent text,
+  created_at timestamptz,
+  last_active_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_sid text := nullif(auth.jwt() ->> 'session_id', '');
+begin
+  if v_uid is null then
+    raise exception 'Unauthorized' using errcode = '42501';
+  end if;
+
+  return query
+  select
+    left(s.id::text, 8) as session_id,
+    (v_sid is not null and s.id::text = v_sid) as is_current,
+    left(coalesce(s.user_agent, 'Unknown browser'), 240) as user_agent,
+    s.created_at,
+    coalesce(s.refreshed_at::timestamptz, s.updated_at, s.created_at) as last_active_at
+  from auth.sessions s
+  where s.user_id = v_uid
+    and (s.not_after is null or s.not_after > now())
+  order by is_current desc, last_active_at desc
+  limit 20;
+end;
+$$;
+
+revoke execute on function public.get_my_sessions() from public, anon;
+grant execute on function public.get_my_sessions() to authenticated;
+
+create or replace function public.log_other_sessions_revoked()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    raise exception 'Unauthorized' using errcode = '42501';
+  end if;
+
+  insert into public.security_audit_log (user_id, event_type, device_label)
+  values (v_uid, 'other_sessions_revoked', 'Signed out other devices');
+end;
+$$;
+
+revoke execute on function public.log_other_sessions_revoked() from public, anon;
+grant execute on function public.log_other_sessions_revoked() to authenticated;
