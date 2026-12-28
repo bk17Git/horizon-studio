@@ -28,8 +28,8 @@ export const AuthButton: React.FC = () => {
         aria-label="Open profile"
         className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center border font-bold text-xs shrink-0 overflow-hidden transition-all hover:scale-105 ${
           isProfileActive
-            ? 'border-[#0492c2] ring-2 ring-[#0492c2]/30 bg-[#0492c2]/20 text-[#0492c2]'
-            : 'border-[#0492c2]/50 bg-[#0492c2]/15 text-[#0492c2]'
+            ? 'border-[#8f5cff] ring-2 ring-[#8f5cff]/30 bg-[#8f5cff]/20 text-[#6d4aff]'
+            : 'border-[#8f5cff]/50 bg-[#8f5cff]/15 text-[#6d4aff]'
         }`}
       >
         {avatarUrl ? (
@@ -48,7 +48,7 @@ export const AuthButton: React.FC = () => {
       onClick={() => openAuthModal()}
       aria-label="Sign in"
       title="Sign in to your account"
-      className="inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+      className="inline-flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 text-slate-600 dark:text-slate-300 hover:text-[#6d4aff] dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800"
     >
       <LogIn className="w-4 h-4" />
       <span className="hidden lg:inline">Sign In</span>

@@ -97,7 +97,7 @@ export const TemplatesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden font-sans transition-colors duration-200 bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen overflow-x-hidden font-sans transition-colors duration-200 bg-white dark:bg-[#09090c] text-slate-900 dark:text-slate-100">
       <AppShellNav
         activeTab="templates"
         onOpenCreate={() => setShowCreateModal(true)}
@@ -107,7 +107,7 @@ export const TemplatesPage: React.FC = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-28 md:pb-14">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="horizon-stagger" style={{ animationDelay: '30ms' }}>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-3 border bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-3 border bg-[#8f5cff]/10 text-[#6d4aff] border-[#8f5cff]/25">
               <LayoutTemplate className="w-3.5 h-3.5 horizon-icon-breathe" />
               {TEMPLATES_CATALOG.length} Ready-Made Templates · Free
             </div>
@@ -132,7 +132,7 @@ export const TemplatesPage: React.FC = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search couples, digicam, coquette..."
                 aria-label="Search templates"
-                className="w-full sm:w-64 pl-9 pr-8 py-2 rounded-2xl border text-xs sm:text-sm focus:outline-none focus:ring-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-[#0492c2]"
+                className="w-full sm:w-64 pl-9 pr-8 py-2 rounded-2xl border text-xs sm:text-sm focus:outline-none focus:ring-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-slate-900 dark:text-white focus:ring-[#8f5cff]"
               />
               {searchQuery && (
                 <button
@@ -146,7 +146,7 @@ export const TemplatesPage: React.FC = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 rounded-2xl border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 rounded-2xl border bg-slate-100 dark:bg-[#131318] border-slate-200 dark:border-white/[0.08]">
               {(
                 [
                   { id: 'all', mobileLabel: `All (${TEMPLATES_CATALOG.length})`, label: `All (${TEMPLATES_CATALOG.length})` },
@@ -171,7 +171,7 @@ export const TemplatesPage: React.FC = () => {
                     onClick={() => setModeFilter(tab.id)}
                     className={`min-h-[38px] sm:min-h-[34px] px-2 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${
                       active
-                        ? 'bg-white dark:bg-slate-800 text-[#0492c2] shadow-sm'
+                        ? 'bg-white dark:bg-slate-800 text-[#6d4aff] shadow-sm'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -196,8 +196,8 @@ export const TemplatesPage: React.FC = () => {
                 onClick={() => selectCategory(cat)}
                 className={`min-h-[34px] px-3.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border transition-all duration-200 active:scale-95 ${
                   active
-                    ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                    ? 'bg-[#0b0b0f] text-white border-[#8f5cff] shadow-sm'
+                    : 'bg-white dark:bg-[#131318] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#8f5cff]/50'
                 }`}
               >
                 {cat}
@@ -221,7 +221,7 @@ export const TemplatesPage: React.FC = () => {
         </div>
 
         {filteredTemplates.length === 0 && (
-          <div className="p-12 text-center rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+          <div className="p-12 text-center rounded-3xl border border-dashed border-slate-200 dark:border-white/[0.08] text-slate-500 dark:text-slate-400">
             <p className="font-bold text-base">No templates match "{searchQuery}"</p>
             <button
               type="button"
@@ -230,7 +230,7 @@ export const TemplatesPage: React.FC = () => {
                 setModeFilter('all');
                 selectCategory('All');
               }}
-              className="mt-3 px-4 py-2 rounded-xl bg-[#0492c2] text-white text-xs font-bold"
+              className="mt-3 px-4 py-2 rounded-xl bg-[#0b0b0f] text-white text-xs font-bold"
             >
               Reset Filters
             </button>

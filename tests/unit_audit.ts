@@ -39,6 +39,10 @@ import {
   summarizeProjectRegistry,
 } from '../src/platform/projectRegistry';
 import {
+  detectNicheFromIdea,
+  nourishRoughIdeaLocal,
+} from '../src/utils/ideaNourisher';
+import {
   generateHookVariations,
   generateIdeaDeck,
   generateMonthPlanTemplate,
@@ -1185,6 +1189,35 @@ assert(
     appShellNavSrc.includes("id: 'ideas'") &&
     appShellNavSrc.includes("id: 'calendar'"),
   'Complete creator workflow (niche idea deck, 5 hook formulas, balanced monthly calendar, .ics export, X limit check, streak, and routes) passes'
+);
+
+// 19. Obsidian Studio Rough-Idea AI Nourisher & Composer Wiring
+const nourishedVideo = nourishRoughIdeaLocal(
+  '3 simple mistakes beginners make when color grading vertical reels on their phone',
+  { format: 'video', platform: 'instagram', tone: 'educational' }
+);
+const nourishedCarousel = nourishRoughIdeaLocal(
+  'morning coffee routine before editing work',
+  { format: 'carousel', platform: 'instagram', tone: 'aesthetic' }
+);
+const homePageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/HomePage.tsx'), 'utf8');
+const composerSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Workflow/IdeaComposer.tsx'), 'utf8');
+assert(
+  detectNicheFromIdea('morning coffee iced matcha recipe') === 'food' &&
+    detectNicheFromIdea('color grading vertical reels with LUTs') === 'photography-film' &&
+    nourishedVideo.hooks.length === 3 &&
+    nourishedVideo.beats.length === 5 &&
+    nourishedVideo.hashtags.length >= 3 &&
+    nourishedVideo.editingTip.length > 20 &&
+    nourishedCarousel.format === 'carousel' &&
+    nourishedCarousel.beats.length === 5 &&
+    nourishedVideo.planItem.title.length > 5 &&
+    homePageSrc.includes('IdeaComposer') &&
+    composerSrc.includes('data-input="rough-idea"') &&
+    composerSrc.includes('data-action="nourish-idea-btn"') &&
+    composerSrc.includes('data-action="composer-voice-input"') &&
+    appShellNavSrc.includes('data-mobile-nav="create-orb"'),
+  'Obsidian Studio Idea Nourisher turns rough ideas into tailored hooks, scripts/slides, editing tips, and floating dock navigation'
 );
 
 console.log('\n----------------------------------------------------');

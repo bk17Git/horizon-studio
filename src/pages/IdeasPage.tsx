@@ -187,7 +187,7 @@ export const IdeasPage: React.FC = () => {
   return (
     <div
       data-page="ideas"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-[#f6f6f7] dark:bg-[#09090c] text-slate-900 dark:text-slate-100"
     >
       <AppShellNav activeTab="ideas" />
 
@@ -195,7 +195,7 @@ export const IdeasPage: React.FC = () => {
         {/* Header */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-[#6d4aff] dark:text-[#c0a8ff] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               Step 1 · Idea &amp; Hook Studio (Local-Only)
             </p>
@@ -211,7 +211,7 @@ export const IdeasPage: React.FC = () => {
               type="button"
               data-action="ideas-autofill-month"
               onClick={() => void handleAutoFillMonth()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0492c2]/30 bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] text-xs font-bold hover:bg-[#0492c2]/20"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#8f5cff]/35 bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] text-xs font-bold hover:bg-[#8f5cff]/20"
             >
               <Calendar className="w-3.5 h-3.5" />
               Auto-Fill Month
@@ -228,7 +228,7 @@ export const IdeasPage: React.FC = () => {
                   }),
                 })
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0b0b0f] hover:bg-[#23232e] text-white text-xs font-bold shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               New Idea
@@ -237,7 +237,7 @@ export const IdeasPage: React.FC = () => {
         </header>
 
         {/* Follow Your Niches */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 shadow-sm">
+        <section className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-4 sm:p-5 space-y-3 shadow-sm">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
               Follow Your Niches ({profile.followedNiches.length})
@@ -271,8 +271,8 @@ export const IdeasPage: React.FC = () => {
                   onClick={() => toggleNiche(niche.id)}
                   className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
                     active
-                      ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                      : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                      ? 'bg-[#0b0b0f] text-white border-[#8f5cff] shadow-sm'
+                      : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#8f5cff]/50'
                   }`}
                 >
                   {active && <Check className="w-3 h-3" />}
@@ -294,7 +294,7 @@ export const IdeasPage: React.FC = () => {
                 className={`px-3 py-1.5 rounded-full text-xs font-bold border shrink-0 transition-colors ${
                   pillarFilter === p
                     ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                    : 'bg-white dark:bg-[#131318] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/[0.08]'
                 }`}
               >
                 {p === 'all' ? 'All Pillars' : PILLAR_META[p].label}
@@ -310,8 +310,8 @@ export const IdeasPage: React.FC = () => {
                 onClick={() => setFormatFilter(f)}
                 className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border capitalize ${
                   formatFilter === f
-                    ? 'bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] border-[#0492c2]/30'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
+                    ? 'bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] border-[#8f5cff]/35'
+                    : 'border-slate-200 dark:border-white/[0.08] text-slate-500'
                 }`}
               >
                 {f}
@@ -328,9 +328,9 @@ export const IdeasPage: React.FC = () => {
               type="button"
               data-action="ideas-shuffle"
               onClick={() => setDeckSeed((s) => s + 3)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff] text-xs font-bold"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-[#0492c2]" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#6d4aff]" />
               Shuffle Ideas
             </button>
           </div>
@@ -344,7 +344,7 @@ export const IdeasPage: React.FC = () => {
                 <article
                   key={idea.id}
                   data-idea-card
-                  className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-sm hover:border-[#0492c2]/50 transition-colors"
+                  className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-sm hover:border-[#8f5cff]/50 transition-colors"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -354,7 +354,7 @@ export const IdeasPage: React.FC = () => {
                         {PILLAR_META[idea.pillar].label}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400">
-                        <FormatIcon className="w-3 h-3 text-[#0492c2]" />
+                        <FormatIcon className="w-3 h-3 text-[#6d4aff]" />
                         <span className="capitalize">{idea.format}</span>
                       </span>
                     </div>
@@ -366,17 +366,17 @@ export const IdeasPage: React.FC = () => {
                       <h3 className="text-sm font-extrabold leading-snug mt-0.5">{idea.title}</h3>
                     </div>
 
-                    <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-xl p-2.5 italic leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-white/[0.08] rounded-xl p-2.5 italic leading-relaxed">
                       &ldquo;{idea.hook}&rdquo;
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
                     <button
                       type="button"
                       disabled={alreadySaved}
                       onClick={() => void handleQuickSaveFromDeck(idea, false)}
-                      className="flex-1 py-2 px-2.5 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"
+                      className="flex-1 py-2 px-2.5 rounded-xl bg-[#0b0b0f] hover:bg-[#23232e] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"
                     >
                       {alreadySaved ? <Check className="w-3 h-3" /> : <Bookmark className="w-3 h-3" />}
                       {alreadySaved ? 'Saved' : 'Save Idea'}
@@ -385,15 +385,15 @@ export const IdeasPage: React.FC = () => {
                       type="button"
                       onClick={() => void handleQuickSaveFromDeck(idea, true)}
                       title="Schedule on Calendar for today"
-                      className="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-[11px] font-bold inline-flex items-center gap-1"
+                      className="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#8f5cff] text-[11px] font-bold inline-flex items-center gap-1"
                     >
-                      <CalendarPlus className="w-3.5 h-3.5 text-[#0492c2]" />
+                      <CalendarPlus className="w-3.5 h-3.5 text-[#6d4aff]" />
                       Schedule
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveDrawerItem({ item: idea, isNew: true })}
-                      className="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-[11px] font-bold"
+                      className="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#8f5cff] text-[11px] font-bold"
                     >
                       Open
                     </button>
@@ -405,7 +405,7 @@ export const IdeasPage: React.FC = () => {
         </section>
 
         {/* Saved Idea Bank & Pipeline */}
-        <section className="space-y-4 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+        <section className="space-y-4 pt-2 border-t border-slate-200/80 dark:border-white/[0.08]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h2 className="text-lg font-extrabold tracking-tight">Saved Idea Bank</h2>
@@ -420,7 +420,7 @@ export const IdeasPage: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search ideas or hooks..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] text-xs focus:outline-none focus:ring-2 focus:ring-[#8f5cff]/40"
               />
             </div>
           </div>
@@ -431,8 +431,8 @@ export const IdeasPage: React.FC = () => {
               onClick={() => setBankStage('all')}
               className={`px-3 py-1 rounded-full text-[11px] font-bold border shrink-0 ${
                 bankStage === 'all'
-                  ? 'bg-[#0492c2] text-white border-[#0492c2]'
-                  : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                  ? 'bg-[#0b0b0f] text-white border-[#8f5cff]'
+                  : 'bg-white dark:bg-[#131318] text-slate-500 border-slate-200 dark:border-white/[0.08]'
               }`}
             >
               All ({savedItems.length})
@@ -446,8 +446,8 @@ export const IdeasPage: React.FC = () => {
                   onClick={() => setBankStage(st.id)}
                   className={`px-3 py-1 rounded-full text-[11px] font-bold border shrink-0 ${
                     bankStage === st.id
-                      ? 'bg-[#0492c2] text-white border-[#0492c2]'
-                      : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                      ? 'bg-[#0b0b0f] text-white border-[#8f5cff]'
+                      : 'bg-white dark:bg-[#131318] text-slate-500 border-slate-200 dark:border-white/[0.08]'
                   }`}
                 >
                   {st.shortLabel} ({cnt})
@@ -457,7 +457,7 @@ export const IdeasPage: React.FC = () => {
           </div>
 
           {filteredBank.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 p-8 text-center space-y-2 bg-white/50 dark:bg-slate-900/30">
+            <div className="rounded-3xl border border-dashed border-slate-300 dark:border-white/[0.08] p-8 text-center space-y-2 bg-white/50 dark:bg-[#131318]/30">
               <p className="text-sm font-bold">No saved ideas match yet</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Save any card from the Fresh Idea Deck above, write your own, or Auto-Fill your month.
@@ -473,7 +473,7 @@ export const IdeasPage: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveDrawerItem({ item, isNew: false })}
-                    className="text-left p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2]/50 transition-all flex items-center justify-between gap-3"
+                    className="text-left p-4 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] hover:border-[#8f5cff]/50 transition-all flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -496,7 +496,7 @@ export const IdeasPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                        <FormatIcon className="w-4 h-4 text-[#0492c2]" />
+                        <FormatIcon className="w-4 h-4 text-[#6d4aff]" />
                       </span>
                       <ArrowRight className="w-4 h-4 text-slate-400" />
                     </div>
