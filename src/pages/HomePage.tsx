@@ -490,7 +490,7 @@ export const HomePage: React.FC = () => {
         </footer>
       </main>
 
-      {/* ================= DESKTOP LANDSCAPE HOME (UNCHANGED md+) ================= */}
+      {/* ================= DESKTOP LANDSCAPE HOME (2-COLUMN SPLIT md+) ================= */}
       <main className="hidden md:block flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-12 space-y-7 sm:space-y-9">
         {/* Personalized Greeting */}
         <section className="flex items-end justify-between gap-4">
@@ -498,81 +498,92 @@ export const HomePage: React.FC = () => {
             <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8]">
               {firstName ? `Welcome back, ${firstName}` : 'Horizon Studio'}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
-              What are you creating today?
+            <h1 className="text-3xl font-extrabold tracking-tight mt-0.5 leading-tight">
+              <span className="font-medium text-slate-400 dark:text-slate-500">Make Every Idea </span>
+              <span className="text-slate-900 dark:text-white">Unforgettable</span>
             </h1>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800">
             <Sparkles className="w-3 h-3 text-[#0492c2]" />
             Local-only · Free Plan
           </span>
         </section>
 
-        {/* Hero Create Banner + Quick Actions */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
-          <button
-            type="button"
-            data-action="create-new-project"
-            onClick={() => openCreate('photo')}
-            className="group relative lg:col-span-7 overflow-hidden rounded-[1.75rem] p-7 sm:p-9 text-white text-center flex flex-col items-center justify-center gap-3 shadow-xl transition-all hover:scale-[1.01] active:scale-[0.985] bg-gradient-to-br from-[#0284c7] via-[#0492c2] to-[#06b6d4] shadow-[#0492c2]/25"
-          >
-            <span className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-white/15 blur-sm transition-transform duration-500 group-hover:scale-110" />
-            <span className="pointer-events-none absolute -left-16 -bottom-20 h-56 w-56 rounded-full bg-white/10" />
-            <span className="pointer-events-none absolute right-10 bottom-2 h-24 w-24 rounded-full bg-white/10" />
+        {/* Landscape 2-Column Hero: Idea->Script Composer (Left) + Create & Quick Tools (Right) */}
+        <section
+          data-desktop-hero-split
+          className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-start"
+        >
+          {/* LEFT: Rough Idea -> Script Composer Box */}
+          <div className="md:col-span-7 rounded-[1.75rem] border p-5 sm:p-6 bg-white dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+            <IdeaScriptComposer
+              variant="studio"
+              onSaved={(saved) =>
+                setContentPlans((prev) => [saved, ...prev.filter((x) => x.id !== saved.id)])
+              }
+            />
+          </div>
 
-            <span className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:rotate-90">
-              <Plus className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.5]" />
-            </span>
-
-            <div className="relative z-10 space-y-1">
-              <span className="block text-xl sm:text-2xl font-extrabold tracking-tight">
-                Create New Project
-              </span>
-              <span className="block text-xs sm:text-sm font-medium text-white/85">
-                Start a photo, carousel, or video project
-              </span>
-            </div>
-
-            <div className="relative z-10 flex items-center gap-2 mt-1">
-              <span className="px-2.5 py-1 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
-                Photo
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
-                Carousel
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
-                Video
-              </span>
-            </div>
-          </button>
-
-          {/* Quick Action Circular Buttons */}
-          <div className="lg:col-span-5 rounded-[1.75rem] border p-5 sm:p-6 flex flex-col justify-center bg-white dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-800/80">
-            <p className="hidden lg:block text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-              Quick Start
-            </p>
-            <div className="grid grid-cols-4 lg:grid-cols-2 gap-3 sm:gap-4">
-              {quickActions.map(({ id, label, sublabel, icon: Icon, onClick }) => (
-                <button
-                  key={id}
-                  type="button"
-                  data-quick-action={id}
-                  onClick={onClick}
-                  className="group flex flex-col lg:flex-row items-center lg:gap-3.5 gap-2 lg:p-3 lg:rounded-2xl lg:border transition-all active:scale-95 text-center lg:text-left border-transparent lg:hover:border-[#0492c2]/35 lg:bg-slate-50/80 lg:dark:bg-slate-800/50"
-                >
-                  <span className="w-14 h-14 lg:w-12 lg:h-12 rounded-full flex items-center justify-center border transition-all group-hover:scale-105 shrink-0 bg-slate-100 dark:bg-slate-800 border-slate-200/70 dark:border-slate-700 text-[#0492c2] dark:text-[#38bdf8] group-hover:bg-[#0492c2]/10">
-                    <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
+          {/* RIGHT: Create New Project + Quick Start Grid */}
+          <div className="md:col-span-5 flex flex-col gap-4">
+            <button
+              type="button"
+              data-action="create-new-project"
+              onClick={() => openCreate('photo')}
+              className="group relative overflow-hidden rounded-[1.75rem] p-6 text-white flex items-center justify-between gap-4 shadow-xl transition-all hover:scale-[1.01] active:scale-[0.985] bg-gradient-to-br from-[#0284c7] via-[#0492c2] to-[#06b6d4] shadow-[#0492c2]/25 text-left"
+            >
+              <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/15 blur-sm transition-transform duration-500 group-hover:scale-110" />
+              <div className="relative z-10 space-y-1 min-w-0">
+                <span className="block text-xl font-extrabold tracking-tight">
+                  Create New Project
+                </span>
+                <span className="block text-xs font-medium text-white/85">
+                  Photo, seamless carousel, or video timeline
+                </span>
+                <div className="flex items-center gap-1.5 pt-1">
+                  <span className="px-2 py-0.5 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
+                    Photo
                   </span>
-                  <div className="min-w-0">
-                    <span className="block text-xs sm:text-sm font-bold leading-tight truncate">
-                      {label}
+                  <span className="px-2 py-0.5 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
+                    Carousel
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-white/18 text-[10px] font-bold backdrop-blur-sm">
+                    Video
+                  </span>
+                </div>
+              </div>
+              <span className="relative z-10 w-12 h-12 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:rotate-90 shrink-0">
+                <Plus className="w-6 h-6 stroke-[2.5]" />
+              </span>
+            </button>
+
+            <div className="rounded-[1.75rem] border p-5 flex flex-col justify-center bg-white dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3.5">
+                Quick Start
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                {quickActions.map(({ id, label, sublabel, icon: Icon, onClick }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    data-quick-action={id}
+                    onClick={onClick}
+                    className="group flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-95 text-left border-slate-200/70 dark:border-slate-800 hover:border-[#0492c2]/40 bg-slate-50/80 dark:bg-slate-800/50"
+                  >
+                    <span className="w-10 h-10 rounded-full flex items-center justify-center border transition-all group-hover:scale-105 shrink-0 bg-white dark:bg-slate-900 border-slate-200/70 dark:border-slate-700 text-[#0492c2] dark:text-[#38bdf8] group-hover:bg-[#0492c2]/10">
+                      <Icon className="w-4 h-4" strokeWidth={2} />
                     </span>
-                    <span className="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      {sublabel}
-                    </span>
-                  </div>
-                </button>
-              ))}
+                    <div className="min-w-0">
+                      <span className="block text-sm font-bold leading-tight truncate">
+                        {label}
+                      </span>
+                      <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {sublabel}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
