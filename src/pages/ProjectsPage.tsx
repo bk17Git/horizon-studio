@@ -209,7 +209,7 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div
       data-page="projects"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 horizon-liquid-bg text-slate-900 dark:text-slate-100"
     >
       <AppShellNav activeTab="projects" />
 
@@ -234,9 +234,9 @@ export const ProjectsPage: React.FC = () => {
             data-projects-add-mobile
             aria-label="Create new project"
             onClick={() => openCreate(projectFilter === 'video' ? 'video' : 'photo')}
-            className="sm:hidden w-9 h-9 rounded-full bg-[#0492c2] hover:bg-[#037ea8] text-white flex items-center justify-center shadow-md shadow-[#0492c2]/25 shrink-0 transition-transform active:scale-95"
+            className="sm:hidden w-9 h-9 rounded-full horizon-glass-cta text-white flex items-center justify-center shrink-0 transition-transform active:scale-95"
           >
-            <Plus className="w-5 h-5 stroke-[2.5]" />
+            <Plus className="w-5 h-5 stroke-[2.5] relative z-10" />
           </button>
 
           {/* Desktop: balanced "+ New Project" button */}
@@ -244,10 +244,10 @@ export const ProjectsPage: React.FC = () => {
             type="button"
             data-projects-add-desktop
             onClick={() => openCreate(projectFilter === 'video' ? 'video' : 'photo')}
-            className="hidden sm:inline-flex horizon-cta-shine items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-sm font-bold shadow-lg shadow-[#0492c2]/25 shrink-0 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="hidden sm:inline-flex horizon-cta-shine horizon-glass-cta items-center gap-1.5 px-4 py-2 rounded-full text-white text-sm font-bold shrink-0 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>New Project</span>
+            <Plus className="w-4 h-4 stroke-[2.5] relative z-10" />
+            <span className="relative z-10">New Project</span>
           </button>
         </header>
 
@@ -262,7 +262,7 @@ export const ProjectsPage: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search your projects..."
               aria-label="Search projects"
-              className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
+              className="w-full pl-10 pr-9 py-2.5 rounded-full horizon-glass-inset text-sm focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
             />
             {searchQuery && (
               <button
@@ -276,7 +276,7 @@ export const ProjectsPage: React.FC = () => {
             )}
           </div>
 
-          <label className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0 self-start sm:self-auto">
+          <label className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full horizon-glass-btn text-xs font-bold text-slate-600 dark:text-slate-200 shrink-0 self-start sm:self-auto">
             <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
             <select
               aria-label="Sort projects"
@@ -301,10 +301,10 @@ export const ProjectsPage: React.FC = () => {
                 type="button"
                 data-project-filter={id}
                 onClick={() => setProjectFilter(id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border transition-all active:scale-95 ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all active:scale-95 ${
                   active
-                    ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                    ? 'horizon-glass-cta text-white'
+                    : 'horizon-glass-btn text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -347,7 +347,7 @@ export const ProjectsPage: React.FC = () => {
                       handleOpenProject(item);
                     }
                   }}
-                  className="group flex items-center gap-3.5 p-3.5 rounded-2xl border cursor-pointer transition-all hover:shadow-md bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-[#0492c2]/50"
+                  className="group flex items-center gap-3.5 p-3.5 rounded-2xl horizon-glass cursor-pointer transition-all hover:shadow-md hover:border-[#0492c2]/50"
                 >
                   <div
                     className={`w-16 h-16 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border ${
@@ -407,7 +407,7 @@ export const ProjectsPage: React.FC = () => {
             })}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-slate-300/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 p-10 sm:p-14 text-center space-y-3">
+          <div className="rounded-3xl horizon-glass border border-dashed border-[#0492c2]/30 p-10 sm:p-14 text-center space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center mx-auto">
               <FolderOpen className="w-6 h-6" />
             </div>

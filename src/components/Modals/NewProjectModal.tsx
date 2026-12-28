@@ -109,7 +109,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
       <div
         data-modal="new-project"
         onClick={(e) => e.stopPropagation()}
-        className="horizon-modal-card relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 sm:p-7 border max-h-[92dvh] overflow-y-auto bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+        className="horizon-modal-card relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 sm:p-7 max-h-[92dvh] overflow-y-auto horizon-glass-strong text-slate-900 dark:text-slate-100"
       >
         <button
           type="button"

@@ -246,34 +246,34 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
           type="button"
           data-composer-mode="image"
           onClick={() => setMode('image')}
-          className={`h-11 rounded-full border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+          className={`h-11 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
             mode === 'image'
-              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-md shadow-[#0492c2]/20'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+              ? 'horizon-glass-cta text-white'
+              : 'horizon-glass-btn text-slate-700 dark:text-slate-200'
           }`}
         >
-          <ImageIcon className="w-4 h-4" />
-          <span>Photo / Carousel</span>
+          <ImageIcon className="w-4 h-4 relative z-10" />
+          <span className="relative z-10">Photo / Carousel</span>
         </button>
 
         <button
           type="button"
           data-composer-mode="video"
           onClick={() => setMode('video')}
-          className={`h-11 rounded-full border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+          className={`h-11 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
             mode === 'video'
-              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-md shadow-[#0492c2]/20'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+              ? 'horizon-glass-cta text-white'
+              : 'horizon-glass-btn text-slate-700 dark:text-slate-200'
           }`}
         >
-          <Film className="w-4 h-4" />
-          <span>Make a Video</span>
+          <Film className="w-4 h-4 relative z-10" />
+          <span className="relative z-10">Make a Video</span>
         </button>
       </div>
 
-      {/* Rounded Soft Frame + Elevated Prompt Card */}
-      <div className="rounded-[1.6rem] p-2.5 bg-slate-200/75 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5 shadow-sm relative">
-        <div className="rounded-[1.25rem] bg-white dark:bg-[#0b0f19] border border-slate-100 dark:border-slate-800 p-3.5 shadow-xs">
+      {/* Liquid Glass Composer Frame + Inset Prompt Well */}
+      <div className="rounded-[1.75rem] p-2.5 horizon-glass space-y-2.5 relative">
+        <div className="rounded-[1.3rem] horizon-glass-inset p-3.5">
           <textarea
             ref={textareaRef}
             data-input="rough-idea-prompt"
@@ -310,7 +310,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
               }}
               aria-label="Insert starter idea"
               title="Pick a starter idea"
-              className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-200 hover:border-[#0492c2] shadow-xs transition-colors"
+              className="w-9 h-9 rounded-full horizon-glass-btn flex items-center justify-center text-slate-700 dark:text-slate-100"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -321,10 +321,10 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
               onClick={handleToggleMic}
               aria-label={listening ? 'Stop voice dictation' : 'Speak rough idea'}
               title={listening ? 'Listening... tap to stop' : 'Speak your rough idea'}
-              className={`w-9 h-9 rounded-full border flex items-center justify-center shadow-xs transition-all ${
+              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
                 listening
-                  ? 'bg-rose-500 border-rose-500 text-white animate-pulse'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 hover:border-[#0492c2]'
+                  ? 'bg-rose-500 border border-rose-400 text-white animate-pulse shadow-md'
+                  : 'horizon-glass-btn text-slate-700 dark:text-slate-100'
               }`}
             >
               {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -338,7 +338,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
               setShowPickerMenu((v) => !v);
               setShowStarters(false);
             }}
-            className="h-9 px-3.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 shadow-xs hover:border-[#0492c2]"
+            className="h-9 px-3.5 rounded-full horizon-glass-btn text-xs font-bold text-slate-700 dark:text-slate-100 inline-flex items-center gap-1.5"
           >
             <span>{platformShort} · {nicheShort}</span>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
@@ -347,7 +347,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
 
         {/* Quick Starter Idea Chips Popover */}
         {showStarters && (
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 space-y-1.5 shadow-lg">
+          <div className="rounded-2xl horizon-glass-strong p-2.5 space-y-1.5">
             <div className="flex items-center justify-between px-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Try a rough starter
@@ -381,7 +381,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
 
         {/* Niche / Platform Selector Popover */}
         {showPickerMenu && (
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 space-y-3 shadow-lg">
+          <div className="rounded-2xl horizon-glass-strong p-3 space-y-3">
             <div className="space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                 Target Platform
@@ -436,22 +436,22 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
         </p>
       )}
 
-      {/* Glowing Primary CTA Pill */}
+      {/* Liquid Glass Primary CTA Pill */}
       <button
         type="button"
         data-action="composer-build-script"
         onClick={() => runNourish()}
-        className="w-full h-12 rounded-full font-extrabold text-sm text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.985] shadow-[0_10px_28px_-6px_rgba(4,146,194,0.55)] bg-gradient-to-r from-[#0b1220] via-[#045f82] to-[#0492c2] border border-[#38bdf8]/35"
+        className="w-full h-12 rounded-full font-extrabold text-sm text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.985] horizon-glass-cta"
       >
-        <Sparkles className="w-4 h-4 text-[#7dd3fc]" />
-        <span>{mode === 'video' ? 'Build Script & Video Plan' : 'Build Hooks & Slide Plan'}</span>
+        <Sparkles className="w-4 h-4 text-sky-100 relative z-10" />
+        <span className="relative z-10">{mode === 'video' ? 'Build Script & Video Plan' : 'Build Hooks & Slide Plan'}</span>
       </button>
 
       {/* Nourished Output Studio Card */}
       {result && (
         <section
           data-section="nourished-script-result"
-          className="rounded-3xl border border-[#0492c2]/30 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4 shadow-lg"
+          className="rounded-3xl horizon-glass-strong p-4 sm:p-5 space-y-4"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
@@ -579,38 +579,38 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
 
           {/* Next-Step Journey Buttons */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => void handleOpenEditor()}
-              className="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1"
-            >
-              <span>{mode === 'video' ? 'Edit Video' : 'Edit Slides'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleSave(true)}
-              className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center justify-center gap-1"
-            >
-              <CalendarPlus className="w-3.5 h-3.5 text-[#0492c2]" />
-              Schedule
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleSave(false)}
-              className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center justify-center gap-1"
-            >
-              <Bookmark className="w-3.5 h-3.5 text-[#0492c2]" />
-              Save Idea
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleCopyScript()}
-              className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center justify-center gap-1"
-            >
-              {copiedScript ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-              {copiedScript ? 'Copied' : 'Copy'}
-            </button>
+              <button
+                type="button"
+                onClick={() => void handleOpenEditor()}
+                className="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl horizon-glass-cta text-white text-xs font-extrabold inline-flex items-center justify-center gap-1"
+              >
+                <span className="relative z-10">{mode === 'video' ? 'Edit Video' : 'Edit Slides'}</span>
+                <ArrowRight className="w-3.5 h-3.5 relative z-10" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSave(true)}
+                className="py-2.5 px-3 rounded-xl horizon-glass-btn text-xs font-bold inline-flex items-center justify-center gap-1"
+              >
+                <CalendarPlus className="w-3.5 h-3.5 text-[#0492c2]" />
+                Schedule
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSave(false)}
+                className="py-2.5 px-3 rounded-xl horizon-glass-btn text-xs font-bold inline-flex items-center justify-center gap-1"
+              >
+                <Bookmark className="w-3.5 h-3.5 text-[#0492c2]" />
+                Save Idea
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyScript()}
+                className="py-2.5 px-3 rounded-xl horizon-glass-btn text-xs font-bold inline-flex items-center justify-center gap-1"
+              >
+                {copiedScript ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedScript ? 'Copied' : 'Copy'}
+              </button>
           </div>
 
           {savedNotice && (

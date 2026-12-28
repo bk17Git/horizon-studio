@@ -1216,6 +1216,34 @@ assert(
   'Mobile Idea-to-Script composer, voice dictation, audio read-aloud, floating pill nav, and preserved desktop Home pass'
 );
 
+// 20. Apple-Style Liquid Glass System & Light/Dark Adaptive Mobile Navbar
+const lgCssSrc = fs.readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8');
+const lgIdeasPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/IdeasPage.tsx'), 'utf8');
+const lgCalendarPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/CalendarPage.tsx'), 'utf8');
+const lgProjectsPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/ProjectsPage.tsx'), 'utf8');
+const lgTemplatesPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/TemplatesPage.tsx'), 'utf8');
+const lgOtpSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Auth/AnimatedOtpInput.tsx'), 'utf8');
+assert(
+  lgCssSrc.includes('.horizon-liquid-bg') &&
+    lgCssSrc.includes('.horizon-glass-strong') &&
+    lgCssSrc.includes('.horizon-glass-inset') &&
+    lgCssSrc.includes('.horizon-glass-btn') &&
+    lgCssSrc.includes('.horizon-glass-cta') &&
+    lgCssSrc.includes('prefers-reduced-transparency: reduce') &&
+    appShellNavSrc.includes('horizon-glass-strong') &&
+    !appShellNavSrc.includes('bg-[#0c1220]/95') &&
+    !appShellNavSrc.includes('dark:bg-white/18') &&
+    !homePageSrc.includes('bg-white/18') &&
+    lgIdeasPageSrc.includes('horizon-liquid-bg') &&
+    lgCalendarPageSrc.includes('horizon-liquid-bg') &&
+    profilePageSrc.includes('horizon-liquid-bg') &&
+    lgProjectsPageSrc.includes('horizon-liquid-bg') &&
+    lgTemplatesPageSrc.includes('horizon-liquid-bg') &&
+    lgOtpSrc.includes('maxLength={8}') &&
+    lgOtpSrc.includes('otp-fold-left'),
+  'Apple-style Liquid Glass surfaces, light/dark adaptive mobile navbar, valid Tailwind opacity tokens, and untouched OTP animation pass'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

@@ -250,7 +250,7 @@ export const CalendarPage: React.FC = () => {
   return (
     <div
       data-page="calendar"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 horizon-liquid-bg text-slate-900 dark:text-slate-100"
     >
       <AppShellNav activeTab="calendar" />
 
@@ -272,7 +272,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               data-action="calendar-autofill-open"
               onClick={() => setShowAutoFill(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0492c2]/30 bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] text-xs font-bold hover:bg-[#0492c2]/20"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-bold"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Auto-Fill Month
@@ -281,7 +281,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               data-action="calendar-export-ics"
               onClick={handleExportMonthIcs}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full horizon-glass-btn text-xs font-bold"
             >
               <Download className="w-3.5 h-3.5 text-[#0492c2]" />
               Export .ics
@@ -300,10 +300,10 @@ export const CalendarPage: React.FC = () => {
                   }),
                 })
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full horizon-glass-cta text-white text-xs font-bold"
             >
-              <Plus className="w-3.5 h-3.5" />
-              Add Post
+              <Plus className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Add Post</span>
             </button>
           </div>
         </header>
@@ -319,7 +319,7 @@ export const CalendarPage: React.FC = () => {
             ].map((s) => (
               <div
                 key={s.label}
-                className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-center shadow-sm"
+                className="rounded-2xl horizon-glass p-3 text-center"
               >
                 <p className={`text-lg sm:text-xl font-extrabold font-mono leading-tight ${s.color}`}>
                   {s.value}
@@ -331,7 +331,7 @@ export const CalendarPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 flex flex-col justify-center gap-2 shadow-sm">
+          <div className="lg:col-span-5 rounded-2xl horizon-glass p-3.5 flex flex-col justify-center gap-2">
             <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <span>Pillar Balance</span>
               <span>{items.length} planned</span>
@@ -368,7 +368,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               onClick={() => stepMonth(-1)}
               aria-label="Previous month"
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2]"
+              className="p-2 rounded-full horizon-glass-btn"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -379,7 +379,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               onClick={() => stepMonth(1)}
               aria-label="Next month"
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2]"
+              className="p-2 rounded-full horizon-glass-btn"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -389,13 +389,13 @@ export const CalendarPage: React.FC = () => {
                 setCursorYear(today.getFullYear());
                 setCursorMonth(today.getMonth());
               }}
-              className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold hover:border-[#0492c2]"
+              className="px-3 py-1.5 rounded-full horizon-glass-btn text-[11px] font-bold"
             >
               Today
             </button>
           </div>
 
-          <div className="inline-flex p-1 rounded-xl border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs font-bold">
+          <div className="inline-flex p-1 rounded-full horizon-glass text-xs font-bold">
             {[
               { id: 'month', label: 'Month', icon: CalendarIcon },
               { id: 'list', label: 'List', icon: List },
@@ -421,8 +421,8 @@ export const CalendarPage: React.FC = () => {
 
         {/* MONTH VIEW */}
         {viewMode === 'month' && (
-          <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
-            <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
+          <section className="rounded-3xl horizon-glass overflow-hidden">
+            <div className="grid grid-cols-7 border-b border-white/60 dark:border-white/10 bg-white/30 dark:bg-slate-950/35">
               {WEEKDAY_LABELS.map((wd) => (
                 <div
                   key={wd}
@@ -575,7 +575,7 @@ export const CalendarPage: React.FC = () => {
                     key={post.id}
                     type="button"
                     onClick={() => setActiveDrawer({ item: post, isNew: false })}
-                    className="w-full text-left p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2]/50 transition-colors flex items-center justify-between gap-3"
+                    className="w-full text-left p-3.5 sm:p-4 rounded-2xl horizon-glass hover:border-[#0492c2]/50 transition-colors flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-12 text-center shrink-0">
@@ -625,7 +625,7 @@ export const CalendarPage: React.FC = () => {
                 return (
                   <div
                     key={post.id}
-                    className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="rounded-2xl horizon-glass p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -709,7 +709,7 @@ export const CalendarPage: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-md rounded-3xl horizon-glass-strong p-6 space-y-5"
           >
             <div className="flex items-center justify-between">
               <div>

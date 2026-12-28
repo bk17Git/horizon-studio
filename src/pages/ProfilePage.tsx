@@ -309,7 +309,7 @@ export const ProfilePage: React.FC = () => {
   return (
     <div
       data-page="profile"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 horizon-liquid-bg text-slate-900 dark:text-slate-100"
     >
       <AppShellNav activeTab="profile" />
 
@@ -322,7 +322,7 @@ export const ProfilePage: React.FC = () => {
         </header>
 
         {/* Identity Card */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
+        <section className="rounded-3xl horizon-glass p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
           {avatarUrl ? (
             <img
               src={avatarUrl}
@@ -360,7 +360,7 @@ export const ProfilePage: React.FC = () => {
         {/* Cross-Device Project Totals & Storage Locations */}
         <section
           data-section="cross-device-projects"
-          className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5"
+          className="rounded-3xl horizon-glass p-5 sm:p-6 space-y-5"
         >
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5">
@@ -700,7 +700,7 @@ export const ProfilePage: React.FC = () => {
         {/* Active Devices & Security Audit Log */}
         <section
           data-section="security-devices"
-          className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4"
+          className="rounded-3xl horizon-glass p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
@@ -818,7 +818,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* Preferences & Workspace */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+        <section className="rounded-3xl horizon-glass divide-y divide-slate-200/50 dark:divide-white/10 overflow-hidden">
           <div className="p-4 sm:px-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {theme === 'dark' ? (
@@ -932,7 +932,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* Legal & About */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+        <section className="rounded-3xl horizon-glass divide-y divide-slate-200/50 dark:divide-white/10 overflow-hidden">
           <Link
             to="/privacy"
             className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
@@ -962,7 +962,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* Account Actions */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-3">
+        <section className="rounded-3xl horizon-glass p-5 sm:p-6 space-y-3">
           {errorMsg && (
             <div className="flex items-start gap-2 p-3 rounded-xl border text-xs bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

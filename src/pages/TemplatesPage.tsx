@@ -97,7 +97,7 @@ export const TemplatesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden font-sans transition-colors duration-200 bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen overflow-x-hidden font-sans transition-colors duration-200 horizon-liquid-bg text-slate-900 dark:text-slate-100">
       <AppShellNav
         activeTab="templates"
         onOpenCreate={() => setShowCreateModal(true)}
@@ -132,7 +132,7 @@ export const TemplatesPage: React.FC = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search couples, digicam, coquette..."
                 aria-label="Search templates"
-                className="w-full sm:w-64 pl-9 pr-8 py-2 rounded-2xl border text-xs sm:text-sm focus:outline-none focus:ring-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-[#0492c2]"
+                className="w-full sm:w-64 pl-9 pr-8 py-2 rounded-full horizon-glass-inset text-xs sm:text-sm focus:outline-none focus:ring-2 text-slate-900 dark:text-white focus:ring-[#0492c2]"
               />
               {searchQuery && (
                 <button
@@ -146,7 +146,7 @@ export const TemplatesPage: React.FC = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 rounded-2xl border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center gap-1 p-1 rounded-full horizon-glass">
               {(
                 [
                   { id: 'all', mobileLabel: `All (${TEMPLATES_CATALOG.length})`, label: `All (${TEMPLATES_CATALOG.length})` },
@@ -194,10 +194,10 @@ export const TemplatesPage: React.FC = () => {
                 type="button"
                 data-template-category-pill={cat}
                 onClick={() => selectCategory(cat)}
-                className={`min-h-[34px] px-3.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 border transition-all duration-200 active:scale-95 ${
+                className={`min-h-[34px] px-3.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 active:scale-95 ${
                   active
-                    ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                    ? 'horizon-glass-cta text-white'
+                    : 'horizon-glass-btn text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {cat}

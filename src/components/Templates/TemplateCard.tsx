@@ -19,7 +19,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
       data-template-id={tmpl.id}
       data-template-mode={tmpl.mode}
       onClick={() => onSelect(tmpl)}
-      className={`group text-left rounded-3xl border overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2] ${className}`}
+      className={`group text-left rounded-3xl horizon-glass overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] hover:border-[#0492c2]/60 ${className}`}
     >
       <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
         <img
