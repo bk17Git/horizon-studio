@@ -222,8 +222,8 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
           onClick={() => setMode('image')}
           className={`h-12 sm:h-13 rounded-full px-4 flex items-center justify-center gap-2 text-sm font-semibold border transition-all active:scale-[0.98] ${
             mode === 'image'
-              ? 'obsidian-pill-active text-white border-transparent'
-              : 'bg-white dark:bg-[#141419] text-[#111115] dark:text-[#e5e5ec] border-[#e2e2e8] dark:border-white/10 hover:border-[#c8c8d4] dark:hover:border-white/20 shadow-sm'
+              ? 'bg-[#0492c2] shadow-md shadow-[#0492c2]/25 text-white border-transparent'
+              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm'
           }`}
         >
           <ImageIcon className="w-4 h-4 shrink-0" />
@@ -236,8 +236,8 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
           onClick={() => setMode('video')}
           className={`h-12 sm:h-13 rounded-full px-4 flex items-center justify-center gap-2 text-sm font-semibold border transition-all active:scale-[0.98] ${
             mode === 'video'
-              ? 'obsidian-pill-active text-white border-transparent'
-              : 'bg-white dark:bg-[#141419] text-[#111115] dark:text-[#e5e5ec] border-[#e2e2e8] dark:border-white/10 hover:border-[#c8c8d4] dark:hover:border-white/20 shadow-sm'
+              ? 'bg-[#0492c2] shadow-md shadow-[#0492c2]/25 text-white border-transparent'
+              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm'
           }`}
         >
           <Film className="w-4 h-4 shrink-0" />
@@ -246,7 +246,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
       </div>
 
       {/* Signature Neutral Tray + Pure White Script Box */}
-      <div className="rounded-[1.75rem] p-2.5 sm:p-3 bg-[#e6e6eb] dark:bg-[#1b1b22] border border-[#dcdce3] dark:border-white/[0.06] space-y-2.5 transition-colors">
+      <div className="rounded-[1.75rem] p-2.5 sm:p-3 bg-slate-200/70 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5 transition-colors">
         <div className="relative">
           <textarea
             ref={textareaRef}
@@ -265,14 +265,14 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                 ? 'Drop a rough idea or messy script here…'
                 : 'Describe your photo or carousel idea here…'
             }
-            className="w-full resize-none rounded-[1.35rem] bg-white dark:bg-[#0f0f14] px-4 py-3.5 text-sm sm:text-[15px] text-[#0e0e11] dark:text-[#f5f5f8] placeholder:text-[#9898a3] dark:placeholder:text-[#6f6f7b] border border-transparent focus:border-[#8f5cff]/50 focus:outline-none leading-relaxed shadow-sm"
+            className="w-full resize-none rounded-[1.35rem] bg-white dark:bg-slate-950 px-4 py-3.5 text-sm sm:text-[15px] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-[#6f6f7b] border border-transparent focus:border-[#0492c2]/50 focus:outline-none leading-relaxed shadow-sm"
           />
           {rawIdea && (
             <button
               type="button"
               onClick={() => setRawIdea('')}
               aria-label="Clear idea"
-              className="absolute top-3 right-3 p-1 rounded-full text-[#9898a3] hover:text-[#0e0e11] dark:hover:text-white hover:bg-[#f1f1f4] dark:hover:bg-white/10"
+              className="absolute top-3 right-3 p-1 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-[#f1f1f4] dark:hover:bg-white/10"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -288,7 +288,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               onClick={handleInsertSample}
               title="Insert sample rough idea"
               aria-label="Insert sample rough idea"
-              className="w-9 h-9 rounded-full bg-white dark:bg-[#0f0f14] text-[#0e0e11] dark:text-white border border-black/5 dark:border-white/10 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-sm"
+              className="w-9 h-9 rounded-full bg-white dark:bg-slate-950 text-slate-900 dark:text-white border border-black/5 dark:border-white/10 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-sm"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -300,22 +300,22 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               aria-label={listening ? 'Stop voice input' : 'Speak your rough idea'}
               className={`w-9 h-9 rounded-full border flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-sm ${
                 listening
-                  ? 'bg-[#8f5cff] text-white border-[#8f5cff] animate-pulse'
-                  : 'bg-white dark:bg-[#0f0f14] text-[#0e0e11] dark:text-white border-black/5 dark:border-white/10'
+                  ? 'bg-[#0492c2] text-white border-[#0492c2] animate-pulse'
+                  : 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white border-black/5 dark:border-white/10'
               }`}
             >
               {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
 
             {mode === 'image' && (
-              <div className="inline-flex p-0.5 rounded-full bg-white/80 dark:bg-[#0f0f14] border border-black/5 dark:border-white/10 text-[10px] font-bold">
+              <div className="inline-flex p-0.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-black/5 dark:border-white/10 text-[10px] font-bold">
                 <button
                   type="button"
                   onClick={() => setImageSubtype('carousel')}
                   className={`px-2.5 py-1 rounded-full transition-colors ${
                     imageSubtype === 'carousel'
-                      ? 'bg-[#0b0b0f] dark:bg-white text-white dark:text-[#0b0b0f]'
-                      : 'text-[#6e6e78] dark:text-[#9898a6]'
+                      ? 'bg-[#0492c2] text-white'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   Carousel
@@ -325,8 +325,8 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                   onClick={() => setImageSubtype('photo')}
                   className={`px-2.5 py-1 rounded-full transition-colors ${
                     imageSubtype === 'photo'
-                      ? 'bg-[#0b0b0f] dark:bg-white text-white dark:text-[#0b0b0f]'
-                      : 'text-[#6e6e78] dark:text-[#9898a6]'
+                      ? 'bg-[#0492c2] text-white'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   Photo
@@ -340,7 +340,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               aria-label="Target platform"
               value={platform}
               onChange={(e) => setPlatform(e.target.value as SocialPlatformId)}
-              className="h-9 pl-3 pr-2 rounded-full bg-white dark:bg-[#0f0f14] border border-black/5 dark:border-white/10 text-[11px] font-semibold text-[#0e0e11] dark:text-white shadow-sm focus:outline-none"
+              className="h-9 pl-3 pr-2 rounded-full bg-white dark:bg-slate-950 border border-black/5 dark:border-white/10 text-[11px] font-semibold text-slate-900 dark:text-white shadow-sm focus:outline-none"
             >
               {Object.values(PLATFORM_META).map((p) => (
                 <option key={p.id} value={p.id}>
@@ -352,16 +352,16 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             <button
               type="button"
               onClick={() => setShowToneMenu((v) => !v)}
-              className="h-9 px-3.5 rounded-full bg-white dark:bg-[#0f0f14] border border-black/5 dark:border-white/10 text-[11px] sm:text-xs font-semibold text-[#0e0e11] dark:text-white inline-flex items-center gap-1.5 shadow-sm hover:border-[#8f5cff]/40"
+              className="h-9 px-3.5 rounded-full bg-white dark:bg-slate-950 border border-black/5 dark:border-white/10 text-[11px] sm:text-xs font-semibold text-slate-900 dark:text-white inline-flex items-center gap-1.5 shadow-sm hover:border-[#0492c2]/40"
             >
               <span>{toneLabel}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#6e6e78]" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
             </button>
 
             {showToneMenu && (
               <div
                 onMouseLeave={() => setShowToneMenu(false)}
-                className="absolute right-0 bottom-11 z-30 w-52 rounded-2xl bg-white dark:bg-[#14141a] border border-[#e2e2e8] dark:border-white/10 shadow-xl p-1.5 space-y-0.5"
+                className="absolute right-0 bottom-11 z-30 w-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 space-y-0.5"
               >
                 {SCRIPT_TONE_OPTIONS.map((opt) => (
                   <button
@@ -373,12 +373,12 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                     }}
                     className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors ${
                       tone === opt.id
-                        ? 'bg-[#0b0b0f] text-white dark:bg-white dark:text-[#0b0b0f]'
-                        : 'hover:bg-[#f4f4f7] dark:hover:bg-white/5 text-[#0e0e11] dark:text-[#e5e5ec]'
+                        ? 'bg-[#0492c2] text-white'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200'
                     }`}
                   >
                     <span className="font-bold block">{opt.label}</span>
-                    <span className={`text-[10px] ${tone === opt.id ? 'opacity-75' : 'text-[#6e6e78] dark:text-[#9898a6]'}`}>
+                    <span className={`text-[10px] ${tone === opt.id ? 'opacity-75' : 'text-slate-500 dark:text-slate-400'}`}>
                       {opt.desc}
                     </span>
                   </button>
@@ -395,16 +395,16 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
         data-action="nourish-idea-btn"
         disabled={loading}
         onClick={() => void handleNourish()}
-        className="obsidian-cta w-full h-13 sm:h-14 py-3.5 rounded-full text-white font-semibold text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.985] disabled:opacity-70"
+        className="bg-gradient-to-r from-[#0284c7] via-[#0492c2] to-[#06b6d4] hover:opacity-95 shadow-lg shadow-[#0492c2]/25 w-full h-13 sm:h-14 py-3.5 rounded-full text-white font-semibold text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.985] disabled:opacity-70"
       >
         {loading ? (
           <>
-            <Loader2 className="w-4 h-4 animate-spin text-[#d0baff]" />
+            <Loader2 className="w-4 h-4 animate-spin text-white" />
             <span>Nourishing your idea &amp; script…</span>
           </>
         ) : (
           <>
-            <Sparkles className="w-4 h-4 text-[#d0baff]" />
+            <Sparkles className="w-4 h-4 text-white" />
             <span>
               {rawIdea.trim()
                 ? mode === 'video'
@@ -419,7 +419,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
       </button>
 
       {note && (
-        <p className="text-center text-xs font-medium text-[#6e6e78] dark:text-[#b4b4c2]">
+        <p className="text-center text-xs font-medium text-slate-500 dark:text-slate-400">
           {note}
         </p>
       )}
@@ -428,20 +428,20 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
       {result && (
         <section
           data-nourished-blueprint
-          className="rounded-[1.75rem] border border-[#e3e3ea] dark:border-white/10 bg-white dark:bg-[#131318] p-5 sm:p-6 space-y-5 shadow-lg"
+          className="rounded-[1.75rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5 shadow-lg"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0b0b0f] text-white dark:bg-[#8f5cff]/25 dark:text-[#d5c3ff]">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0492c2]/15 text-[#0492c2] dark:text-[#38bdf8]">
                   <Sparkles className="w-2.5 h-2.5" />
                   Smart Studio Draft
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f2f2f6] dark:bg-white/10 text-[#52525e] dark:text-[#c7c7d4] capitalize">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 capitalize">
                   {result.format} · {PLATFORM_META[result.platform].label}
                 </span>
               </div>
-              <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-[#0e0e11] dark:text-white leading-snug">
+              <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug">
                 {result.title}
               </h3>
             </div>
@@ -449,7 +449,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               type="button"
               onClick={() => setResult(null)}
               aria-label="Dismiss blueprint"
-              className="p-1.5 rounded-full hover:bg-[#f2f2f6] dark:hover:bg-white/10 text-[#6e6e78]"
+              className="p-1.5 rounded-full hover:bg-[#f2f2f6] dark:hover:bg-white/10 text-slate-500"
             >
               <X className="w-4 h-4" />
             </button>
@@ -457,7 +457,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
 
           {/* 3 Hook Picks */}
           <div className="space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6e6e78] dark:text-[#9898a6]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Pick Your Opening Hook
             </p>
             <div className="grid grid-cols-1 gap-2">
@@ -470,14 +470,14 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                     onClick={() => setSelectedHookIdx(i)}
                     className={`text-left p-3 rounded-2xl border transition-all ${
                       active
-                        ? 'border-[#8f5cff] bg-[#f4f0ff] dark:bg-[#8f5cff]/15'
-                        : 'border-[#e7e7ec] dark:border-white/10 hover:border-[#c8c8d4] dark:hover:border-white/20'
+                        ? 'border-[#0492c2] bg-[#0492c2]/10 dark:bg-[#0492c2]/15'
+                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                     }`}
                   >
-                    <span className={`text-[10px] font-bold uppercase tracking-wider block ${active ? 'text-[#6d4aff] dark:text-[#c9b3ff]' : 'text-[#8b8b96]'}`}>
+                    <span className={`text-[10px] font-bold uppercase tracking-wider block ${active ? 'text-[#0492c2] dark:text-[#38bdf8]' : 'text-slate-400'}`}>
                       {h.label}
                     </span>
-                    <span className="text-xs sm:text-sm font-semibold text-[#0e0e11] dark:text-[#f3f3f7]">
+                    <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                       &ldquo;{h.text}&rdquo;
                     </span>
                   </button>
@@ -488,27 +488,27 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
 
           {/* Beat-by-Beat Script / Slide Outline */}
           <div className="space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6e6e78] dark:text-[#9898a6]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {result.format === 'video' ? 'Timed Script & Visual Direction' : result.format === 'carousel' ? 'Slide-by-Slide Outline' : 'Shot & Copy Blueprint'}
             </p>
             <ol className="space-y-2">
               {result.beats.map((b) => (
                 <li
                   key={`${b.timing}-${b.label}`}
-                  className="p-3 rounded-2xl bg-[#f6f6f8] dark:bg-white/[0.04] border border-[#ebebef] dark:border-white/[0.06] space-y-1"
+                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#0b0b0f] text-white dark:bg-white dark:text-[#0b0b0f]">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#0492c2] text-white">
                       {b.timing}
                     </span>
-                    <span className="text-xs font-bold text-[#0e0e11] dark:text-white">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white">
                       {b.label}
                     </span>
                   </div>
-                  <p className="text-xs text-[#2b2b33] dark:text-[#dedee6] leading-relaxed">
+                  <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
                     {b.spokenOrSlide}
                   </p>
-                  <p className="text-[11px] text-[#6e6e78] dark:text-[#9898a6]">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Cue: {b.visualCue}
                   </p>
                 </li>
@@ -517,7 +517,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
           </div>
 
           {/* Editing Tip */}
-          <div className="p-3 rounded-2xl bg-[#f4f0ff] dark:bg-[#8f5cff]/10 border border-[#dfd5ff] dark:border-[#8f5cff]/25 text-xs text-[#3b2978] dark:text-[#ddd0ff] leading-relaxed">
+          <div className="p-3 rounded-2xl bg-[#0492c2]/10 border border-[#0492c2]/25 text-xs text-slate-700 dark:text-sky-200 leading-relaxed">
             <strong>Editing Guide:</strong> {result.editingTip}
           </div>
 
@@ -526,7 +526,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             <button
               type="button"
               onClick={() => void handleOpenEditorFromBlueprint()}
-              className="obsidian-cta py-2.5 px-3 rounded-full text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1"
+              className="bg-gradient-to-r from-[#0284c7] via-[#0492c2] to-[#06b6d4] hover:opacity-95 shadow-lg shadow-[#0492c2]/25 py-2.5 px-3 rounded-full text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1"
             >
               {result.format === 'video' ? <Film className="w-3.5 h-3.5" /> : <Layers className="w-3.5 h-3.5" />}
               Open Studio
@@ -534,7 +534,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             <button
               type="button"
               onClick={() => void handleSaveToCalendar()}
-              className="py-2.5 px-3 rounded-full border border-[#dcdce4] dark:border-white/15 bg-white dark:bg-white/[0.04] hover:border-[#8f5cff]/60 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-white/[0.04] hover:border-[#0492c2]/60 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
             >
               {savedFlag ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <CalendarPlus className="w-3.5 h-3.5" />}
               {savedFlag ? 'Scheduled!' : 'Save to Calendar'}
@@ -542,7 +542,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             <button
               type="button"
               onClick={() => void handleCopyScript()}
-              className="py-2.5 px-3 rounded-full border border-[#dcdce4] dark:border-white/15 bg-white dark:bg-white/[0.04] hover:border-[#8f5cff]/60 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-white/[0.04] hover:border-[#0492c2]/60 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? 'Copied!' : 'Copy Script'}
@@ -553,7 +553,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                 const item = buildCurrentPlanItem();
                 if (item) setDrawerItem(item);
               }}
-              className="py-2.5 px-3 rounded-full border border-[#dcdce4] dark:border-white/15 bg-white dark:bg-white/[0.04] hover:border-[#8f5cff]/60 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-white/[0.04] hover:border-[#0492c2]/60 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               Refine

@@ -250,7 +250,7 @@ export const CalendarPage: React.FC = () => {
   return (
     <div
       data-page="calendar"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-[#f6f6f7] dark:bg-[#09090c] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
     >
       <AppShellNav activeTab="calendar" />
 
@@ -258,7 +258,7 @@ export const CalendarPage: React.FC = () => {
         {/* Header */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#6d4aff] dark:text-[#c0a8ff] flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] flex items-center gap-1.5">
               <CalendarIcon className="w-3.5 h-3.5" />
               Steps 3–4 · Monthly Schedule &amp; Publish Hub
             </p>
@@ -272,7 +272,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               data-action="calendar-autofill-open"
               onClick={() => setShowAutoFill(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#8f5cff]/35 bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] text-xs font-bold hover:bg-[#8f5cff]/20"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0492c2]/30 bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] text-xs font-bold hover:bg-[#0492c2]/20"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Auto-Fill Month
@@ -281,9 +281,9 @@ export const CalendarPage: React.FC = () => {
               type="button"
               data-action="calendar-export-ics"
               onClick={handleExportMonthIcs}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2] text-xs font-bold"
             >
-              <Download className="w-3.5 h-3.5 text-[#6d4aff]" />
+              <Download className="w-3.5 h-3.5 text-[#0492c2]" />
               Export .ics
             </button>
             <button
@@ -300,7 +300,7 @@ export const CalendarPage: React.FC = () => {
                   }),
                 })
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0b0b0f] hover:bg-[#23232e] text-white text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-xs font-bold shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Post
@@ -312,14 +312,14 @@ export const CalendarPage: React.FC = () => {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
           <div className="lg:col-span-7 grid grid-cols-4 gap-2 sm:gap-3">
             {[
-              { label: 'Scheduled', value: stats.scheduledThisMonth, color: 'text-[#6d4aff] dark:text-[#c0a8ff]' },
+              { label: 'Scheduled', value: stats.scheduledThisMonth, color: 'text-[#0492c2] dark:text-[#38bdf8]' },
               { label: 'Published', value: stats.publishedThisMonth, color: 'text-emerald-600 dark:text-emerald-300' },
               { label: 'Ready / Due', value: publishQueue.length, color: 'text-amber-600 dark:text-amber-300' },
               { label: 'Streak', value: `${stats.streakDays}d`, color: 'text-violet-600 dark:text-violet-300', icon: Flame },
             ].map((s) => (
               <div
                 key={s.label}
-                className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-3 text-center shadow-sm"
+                className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-center shadow-sm"
               >
                 <p className={`text-lg sm:text-xl font-extrabold font-mono leading-tight ${s.color}`}>
                   {s.value}
@@ -331,7 +331,7 @@ export const CalendarPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-3.5 flex flex-col justify-center gap-2 shadow-sm">
+          <div className="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 flex flex-col justify-center gap-2 shadow-sm">
             <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <span>Pillar Balance</span>
               <span>{items.length} planned</span>
@@ -368,7 +368,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               onClick={() => stepMonth(-1)}
               aria-label="Previous month"
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff]"
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2]"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -379,7 +379,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               onClick={() => stepMonth(1)}
               aria-label="Next month"
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff]"
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2]"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -389,13 +389,13 @@ export const CalendarPage: React.FC = () => {
                 setCursorYear(today.getFullYear());
                 setCursorMonth(today.getMonth());
               }}
-              className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold hover:border-[#8f5cff]"
+              className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold hover:border-[#0492c2]"
             >
               Today
             </button>
           </div>
 
-          <div className="inline-flex p-1 rounded-xl border bg-slate-100 dark:bg-[#131318] border-slate-200 dark:border-white/[0.08] text-xs font-bold">
+          <div className="inline-flex p-1 rounded-xl border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-xs font-bold">
             {[
               { id: 'month', label: 'Month', icon: CalendarIcon },
               { id: 'list', label: 'List', icon: List },
@@ -408,7 +408,7 @@ export const CalendarPage: React.FC = () => {
                 onClick={() => setViewMode(id as CalendarViewMode)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${
                   viewMode === id
-                    ? 'bg-white dark:bg-slate-800 text-[#6d4aff] dark:text-[#c0a8ff] shadow-sm'
+                    ? 'bg-white dark:bg-slate-800 text-[#0492c2] dark:text-[#38bdf8] shadow-sm'
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
@@ -421,8 +421,8 @@ export const CalendarPage: React.FC = () => {
 
         {/* MONTH VIEW */}
         {viewMode === 'month' && (
-          <section className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] overflow-hidden shadow-sm">
-            <div className="grid grid-cols-7 border-b border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#0c0c10]/80">
+          <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+            <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
               {WEEKDAY_LABELS.map((wd) => (
                 <div
                   key={wd}
@@ -436,7 +436,7 @@ export const CalendarPage: React.FC = () => {
             <div className="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/80">
               {calendarCells.map((cell, idx) => {
                 if (!cell.iso || !cell.day) {
-                  return <div key={`empty-${idx}`} className="min-h-[68px] sm:min-h-[112px] bg-slate-50/40 dark:bg-[#0c0c10]/40" />;
+                  return <div key={`empty-${idx}`} className="min-h-[68px] sm:min-h-[112px] bg-slate-50/40 dark:bg-slate-950/30" />;
                 }
                 const dayItems = itemsByDate.get(cell.iso) || [];
                 const isToday = cell.iso === todayIso;
@@ -459,9 +459,9 @@ export const CalendarPage: React.FC = () => {
                     }}
                     className={`group min-h-[68px] sm:min-h-[112px] p-1 sm:p-2 flex flex-col gap-1 transition-colors ${
                       isDropTarget
-                        ? 'bg-[#8f5cff]/15 ring-2 ring-inset ring-[#8f5cff]'
+                        ? 'bg-[#0492c2]/15 ring-2 ring-inset ring-[#0492c2]'
                         : isToday
-                          ? 'bg-[#8f5cff]/5'
+                          ? 'bg-[#0492c2]/5'
                           : ''
                     }`}
                   >
@@ -469,7 +469,7 @@ export const CalendarPage: React.FC = () => {
                       <span
                         className={`text-[10px] sm:text-xs font-extrabold w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center ${
                           isToday
-                            ? 'bg-[#0b0b0f] text-white'
+                            ? 'bg-[#0492c2] text-white'
                             : 'text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -489,7 +489,7 @@ export const CalendarPage: React.FC = () => {
                           })
                         }
                         aria-label={`Add post on ${cell.iso}`}
-                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 hidden sm:flex w-5 h-5 rounded-md items-center justify-center text-slate-400 hover:bg-[#8f5cff]/15 hover:text-[#6d4aff] transition-opacity"
+                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 hidden sm:flex w-5 h-5 rounded-md items-center justify-center text-slate-400 hover:bg-[#0492c2]/15 hover:text-[#0492c2] transition-opacity"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -552,7 +552,7 @@ export const CalendarPage: React.FC = () => {
         {viewMode === 'list' && (
           <section className="space-y-2.5">
             {monthItems.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 dark:border-white/[0.08] p-10 text-center space-y-3 bg-white/60 dark:bg-[#131318]/30">
+              <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 p-10 text-center space-y-3 bg-white/60 dark:bg-slate-900/30">
                 <p className="text-sm font-bold">Nothing scheduled for {monthLabel}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Use Auto-Fill Month to build a balanced 4-pillar calendar in one tap.
@@ -560,7 +560,7 @@ export const CalendarPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAutoFill(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0b0b0f] text-white text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0492c2] text-white text-xs font-bold"
                 >
                   <Sparkles className="w-3.5 h-3.5" /> Auto-Fill Month
                 </button>
@@ -575,14 +575,14 @@ export const CalendarPage: React.FC = () => {
                     key={post.id}
                     type="button"
                     onClick={() => setActiveDrawer({ item: post, isNew: false })}
-                    className="w-full text-left p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] hover:border-[#8f5cff]/50 transition-colors flex items-center justify-between gap-3"
+                    className="w-full text-left p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2]/50 transition-colors flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-12 text-center shrink-0">
                         <span className="block text-[10px] font-bold uppercase text-slate-400">
                           {post.scheduledDate?.slice(5, 7)}/{post.scheduledDate?.slice(8, 10)}
                         </span>
-                        <span className="block text-[10px] font-mono text-[#6d4aff]">
+                        <span className="block text-[10px] font-mono text-[#0492c2]">
                           {post.scheduledTime || '18:00'}
                         </span>
                       </div>
@@ -601,7 +601,7 @@ export const CalendarPage: React.FC = () => {
                         <p className="text-sm font-bold truncate">{post.title}</p>
                       </div>
                     </div>
-                    <FormatIcon className="w-4 h-4 text-[#6d4aff] shrink-0" />
+                    <FormatIcon className="w-4 h-4 text-[#0492c2] shrink-0" />
                   </button>
                 );
               })
@@ -613,7 +613,7 @@ export const CalendarPage: React.FC = () => {
         {viewMode === 'queue' && (
           <section className="space-y-3">
             {publishQueue.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 dark:border-white/[0.08] p-10 text-center space-y-2 bg-white/60 dark:bg-[#131318]/30">
+              <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 p-10 text-center space-y-2 bg-white/60 dark:bg-slate-900/30">
                 <p className="text-sm font-bold">Publish Queue is clear!</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Posts marked &ldquo;Ready to Post&rdquo; or due today will appear here for one-tap caption copy and app handoff.
@@ -625,7 +625,7 @@ export const CalendarPage: React.FC = () => {
                 return (
                   <div
                     key={post.id}
-                    className="rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -639,7 +639,7 @@ export const CalendarPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveDrawer({ item: post, isNew: false })}
-                        className="text-sm font-extrabold hover:text-[#6d4aff] text-left truncate block max-w-full"
+                        className="text-sm font-extrabold hover:text-[#0492c2] text-left truncate block max-w-full"
                       >
                         {post.title}
                       </button>
@@ -652,7 +652,7 @@ export const CalendarPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleCopyQueueCaption(post)}
-                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#8f5cff] text-xs font-bold inline-flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center gap-1.5"
                       >
                         {copiedId === post.id ? (
                           <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -665,9 +665,9 @@ export const CalendarPage: React.FC = () => {
                         href={meta.openUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#8f5cff] text-xs font-bold inline-flex items-center gap-1.5"
+                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center gap-1.5"
                       >
-                        <ExternalLink className="w-3.5 h-3.5 text-[#6d4aff]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-[#0492c2]" />
                         {meta.shortLabel}
                       </a>
                       <button
@@ -709,7 +709,7 @@ export const CalendarPage: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -739,7 +739,7 @@ export const CalendarPage: React.FC = () => {
                     onClick={() => setAutoPostsPerWeek(n)}
                     className={`py-2.5 rounded-xl border text-xs font-bold ${
                       autoPostsPerWeek === n
-                        ? 'bg-[#0b0b0f] text-white border-[#8f5cff]'
+                        ? 'bg-[#0492c2] text-white border-[#0492c2]'
                         : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -771,7 +771,7 @@ export const CalendarPage: React.FC = () => {
                       }
                       className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-between ${
                         selected
-                          ? 'bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] border-[#8f5cff]/40'
+                          ? 'bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] border-[#0492c2]/40'
                           : 'border-slate-200 dark:border-slate-700 text-slate-500'
                       }`}
                     >
@@ -787,7 +787,7 @@ export const CalendarPage: React.FC = () => {
               type="button"
               data-action="calendar-autofill-confirm"
               onClick={() => void handleRunAutoFill()}
-              className="w-full py-3 rounded-xl bg-[#0b0b0f] hover:bg-[#23232e] text-white text-sm font-extrabold shadow-md"
+              className="w-full py-3 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-sm font-extrabold shadow-md"
             >
               Generate Monthly Plan
             </button>

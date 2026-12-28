@@ -309,7 +309,7 @@ export const ProfilePage: React.FC = () => {
   return (
     <div
       data-page="profile"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-[#f6f6f7] dark:bg-[#09090c] text-slate-900 dark:text-slate-100"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
     >
       <AppShellNav activeTab="profile" />
 
@@ -322,15 +322,15 @@ export const ProfilePage: React.FC = () => {
         </header>
 
         {/* Identity Card */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
+        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
           {avatarUrl ? (
             <img
               src={avatarUrl}
               alt={displayName}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-[#8f5cff]/35 shrink-0"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-[#0492c2]/30 shrink-0"
             />
           ) : (
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#8f5cff]/15 text-[#6d4aff] flex items-center justify-center shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0492c2]/15 text-[#0492c2] flex items-center justify-center shrink-0">
               <User className="w-8 h-8" />
             </div>
           )}
@@ -340,7 +340,7 @@ export const ProfilePage: React.FC = () => {
               <h2 className="text-lg sm:text-xl font-extrabold truncate">{displayName}</h2>
               <span
                 data-account-plan="free"
-                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] border-[#8f5cff]/25 shrink-0"
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border bg-[#0492c2]/10 text-[#0492c2] dark:text-sky-300 border-[#0492c2]/25 shrink-0"
               >
                 Free Plan
               </span>
@@ -360,11 +360,11 @@ export const ProfilePage: React.FC = () => {
         {/* Cross-Device Project Totals & Storage Locations */}
         <section
           data-section="cross-device-projects"
-          className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-5 sm:p-6 shadow-sm space-y-5"
+          className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5"
         >
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#8f5cff]/10 text-[#6d4aff] flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center shrink-0">
                 <HardDrive className="w-4 h-4" />
               </span>
               <div>
@@ -382,13 +382,13 @@ export const ProfilePage: React.FC = () => {
                 disabled={registrySyncing}
                 aria-label="Refresh project counts"
                 title="Refresh project counts"
-                className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#6d4aff] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+                className="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#0492c2] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${registrySyncing ? 'animate-spin' : ''}`} />
               </button>
               <Link
                 to="/projects"
-                className="text-xs font-bold text-[#6d4aff] dark:text-[#c0a8ff] hover:underline shrink-0"
+                className="text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline shrink-0"
               >
                 Manage
               </Link>
@@ -397,8 +397,8 @@ export const ProfilePage: React.FC = () => {
 
           {/* Account-wide Headline Totals */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5">
-            <div className="rounded-2xl border border-[#8f5cff]/25 bg-[#8f5cff]/10 dark:bg-[#8f5cff]/15 p-3 text-center">
-              <p className="text-lg sm:text-xl font-extrabold font-mono leading-tight text-[#6d4aff] dark:text-[#c0a8ff]">
+            <div className="rounded-2xl border border-[#0492c2]/25 bg-[#0492c2]/10 dark:bg-[#0492c2]/15 p-3 text-center">
+              <p className="text-lg sm:text-xl font-extrabold font-mono leading-tight text-[#0492c2] dark:text-[#38bdf8]">
                 {registrySummary ? registrySummary.totalCreated : stats === null ? '—' : stats.total}
               </p>
               <p className="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -420,9 +420,9 @@ export const ProfilePage: React.FC = () => {
             ].map(({ label, active, total, icon: Icon }) => (
               <div
                 key={label}
-                className="rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-slate-800/40 p-2.5 text-center"
+                className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-2.5 text-center"
               >
-                <Icon className="w-3.5 h-3.5 mx-auto text-[#6d4aff] mb-0.5" />
+                <Icon className="w-3.5 h-3.5 mx-auto text-[#0492c2] mb-0.5" />
                 <p className="text-base sm:text-lg font-extrabold font-mono leading-tight">
                   {active === undefined ? '—' : active}
                 </p>
@@ -437,19 +437,19 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* This Device Label & Local-only Summary */}
-          <div className="rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-slate-800/35 p-3.5 space-y-2">
+          <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/35 p-3.5 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 min-w-0">
                 {detectDeviceKind(localDeviceName) === 'mobile' ? (
-                  <Smartphone className="w-3.5 h-3.5 text-[#6d4aff] shrink-0" />
+                  <Smartphone className="w-3.5 h-3.5 text-[#0492c2] shrink-0" />
                 ) : (
-                  <Laptop className="w-3.5 h-3.5 text-[#6d4aff] shrink-0" />
+                  <Laptop className="w-3.5 h-3.5 text-[#0492c2] shrink-0" />
                 )}
                 <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
                   Stored on This Device:
                 </span>
                 {!editingDeviceName ? (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#6d4aff] dark:text-[#c0a8ff] truncate">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0492c2] dark:text-[#38bdf8] truncate">
                     <span className="truncate">{localDeviceName}</span>
                     <button
                       type="button"
@@ -479,7 +479,7 @@ export const ProfilePage: React.FC = () => {
                       }}
                       placeholder="e.g. Bastav's MacBook"
                       aria-label="Device label"
-                      className="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#131318] text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8f5cff]/40 w-40"
+                      className="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40 w-40"
                     />
                     <button
                       type="button"
@@ -487,7 +487,7 @@ export const ProfilePage: React.FC = () => {
                       disabled={savingDeviceName}
                       onClick={() => void handleSaveDeviceName()}
                       aria-label="Save device name"
-                      className="p-1 rounded-lg bg-[#0b0b0f] text-white disabled:opacity-50"
+                      className="p-1 rounded-lg bg-[#0492c2] text-white disabled:opacity-50"
                     >
                       <Check className="w-3 h-3" />
                     </button>
@@ -523,10 +523,10 @@ export const ProfilePage: React.FC = () => {
                   return (
                     <div
                       key={dev.deviceId}
-                      className="flex items-center justify-between gap-2.5 p-3 rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-slate-800/25"
+                      className="flex items-center justify-between gap-2.5 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/25"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-7 h-7 rounded-lg bg-[#8f5cff]/10 text-[#6d4aff] flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center shrink-0">
                           <DevIcon className="w-3.5 h-3.5" />
                         </span>
                         <div className="min-w-0">
@@ -551,7 +551,7 @@ export const ProfilePage: React.FC = () => {
           )}
 
           {/* Project List with Storage Device Beside Every Entry */}
-          <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-white/[0.08]">
+          <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs font-extrabold">Projects &amp; Where They&apos;re Stored</span>
               <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold">
@@ -560,7 +560,7 @@ export const ProfilePage: React.FC = () => {
                   onClick={() => setRegistryFilter('all')}
                   className={`px-2 py-0.5 rounded-md transition-colors ${
                     registryFilter === 'all'
-                      ? 'bg-white dark:bg-[#131318] text-[#6d4aff] shadow-sm'
+                      ? 'bg-white dark:bg-slate-900 text-[#0492c2] shadow-sm'
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
@@ -571,7 +571,7 @@ export const ProfilePage: React.FC = () => {
                   onClick={() => setRegistryFilter('active')}
                   className={`px-2 py-0.5 rounded-md transition-colors ${
                     registryFilter === 'active'
-                      ? 'bg-white dark:bg-[#131318] text-[#6d4aff] shadow-sm'
+                      ? 'bg-white dark:bg-slate-900 text-[#0492c2] shadow-sm'
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
@@ -621,7 +621,7 @@ export const ProfilePage: React.FC = () => {
                         <span
                           className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                             isActive
-                              ? 'bg-[#8f5cff]/10 text-[#6d4aff]'
+                              ? 'bg-[#0492c2]/10 text-[#0492c2]'
                               : 'bg-slate-200/70 dark:bg-slate-800 text-slate-400'
                           }`}
                         >
@@ -656,7 +656,7 @@ export const ProfilePage: React.FC = () => {
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border max-w-[165px] ${
                             isLocal
-                              ? 'bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] border-[#8f5cff]/25'
+                              ? 'bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] border-[#0492c2]/25'
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                           }`}
                           title={
@@ -680,12 +680,12 @@ export const ProfilePage: React.FC = () => {
                       {openPath ? (
                         <Link
                           to={openPath}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-slate-800/35 hover:border-[#8f5cff]/45 transition-colors"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/35 hover:border-[#0492c2]/45 transition-colors"
                         >
                           {content}
                         </Link>
                       ) : (
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/40 dark:bg-slate-800/20">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20">
                           {content}
                         </div>
                       )}
@@ -700,11 +700,11 @@ export const ProfilePage: React.FC = () => {
         {/* Active Devices & Security Audit Log */}
         <section
           data-section="security-devices"
-          className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-5 sm:p-6 shadow-sm space-y-4"
+          className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4"
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-[#8f5cff]/10 text-[#6d4aff] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center">
                 <Laptop className="w-4 h-4" />
               </span>
               <div>
@@ -760,7 +760,7 @@ export const ProfilePage: React.FC = () => {
               sessions.map((s) => (
                 <div
                   key={`${s.sessionId}-${s.createdAt}`}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/70 dark:bg-slate-800/35"
+                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/35"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -780,10 +780,10 @@ export const ProfilePage: React.FC = () => {
             )}
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08] space-y-2.5">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold">
-                <History className="w-3.5 h-3.5 text-[#6d4aff]" />
+                <History className="w-3.5 h-3.5 text-[#0492c2]" />
                 Security Activity
               </span>
               <span className="text-[10px] font-semibold text-slate-400">Append-only log</span>
@@ -818,7 +818,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* Preferences & Workspace */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] shadow-sm divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
           <div className="p-4 sm:px-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {theme === 'dark' ? (
@@ -864,7 +864,7 @@ export const ProfilePage: React.FC = () => {
             className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <FolderOpen className="w-4 h-4 text-[#6d4aff]" />
+              <FolderOpen className="w-4 h-4 text-[#0492c2]" />
               <span className="text-sm font-bold">My Projects</span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -878,7 +878,7 @@ export const ProfilePage: React.FC = () => {
             className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Sparkles className="w-4 h-4 text-[#6d4aff]" />
+              <Sparkles className="w-4 h-4 text-[#0492c2]" />
               <span className="text-sm font-bold">Content Ideas &amp; Hooks</span>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -889,7 +889,7 @@ export const ProfilePage: React.FC = () => {
             className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Calendar className="w-4 h-4 text-[#6d4aff]" />
+              <Calendar className="w-4 h-4 text-[#0492c2]" />
               <span className="text-sm font-bold">Monthly Content Calendar</span>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -900,7 +900,7 @@ export const ProfilePage: React.FC = () => {
             className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <LayoutTemplate className="w-4 h-4 text-[#6d4aff]" />
+              <LayoutTemplate className="w-4 h-4 text-[#0492c2]" />
               <span className="text-sm font-bold">Browse Templates</span>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -912,7 +912,7 @@ export const ProfilePage: React.FC = () => {
             className="w-full p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <HelpCircle className="w-4 h-4 text-[#6d4aff]" />
+              <HelpCircle className="w-4 h-4 text-[#0492c2]" />
               <span className="text-sm font-bold">Help &amp; Quick Tutorial</span>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -924,7 +924,7 @@ export const ProfilePage: React.FC = () => {
             className="w-full p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <Sparkles className="w-4 h-4 text-[#6d4aff]" />
+              <Sparkles className="w-4 h-4 text-[#0492c2]" />
               <span className="text-sm font-bold">Replay Intro</span>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -932,7 +932,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* Legal & About */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] shadow-sm divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
           <Link
             to="/privacy"
             className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
@@ -962,7 +962,7 @@ export const ProfilePage: React.FC = () => {
         </section>
 
         {/* Account Actions */}
-        <section className="rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#131318] p-5 sm:p-6 shadow-sm space-y-3">
+        <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-3">
           {errorMsg && (
             <div className="flex items-start gap-2 p-3 rounded-xl border text-xs bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -1003,7 +1003,7 @@ export const ProfilePage: React.FC = () => {
                 placeholder="Type DELETE"
                 aria-label="Type DELETE to confirm account deletion"
                 autoComplete="off"
-                className="w-full px-3 py-2 rounded-xl border border-rose-500/35 bg-white dark:bg-[#131318] text-xs font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+                className="w-full px-3 py-2 rounded-xl border border-rose-500/35 bg-white dark:bg-slate-900 text-xs font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-rose-500/40"
               />
               <div className="flex gap-2">
                 <button

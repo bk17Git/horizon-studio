@@ -189,7 +189,7 @@ export const HomePage: React.FC = () => {
   return (
     <div
       data-page="app-home"
-      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-[#f6f6f7] dark:bg-[#09090c] text-[#0e0e11] dark:text-[#f5f5f8]"
+      className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 bg-slate-50/70 dark:bg-[#070b14] text-slate-900 dark:text-slate-100"
     >
       <AppShellNav
         activeTab="home"
@@ -202,17 +202,17 @@ export const HomePage: React.FC = () => {
         <section className="space-y-5 sm:space-y-6">
           <div className="space-y-1">
             {firstName && (
-              <p className="text-xs font-semibold text-[#8f5cff] mb-1">
+              <p className="text-xs font-semibold text-[#0492c2] mb-1">
                 Welcome back, {firstName}
               </p>
             )}
             <h1 className="text-[2.15rem] sm:text-5xl tracking-tight leading-[1.06]">
-              <span className="obsidian-stroke-text block">Make Every Idea</span>
-              <span className="font-bold text-[#0e0e11] dark:text-white block">
+              <span className="font-light text-slate-500 dark:text-slate-400 block">Make Every Idea</span>
+              <span className="font-bold text-slate-900 dark:text-white block">
                 Unforgettable
               </span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#6e6e78] dark:text-[#9898a6] pt-1 max-w-lg">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-1 max-w-lg">
               Drop a rough thought below—nourish it into hooks, a script, captions, and a ready-to-edit project.
             </p>
           </div>
@@ -228,15 +228,15 @@ export const HomePage: React.FC = () => {
         <section className="space-y-3.5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg sm:text-xl tracking-tight">
-              <span className="font-extrabold text-[#0e0e11] dark:text-white">Continue </span>
-              <span className="obsidian-stroke-text">Editing</span>
+              <span className="font-extrabold text-slate-900 dark:text-white">Continue </span>
+              <span className="font-light text-slate-500 dark:text-slate-400">Editing</span>
             </h2>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 data-action="create-new-project"
                 onClick={() => openCreate('photo')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e0e11] dark:text-white hover:text-[#8f5cff] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 dark:text-white hover:text-[#0492c2] transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 New
@@ -244,7 +244,7 @@ export const HomePage: React.FC = () => {
               <Link
                 to="/projects"
                 data-nav-see-all-projects
-                className="text-xs font-semibold text-[#6e6e78] dark:text-[#9898a6] hover:text-[#0e0e11] dark:hover:text-white transition-colors"
+                className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
               >
                 View all
               </Link>
@@ -283,8 +283,8 @@ export const HomePage: React.FC = () => {
                         className="w-full h-full flex items-center justify-center"
                         style={{
                           background: isVideo
-                            ? 'radial-gradient(circle at 30% 25%, #7c5cff 0%, #1c1829 52%, #0a0a0e 100%)'
-                            : 'linear-gradient(135deg, #272730 0%, #4b3d75 55%, #18181f 100%)',
+                            ? 'linear-gradient(135deg, #0284c7 0%, #0f172a 100%)'
+                            : 'linear-gradient(135deg, #0492c2 0%, #1e293b 100%)',
                         }}
                       >
                         {isVideo ? (
@@ -309,7 +309,7 @@ export const HomePage: React.FC = () => {
                           e.stopPropagation();
                           setOpenMenuId((prev) => (prev === item.id ? null : item.id));
                         }}
-                        className="w-8 h-8 rounded-full bg-white/95 text-[#0e0e11] shadow flex items-center justify-center hover:scale-105 transition-transform"
+                        className="w-8 h-8 rounded-full bg-white/95 text-slate-900 shadow flex items-center justify-center hover:scale-105 transition-transform"
                       >
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
@@ -317,7 +317,7 @@ export const HomePage: React.FC = () => {
                       {openMenuId === item.id && (
                         <div
                           onClick={(e) => e.stopPropagation()}
-                          className="absolute right-0 mt-1.5 w-32 rounded-2xl bg-white dark:bg-[#16161d] border border-[#e3e3ea] dark:border-white/10 shadow-xl p-1 z-20"
+                          className="absolute right-0 mt-1.5 w-32 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-1 z-20"
                         >
                           <button
                             type="button"
@@ -350,16 +350,16 @@ export const HomePage: React.FC = () => {
               })}
             </div>
           ) : (
-            <div className="rounded-[1.75rem] border border-dashed border-[#d4d4dc] dark:border-white/15 bg-white/70 dark:bg-[#131318] p-7 text-center space-y-3">
+            <div className="rounded-[1.75rem] border border-dashed border-slate-300 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 p-7 text-center space-y-3">
               <p className="text-sm font-bold">No edits on this device yet</p>
-              <p className="text-xs text-[#6e6e78] dark:text-[#9898a6] max-w-sm mx-auto">
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 Start from an idea above, or open a fresh Photo, Carousel, or Video canvas directly—stored locally only.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => openCreate('photo', 0)}
-                  className="obsidian-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white"
+                  className="bg-gradient-to-r from-[#0284c7] via-[#0492c2] to-[#06b6d4] hover:opacity-95 shadow-lg shadow-[#0492c2]/25 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white"
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
                   New Photo
@@ -367,7 +367,7 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openCreate('video')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border border-[#d6d6e0] dark:border-white/15 bg-white dark:bg-white/[0.04]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-white/[0.04]"
                 >
                   <Film className="w-3.5 h-3.5" />
                   New Video
@@ -380,13 +380,13 @@ export const HomePage: React.FC = () => {
         {/* Compact Creator Journey Bar */}
         <section
           data-section="workflow-strip"
-          className="rounded-[1.75rem] border border-[#e7e7ec] dark:border-white/[0.08] bg-white dark:bg-[#131318] p-4 sm:p-5 space-y-3 shadow-sm"
+          className="rounded-[1.75rem] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 shadow-sm"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold tracking-tight">Your Creator Journey</h2>
             <Link
               to="/calendar"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#6e6e78] dark:text-[#a2a2b2] hover:text-[#0e0e11] dark:hover:text-white"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             >
               Open Calendar
               <ArrowRight className="w-3.5 h-3.5" />
@@ -396,14 +396,14 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <Link
               to="/ideas"
-              className="p-3 rounded-2xl border border-[#ececf1] dark:border-white/[0.06] bg-[#f6f6f8] dark:bg-white/[0.03] hover:border-[#8f5cff]/50 transition-colors flex items-center gap-2.5"
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 hover:border-[#0492c2]/50 transition-colors flex items-center gap-2.5"
             >
-              <span className="w-8 h-8 rounded-full bg-[#0b0b0f] dark:bg-white text-white dark:text-[#0b0b0f] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-[#0492c2] text-white flex items-center justify-center shrink-0">
                 <Sparkles className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-bold truncate">Ideas</p>
-                <p className="text-[10px] text-[#6e6e78] dark:text-[#9898a6] truncate">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {workflowStats.byStage.idea + workflowStats.byStage.scripting} saved
                 </p>
               </div>
@@ -412,14 +412,14 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => openCreate('photo')}
-              className="p-3 rounded-2xl border border-[#ececf1] dark:border-white/[0.06] bg-[#f6f6f8] dark:bg-white/[0.03] hover:border-[#8f5cff]/50 transition-colors flex items-center gap-2.5 text-left"
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 hover:border-[#0492c2]/50 transition-colors flex items-center gap-2.5 text-left"
             >
-              <span className="w-8 h-8 rounded-full bg-[#e9e4f8] dark:bg-[#8f5cff]/25 text-[#5b3cc4] dark:text-[#d5c3ff] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
                 <Layers className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-bold truncate">Studio</p>
-                <p className="text-[10px] text-[#6e6e78] dark:text-[#9898a6] truncate">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {totalProjects} local draft{totalProjects === 1 ? '' : 's'}
                 </p>
               </div>
@@ -427,14 +427,14 @@ export const HomePage: React.FC = () => {
 
             <Link
               to="/calendar"
-              className="p-3 rounded-2xl border border-[#ececf1] dark:border-white/[0.06] bg-[#f6f6f8] dark:bg-white/[0.03] hover:border-[#8f5cff]/50 transition-colors flex items-center gap-2.5"
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 hover:border-[#0492c2]/50 transition-colors flex items-center gap-2.5"
             >
-              <span className="w-8 h-8 rounded-full bg-[#0b0b0f] dark:bg-white text-white dark:text-[#0b0b0f] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-[#0492c2] text-white flex items-center justify-center shrink-0">
                 <Calendar className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-bold truncate">Calendar</p>
-                <p className="text-[10px] text-[#6e6e78] dark:text-[#9898a6] truncate">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {workflowStats.scheduledThisMonth} scheduled
                 </p>
               </div>
@@ -442,14 +442,14 @@ export const HomePage: React.FC = () => {
 
             <Link
               to="/calendar"
-              className="p-3 rounded-2xl border border-[#ececf1] dark:border-white/[0.06] bg-[#f6f6f8] dark:bg-white/[0.03] hover:border-[#8f5cff]/50 transition-colors flex items-center gap-2.5"
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 hover:border-[#0492c2]/50 transition-colors flex items-center gap-2.5"
             >
               <span className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
                 <Send className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-bold truncate">Publish</p>
-                <p className="text-[10px] text-[#6e6e78] dark:text-[#9898a6] truncate">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {workflowStats.publishedThisMonth} live · {workflowStats.streakDays}d
                 </p>
               </div>
@@ -461,14 +461,14 @@ export const HomePage: React.FC = () => {
         <section className="space-y-3.5">
           <div className="flex items-center justify-between">
             <h2 className="text-lg sm:text-xl tracking-tight">
-              <span className="font-extrabold text-[#0e0e11] dark:text-white">Trending </span>
-              <span className="obsidian-stroke-text">Templates</span>
+              <span className="font-extrabold text-slate-900 dark:text-white">Trending </span>
+              <span className="font-light text-slate-500 dark:text-slate-400">Templates</span>
             </h2>
             <button
               type="button"
               data-nav-templates
               onClick={() => navigate('/templates')}
-              className="text-xs font-semibold text-[#6e6e78] dark:text-[#9898a6] hover:text-[#0e0e11] dark:hover:text-white inline-flex items-center gap-1"
+              className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1"
             >
               View all
               <ArrowRight className="w-3.5 h-3.5" />
@@ -486,7 +486,7 @@ export const HomePage: React.FC = () => {
         </section>
 
         {/* Minimal Legal Footer */}
-        <footer className="pt-6 border-t border-[#e7e7ec] dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8b8b96]">
+        <footer className="pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <span>Horizon Studio from LightWayCo · Local-only files</span>
           <div className="flex items-center gap-4">
             <Link to="/privacy" data-footer-privacy className="hover:underline">

@@ -271,12 +271,12 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl h-full flex flex-col bg-white dark:bg-[#09090c] text-slate-900 dark:text-slate-100 border-l border-slate-200 dark:border-white/[0.08] shadow-2xl overflow-hidden"
+        className="w-full max-w-xl h-full flex flex-col bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 border-l border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
       >
         {/* Drawer Header */}
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6d4aff] dark:text-[#c0a8ff]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0492c2] dark:text-[#38bdf8]">
               {isNew ? 'New Content Plan' : 'Content Workspace'}
             </span>
             <h2 className="text-base font-extrabold truncate">
@@ -294,8 +294,8 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
         </div>
 
         {/* Sub-navigation Tabs */}
-        <div className="px-5 pt-3 pb-2 border-b border-slate-100 dark:border-white/[0.08] shrink-0">
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#131318] border border-slate-200/70 dark:border-white/[0.08] text-xs font-bold">
+        <div className="px-5 pt-3 pb-2 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-xs font-bold">
             {[
               { id: 'plan', label: '1. Idea & Edit' },
               { id: 'caption', label: '2. Caption' },
@@ -307,7 +307,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                 onClick={() => setActiveTab(t.id as 'plan' | 'caption' | 'publish')}
                 className={`py-1.5 rounded-lg transition-all ${
                   activeTab === t.id
-                    ? 'bg-white dark:bg-slate-800 text-[#6d4aff] dark:text-[#c0a8ff] shadow-sm'
+                    ? 'bg-white dark:bg-slate-800 text-[#0492c2] dark:text-[#38bdf8] shadow-sm'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -332,7 +332,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   maxLength={120}
                   onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
                   placeholder="e.g. 3 lighting tricks for golden hour reels"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#8f5cff]/40"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
                 />
               </label>
 
@@ -357,8 +357,8 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                         }
                         className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
                           active
-                            ? 'bg-[#0b0b0f] text-white border-[#8f5cff] shadow-sm'
-                            : 'bg-white dark:bg-[#131318] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#8f5cff]/40'
+                            ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/40'
                         }`}
                       >
                         {st.label}
@@ -377,7 +377,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, platform: e.target.value as SocialPlatformId }))
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
                   >
                     {Object.values(PLATFORM_META).map((p) => (
                       <option key={p.id} value={p.id}>
@@ -394,7 +394,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, format: e.target.value as ContentFormat }))
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
                   >
                     <option value="photo">Single Photo</option>
                     <option value="carousel">Carousel Slides</option>
@@ -409,7 +409,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, pillar: e.target.value as ContentPillar }))
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
                   >
                     {Object.values(PILLAR_META).map((p) => (
                       <option key={p.id} value={p.id}>
@@ -426,7 +426,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, niche: e.target.value as CreatorNiche }))
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
                   >
                     {NICHE_CATALOG.map((n) => (
                       <option key={n.id} value={n.id}>
@@ -438,16 +438,16 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
               </div>
 
               {/* Hook Studio + A/B Hook Variations */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#131318]/60 p-3.5 space-y-2.5">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#6d4aff]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#0492c2]" />
                     Scroll-Stopping Hook
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowHookLab((v) => !v)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] text-[10px] font-bold hover:bg-[#8f5cff]/20"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] text-[10px] font-bold hover:bg-[#0492c2]/20"
                   >
                     <Wand2 className="w-3 h-3" />
                     {showHookLab ? 'Hide Formulas' : 'A/B Hook Ideas'}
@@ -458,7 +458,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   value={draft.hook}
                   onChange={(e) => setDraft((prev) => ({ ...prev, hook: e.target.value }))}
                   placeholder="First line spoken or shown on Slide 1..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#09090c] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#8f5cff]/40"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b0f19] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
                 />
                 {showHookLab && (
                   <div className="space-y-1.5 pt-1">
@@ -470,9 +470,9 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                           setDraft((prev) => ({ ...prev, hook: h.text, hookFormula: h.formula }));
                           setShowHookLab(false);
                         }}
-                        className="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff]/60 transition-colors"
+                        className="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2]/60 transition-colors"
                       >
-                        <span className="text-[10px] font-extrabold uppercase text-[#6d4aff] dark:text-[#c0a8ff] block">
+                        <span className="text-[10px] font-extrabold uppercase text-[#0492c2] dark:text-[#38bdf8] block">
                           {h.label}
                         </span>
                         <span className="text-xs text-slate-700 dark:text-slate-200">{h.text}</span>
@@ -493,7 +493,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                     onClick={() =>
                       setDraft((prev) => ({ ...prev, outline: [...prev.outline, ''] }))
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#6d4aff] dark:text-[#c0a8ff] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
                   >
                     <Plus className="w-3 h-3" /> Add beat
                   </button>
@@ -517,7 +517,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                             next[idx] = e.target.value;
                             setDraft((prev) => ({ ...prev, outline: next }));
                           }}
-                          className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs focus:outline-none focus:ring-2 focus:ring-[#8f5cff]/40"
+                          className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
                         />
                         <button
                           type="button"
@@ -539,7 +539,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
               </div>
 
               {/* Bridge directly into Horizon Photo / Video Editors */}
-              <div className="rounded-2xl border border-[#8f5cff]/25 bg-[#8f5cff]/5 p-4 space-y-3">
+              <div className="rounded-2xl border border-[#0492c2]/25 bg-[#0492c2]/5 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold">Create or Edit Asset</span>
                   {draft.linkedProjectTitle && (
@@ -552,25 +552,25 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleLaunchEditor('photo')}
-                    className="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff] text-[11px] font-bold flex flex-col items-center gap-1 transition-colors"
+                    className="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2] text-[11px] font-bold flex flex-col items-center gap-1 transition-colors"
                   >
-                    <ImageIcon className="w-4 h-4 text-[#6d4aff]" />
+                    <ImageIcon className="w-4 h-4 text-[#0492c2]" />
                     Photo
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleLaunchEditor('carousel')}
-                    className="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff] text-[11px] font-bold flex flex-col items-center gap-1 transition-colors"
+                    className="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2] text-[11px] font-bold flex flex-col items-center gap-1 transition-colors"
                   >
-                    <Layers className="w-4 h-4 text-[#6d4aff]" />
+                    <Layers className="w-4 h-4 text-[#0492c2]" />
                     Carousel
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleLaunchEditor('video')}
-                    className="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff] text-[11px] font-bold flex flex-col items-center gap-1 transition-colors"
+                    className="py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2] text-[11px] font-bold flex flex-col items-center gap-1 transition-colors"
                   >
-                    <Film className="w-4 h-4 text-[#6d4aff]" />
+                    <Film className="w-4 h-4 text-[#0492c2]" />
                     Video
                   </button>
                 </div>
@@ -592,7 +592,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                             : prev.checklist,
                         }));
                       }}
-                      className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] text-[11px] font-semibold"
+                      className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold"
                     >
                       <option value="">Link an existing local project...</option>
                       {linkOptions.map((o) => (
@@ -627,7 +627,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   value={draft.caption}
                   onChange={(e) => setDraft((prev) => ({ ...prev, caption: e.target.value }))}
                   placeholder="Write your caption here..."
-                  className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#8f5cff]/40"
+                  className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
                 />
                 {publishPacket.overLimit && (
                   <p className="text-[11px] text-rose-500 font-semibold">
@@ -645,7 +645,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   value={draft.cta}
                   onChange={(e) => setDraft((prev) => ({ ...prev, cta: e.target.value }))}
                   placeholder="e.g. Save this for your next editing session."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs font-semibold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold"
                 />
               </label>
 
@@ -658,7 +658,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   <button
                     type="button"
                     onClick={applyNicheHashtags}
-                    className="text-[11px] font-bold text-[#6d4aff] dark:text-[#c0a8ff] hover:underline"
+                    className="text-[11px] font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
                   >
                     + Add niche tags
                   </button>
@@ -676,7 +676,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                       }
                     }}
                     placeholder="Add #hashtag and hit Enter"
-                    className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#131318] text-xs"
+                    className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs"
                   />
                   <button
                     type="button"
@@ -691,7 +691,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   {draft.hashtags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#8f5cff]/10 text-[#6d4aff] dark:text-[#c0a8ff] border border-[#8f5cff]/25"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] border border-[#0492c2]/20"
                     >
                       {tag}
                       <button
@@ -726,10 +726,10 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
           {activeTab === 'publish' && (
             <>
               {/* Schedule Date & Time */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#131318]/50 p-4 space-y-3">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-[#6d4aff]" />
+                    <Calendar className="w-4 h-4 text-[#0492c2]" />
                     Schedule Slot
                   </span>
                   <span className="text-[10px] text-slate-400">
@@ -752,13 +752,13 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                             : prev.stage,
                       }))
                     }
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#09090c] text-xs font-bold"
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b0f19] text-xs font-bold"
                   />
                   <input
                     type="time"
                     value={draft.scheduledTime || platformMeta.recommendedTime}
                     onChange={(e) => setDraft((prev) => ({ ...prev, scheduledTime: e.target.value }))}
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#09090c] text-xs font-bold"
+                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b0f19] text-xs font-bold"
                   />
                 </div>
 
@@ -774,7 +774,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                       key={q.label}
                       type="button"
                       onClick={() => handleQuickDate(q.val)}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131318] hover:border-[#8f5cff] text-[10px] font-bold"
+                      className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0492c2] text-[10px] font-bold"
                     >
                       {q.label}
                     </button>
@@ -797,7 +797,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   return (
                     <label
                       key={c.key}
-                      className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#131318]/40 cursor-pointer text-xs"
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 cursor-pointer text-xs"
                     >
                       <input
                         type="checkbox"
@@ -808,7 +808,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                             checklist: { ...prev.checklist, [k]: e.target.checked },
                           }))
                         }
-                        className="w-4 h-4 accent-[#8f5cff] rounded"
+                        className="w-4 h-4 accent-[#0492c2] rounded"
                       />
                       <span className={draft.checklist[k] ? 'line-through text-slate-400' : 'font-medium'}>
                         {c.label}
@@ -824,7 +824,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopyPacket()}
-                    className="py-2.5 px-3 rounded-xl bg-[#0b0b0f] hover:bg-[#23232e] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                    className="py-2.5 px-3 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
                   >
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? 'Copied!' : 'Copy Caption'}
@@ -844,17 +844,17 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
                     href={platformMeta.openUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#8f5cff] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                    className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center justify-center gap-1.5"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-[#6d4aff]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#0492c2]" />
                     {platformMeta.openLabel}
                   </a>
                   <button
                     type="button"
                     onClick={handleDownloadSingleIcs}
-                    className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#8f5cff] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                    className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center justify-center gap-1.5"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#6d4aff]" />
+                    <Download className="w-3.5 h-3.5 text-[#0492c2]" />
                     Add to Calendar (.ics)
                   </button>
                 </div>
@@ -888,7 +888,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
         </div>
 
         {/* Sticky Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-100 dark:border-white/[0.08] bg-white dark:bg-[#09090c] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#0b0f19] flex items-center justify-between gap-2 shrink-0">
           {!isNew && onDelete ? (
             <button
               type="button"
@@ -917,7 +917,7 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
               data-action="workflow-save"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="px-5 py-2 rounded-xl bg-[#0b0b0f] hover:bg-[#23232e] text-white text-xs font-extrabold shadow-sm disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-xs font-extrabold shadow-sm disabled:opacity-50"
             >
               {saving ? 'Saving...' : isNew ? 'Save Plan' : 'Save Changes'}
             </button>

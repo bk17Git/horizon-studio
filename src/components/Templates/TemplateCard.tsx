@@ -19,7 +19,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
       data-template-id={tmpl.id}
       data-template-mode={tmpl.mode}
       onClick={() => onSelect(tmpl)}
-      className={`group text-left rounded-3xl border overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#131318] hover:border-[#8f5cff] ${className}`}
+      className={`group text-left rounded-3xl border overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0492c2] ${className}`}
     >
       <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
         <img
@@ -82,7 +82,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
               </span>
             ))}
           </div>
-          <span className="inline-flex items-center gap-1 text-xs font-extrabold group-hover:translate-x-1 transition-transform duration-300 text-[#6d4aff]">
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold group-hover:translate-x-1 transition-transform duration-300 text-[#0492c2]">
             Use
             <ArrowRight className="w-3.5 h-3.5 horizon-arrow-nudge" />
           </span>
