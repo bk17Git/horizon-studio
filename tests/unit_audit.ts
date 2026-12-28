@@ -39,10 +39,6 @@ import {
   summarizeProjectRegistry,
 } from '../src/platform/projectRegistry';
 import {
-  detectNicheFromIdea,
-  nourishRoughIdeaLocal,
-} from '../src/utils/ideaNourisher';
-import {
   generateHookVariations,
   generateIdeaDeck,
   generateMonthPlanTemplate,
@@ -52,6 +48,7 @@ import {
   computeWorkflowStats,
   exportMonthCalendarToIcs,
 } from '../src/utils/workflowStorage';
+import { nourishRoughIdea } from '../src/data/ideaNourisher';
 import { getRuntimePlatform, isNativeApp, canNativeShareFiles } from '../src/platform/env';
 import {
   sanitizeSupabaseUrl,
@@ -1191,33 +1188,32 @@ assert(
   'Complete creator workflow (niche idea deck, 5 hook formulas, balanced monthly calendar, .ics export, X limit check, streak, and routes) passes'
 );
 
-// 19. Obsidian Studio Rough-Idea AI Nourisher & Composer Wiring
-const nourishedVideo = nourishRoughIdeaLocal(
-  '3 simple mistakes beginners make when color grading vertical reels on their phone',
-  { format: 'video', platform: 'instagram', tone: 'educational' }
-);
-const nourishedCarousel = nourishRoughIdeaLocal(
-  'morning coffee routine before editing work',
-  { format: 'carousel', platform: 'instagram', tone: 'aesthetic' }
-);
+// 19. Mobile Idea->Script Hero Composer & Floating Pill Nav (desktop Home preserved)
+const nourishedVideo = nourishRoughIdea('3 golden hour lens tips for cozy coffee walk reel', {
+  format: 'video',
+  platform: 'instagram',
+  tone: 'story',
+});
+const nourishedCarousel = nourishRoughIdea('how to plan a week of carousels fast', {
+  format: 'carousel',
+  platform: 'instagram',
+  tone: 'shorter',
+});
 const homePageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/HomePage.tsx'), 'utf8');
-const composerSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Workflow/IdeaComposer.tsx'), 'utf8');
+const composerSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Workflow/IdeaScriptComposer.tsx'), 'utf8');
 assert(
-  detectNicheFromIdea('morning coffee iced matcha recipe') === 'food' &&
-    detectNicheFromIdea('color grading vertical reels with LUTs') === 'photography-film' &&
-    nourishedVideo.hooks.length === 3 &&
-    nourishedVideo.beats.length === 5 &&
-    nourishedVideo.hashtags.length >= 3 &&
-    nourishedVideo.editingTip.length > 20 &&
-    nourishedCarousel.format === 'carousel' &&
-    nourishedCarousel.beats.length === 5 &&
-    nourishedVideo.planItem.title.length > 5 &&
-    homePageSrc.includes('IdeaComposer') &&
-    composerSrc.includes('data-input="rough-idea"') &&
-    composerSrc.includes('data-action="nourish-idea-btn"') &&
-    composerSrc.includes('data-action="composer-voice-input"') &&
-    appShellNavSrc.includes('data-mobile-nav="create-orb"'),
-  'Obsidian Studio Idea Nourisher turns rough ideas into tailored hooks, scripts/slides, editing tips, and floating dock navigation'
+  nourishedVideo.hookOptions.length === 3 &&
+    nourishedVideo.scriptBeats.length >= 4 &&
+    nourishedVideo.estimatedSeconds >= 8 &&
+    nourishedVideo.plan.niche === 'photography-film' &&
+    nourishedCarousel.scriptBeats.length === 3 &&
+    composerSrc.includes('SpeechRecognition') &&
+    composerSrc.includes('speechSynthesis') &&
+    appShellNavSrc.includes('data-mobile-create-fab') &&
+    homePageSrc.includes('data-mobile-home') &&
+    homePageSrc.includes('IdeaScriptComposer') &&
+    homePageSrc.includes('hidden md:block'),
+  'Mobile Idea-to-Script composer, voice dictation, audio read-aloud, floating pill nav, and preserved desktop Home pass'
 );
 
 console.log('\n----------------------------------------------------');

@@ -43,6 +43,7 @@ import {
 } from '../utils/workflowStorage';
 import { AppShellNav } from '../components/Navigation/AppShellNav';
 import { ContentItemDrawer } from '../components/Workflow/ContentItemDrawer';
+import { IdeaScriptComposer } from '../components/Workflow/IdeaScriptComposer';
 
 function formatIcon(format: ContentFormat) {
   if (format === 'video') return Film;
@@ -235,6 +236,19 @@ export const IdeasPage: React.FC = () => {
             </button>
           </div>
         </header>
+
+        {/* Rough Idea -> Nourished Script Composer (shared on mobile & desktop) */}
+        <section className="max-w-3xl">
+          <IdeaScriptComposer
+            variant="studio"
+            defaultNiche={profile.followedNiches[0] || 'creator-growth'}
+            defaultPlatform={profile.defaultPlatform}
+            onSaved={(saved) => {
+              setSavedItems((prev) => [saved, ...prev.filter((x) => x.id !== saved.id)]);
+              flash('Saved to Idea Bank!');
+            }}
+          />
+        </section>
 
         {/* Follow Your Niches */}
         <section className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 shadow-sm">
