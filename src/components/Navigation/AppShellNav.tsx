@@ -1,12 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Home, LayoutTemplate, FolderOpen, User, HelpCircle, Plus } from 'lucide-react';
+import { Home, LayoutTemplate, FolderOpen, User, HelpCircle, Plus, Sparkles, Calendar } from 'lucide-react';
 import { HorizonLogo } from '../Branding/HorizonLogo';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 import { AuthButton } from '../Auth/AuthButton';
 import { useAuth } from '../../context/AuthContext';
 
-export type AppNavTab = 'home' | 'templates' | 'projects' | 'profile';
+export type AppNavTab = 'home' | 'ideas' | 'calendar' | 'templates' | 'projects' | 'profile';
 
 interface AppShellNavProps {
   activeTab: AppNavTab;
@@ -33,9 +33,18 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
       ? user.user_metadata.avatar_url
       : null;
 
-  const primaryNavItems: { id: 'home' | 'templates' | 'projects'; label: string; icon: React.ElementType; path: string }[] = [
+  const desktopNavItems: { id: Exclude<AppNavTab, 'profile'>; label: string; icon: React.ElementType; path: string }[] = [
     { id: 'home', label: 'Home', icon: Home, path: '/' },
+    { id: 'ideas', label: 'Ideas', icon: Sparkles, path: '/ideas' },
+    { id: 'calendar', label: 'Calendar', icon: Calendar, path: '/calendar' },
     { id: 'templates', label: 'Templates', icon: LayoutTemplate, path: '/templates' },
+    { id: 'projects', label: 'Projects', icon: FolderOpen, path: '/projects' },
+  ];
+
+  const mobileNavItems: { id: 'home' | 'ideas' | 'calendar' | 'projects'; label: string; icon: React.ElementType; path: string }[] = [
+    { id: 'home', label: 'Home', icon: Home, path: '/' },
+    { id: 'ideas', label: 'Ideas', icon: Sparkles, path: '/ideas' },
+    { id: 'calendar', label: 'Calendar', icon: Calendar, path: '/calendar' },
     { id: 'projects', label: 'Projects', icon: FolderOpen, path: '/projects' },
   ];
 
@@ -68,7 +77,7 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
 
           {/* Desktop Primary Tabs */}
           <div className="hidden md:flex items-center gap-1 p-1 rounded-2xl border bg-slate-100/80 dark:bg-slate-900/90 border-slate-200/70 dark:border-slate-800">
-            {primaryNavItems.map(({ id, label, icon: Icon, path }) => {
+            {desktopNavItems.map(({ id, label, icon: Icon, path }) => {
               const isActive = activeTab === id;
               return (
                 <button
@@ -76,7 +85,7 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
                   type="button"
                   data-desktop-nav={id}
                   onClick={() => navigate(path)}
-                  className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-bold border transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 rounded-xl text-sm font-bold border transition-all ${
                     isActive
                       ? 'bg-[#0492c2]/10 text-[#0492c2] dark:bg-[#0492c2]/20 dark:text-[#38bdf8] border-[#0492c2]/20 shadow-sm'
                       : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -132,8 +141,8 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
         data-mobile-bottom-nav
         className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t backdrop-blur-xl pb-[env(safe-area-inset-bottom)] bg-white/95 dark:bg-[#0b0f19]/95 border-slate-200/80 dark:border-slate-800/90"
       >
-        <div className="grid grid-cols-4 h-16 px-2">
-          {primaryNavItems.map(({ id, label, icon: Icon, path }) => {
+        <div className="grid grid-cols-5 h-16 px-1">
+          {mobileNavItems.map(({ id, label, icon: Icon, path }) => {
             const isActive = activeTab === id;
             return (
               <button

@@ -10,7 +10,11 @@ import {
   ArrowRight,
   Clock,
   Sparkles,
+  Calendar,
+  Send,
 } from 'lucide-react';
+import { computeWorkflowStats, loadContentPlans } from '../utils/workflowStorage';
+import { ContentPlanItem } from '../types/workflow';
 import { AspectRatioType } from '../types/scrl';
 import { SavedVideoProjectMeta } from '../types/video';
 import {
@@ -83,6 +87,7 @@ export const HomePage: React.FC = () => {
 
   const [recentProjects, setRecentProjects] = useState<SavedProjectMeta[]>([]);
   const [recentVideos, setRecentVideos] = useState<SavedVideoProjectMeta[]>([]);
+  const [contentPlans, setContentPlans] = useState<ContentPlanItem[]>([]);
 
   useEffect(() => {
     saveNewProjectDraftPrefs({
@@ -100,6 +105,9 @@ export const HomePage: React.FC = () => {
       });
       loadSavedVideoProjects().then((list) => {
         if (active) setRecentVideos(list);
+      });
+      loadContentPlans().then((list) => {
+        if (active) setContentPlans(list);
       });
     };
     refresh();
@@ -225,6 +233,7 @@ export const HomePage: React.FC = () => {
   ];
 
   const totalProjects = recentProjects.length + recentVideos.length;
+  const workflowStats = useMemo(() => computeWorkflowStats(contentPlans), [contentPlans]);
 
   return (
     <div
@@ -320,6 +329,90 @@ export const HomePage: React.FC = () => {
                 </button>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Creator Workflow Pipeline Strip */}
+        <section
+          data-section="workflow-strip"
+          className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold tracking-tight">Creator Workflow</h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Idea → Edit → Schedule → Publish
+              </p>
+            </div>
+            <Link
+              to="/calendar"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
+            >
+              Open Calendar
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <Link
+              to="/ideas"
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+            >
+              <span className="w-9 h-9 rounded-xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold truncate">1. Ideas</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {workflowStats.byStage.idea + workflowStats.byStage.scripting} saved
+                </p>
+              </div>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => openCreate('photo')}
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#0492c2]/45 transition-colors flex items-center gap-3 text-left"
+            >
+              <span className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <Layers className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold truncate">2. Edit</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {totalProjects} local draft{totalProjects === 1 ? '' : 's'}
+                </p>
+              </div>
+            </button>
+
+            <Link
+              to="/calendar"
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+            >
+              <span className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                <Calendar className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold truncate">3. Calendar</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {workflowStats.scheduledThisMonth} this month
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              to="/calendar"
+              className="p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+            >
+              <span className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                <Send className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold truncate">4. Publish</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {workflowStats.publishedThisMonth} live · {workflowStats.streakDays}d streak
+                </p>
+              </div>
+            </Link>
           </div>
         </section>
 

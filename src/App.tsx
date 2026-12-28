@@ -4,6 +4,8 @@ import { HomePage } from './pages/HomePage';
 import { TemplatesPage } from './pages/TemplatesPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { IdeasPage } from './pages/IdeasPage';
+import { CalendarPage } from './pages/CalendarPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { LoginPage } from './pages/LoginPage';
@@ -29,6 +31,8 @@ function AnalyticsTracker() {
     const isTemplates = location.pathname.startsWith('/templates');
     const isProjects = location.pathname.startsWith('/projects');
     const isProfile = location.pathname.startsWith('/profile');
+    const isIdeas = location.pathname.startsWith('/ideas');
+    const isCalendar = location.pathname.startsWith('/calendar');
     const isAuthCallback = location.pathname.startsWith('/auth/callback');
     const isPrivacy = location.pathname === '/privacy';
     const isTerms = location.pathname === '/terms';
@@ -48,13 +52,17 @@ function AnalyticsTracker() {
                 ? 'Video Editor | Horizon Studio by LightWayCo'
                 : isEditor
                   ? 'Editor | Horizon Studio by LightWayCo'
-                  : isProjects
-                    ? 'Projects | Horizon Studio by LightWayCo'
-                    : isProfile
-                      ? 'Profile | Horizon Studio by LightWayCo'
-                      : isTemplates
-                        ? 'Templates | Horizon Studio by LightWayCo'
-                        : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
+                  : isIdeas
+                    ? 'Ideas & Hooks | Horizon Studio by LightWayCo'
+                    : isCalendar
+                      ? 'Content Calendar | Horizon Studio by LightWayCo'
+                      : isProjects
+                        ? 'Projects | Horizon Studio by LightWayCo'
+                        : isProfile
+                          ? 'Profile | Horizon Studio by LightWayCo'
+                          : isTemplates
+                            ? 'Templates | Horizon Studio by LightWayCo'
+                            : 'Horizon Studio | Free Carousel, Photo & Video Editor | LightWayCo';
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
@@ -84,8 +92,12 @@ function AnalyticsTracker() {
                   ? 'https://horizon.lightwayco.space/video'
                   : isEditor
                     ? 'https://horizon.lightwayco.space/editor'
-                    : isProjects
-                      ? 'https://horizon.lightwayco.space/projects'
+                    : isIdeas
+                      ? 'https://horizon.lightwayco.space/ideas'
+                      : isCalendar
+                        ? 'https://horizon.lightwayco.space/calendar'
+                        : isProjects
+                          ? 'https://horizon.lightwayco.space/projects'
                       : isProfile
                         ? 'https://horizon.lightwayco.space/profile'
                         : isTemplates
@@ -171,6 +183,22 @@ export default function App() {
           element={
             <AuthGate>
               <TemplatesPage />
+            </AuthGate>
+          }
+        />
+        <Route
+          path="/ideas"
+          element={
+            <AuthGate>
+              <IdeasPage />
+            </AuthGate>
+          }
+        />
+        <Route
+          path="/calendar"
+          element={
+            <AuthGate>
+              <CalendarPage />
             </AuthGate>
           }
         />

@@ -38,6 +38,16 @@ import {
   sanitizeDeviceName,
   summarizeProjectRegistry,
 } from '../src/platform/projectRegistry';
+import {
+  generateHookVariations,
+  generateIdeaDeck,
+  generateMonthPlanTemplate,
+} from '../src/data/creatorIdeas';
+import {
+  buildPublishPacket,
+  computeWorkflowStats,
+  exportMonthCalendarToIcs,
+} from '../src/utils/workflowStorage';
 import { getRuntimePlatform, isNativeApp, canNativeShareFiles } from '../src/platform/env';
 import {
   sanitizeSupabaseUrl,
@@ -1130,6 +1140,51 @@ assert(
     profilePageSrc.includes('Stored on ') &&
     profilePageSrc.includes('data-action="rename-device-start"'),
   'Cross-device metadata-only project registry tracks Total Created, Editing Now, and per-device storage labels without uploading media'
+);
+
+// 18. End-to-End Creator Workflow (Ideas, Hooks, Monthly Calendar, .ics Export, Publish Packet)
+const deck = generateIdeaDeck(['creator-growth', 'tech-ai'], { count: 6, seed: 1, platform: 'instagram' });
+const hooks = generateHookVariations('batch editing', 'creator-growth');
+const monthPlan = generateMonthPlanTemplate(['creator-growth', 'photography-film'], 2026, 11, {
+  postsPerWeek: 4,
+  platforms: ['instagram', 'tiktok'],
+  existingDates: new Set(['2026-12-01']),
+  startDay: 1,
+});
+const sampleXPacket = buildPublishPacket({
+  ...deck[0],
+  platform: 'x',
+  caption: 'A'.repeat(290),
+  hashtags: ['#creator', '#video'],
+});
+const sampleIcs = exportMonthCalendarToIcs(monthPlan.slice(0, 3), 'Horizon December');
+const wfStats = computeWorkflowStats(
+  [
+    { ...monthPlan[0], stage: 'published', publishedAt: new Date(2026, 11, 28, 12, 0).getTime(), scheduledDate: '2026-12-28' },
+    { ...monthPlan[1], stage: 'published', publishedAt: new Date(2026, 11, 27, 12, 0).getTime(), scheduledDate: '2026-12-27' },
+    { ...monthPlan[2], stage: 'scheduled', scheduledDate: '2026-12-29' },
+  ],
+  new Date(2026, 11, 28, 18, 0)
+);
+const allDatesInDec = monthPlan.every((m) => m.scheduledDate?.startsWith('2026-12-') && m.scheduledDate !== '2026-12-01');
+assert(
+  deck.length === 6 &&
+    deck.every((d) => d.hook.length > 10 && d.outline.length >= 2 && d.hashtags.length >= 3) &&
+    hooks.length === 5 &&
+    monthPlan.length >= 12 &&
+    allDatesInDec &&
+    sampleXPacket.overLimit === true &&
+    sampleIcs.includes('BEGIN:VCALENDAR') &&
+    sampleIcs.includes('BEGIN:VEVENT') &&
+    sampleIcs.includes('BEGIN:VALARM') &&
+    wfStats.streakDays === 2 &&
+    wfStats.publishedThisMonth === 2 &&
+    wfStats.scheduledThisMonth === 1 &&
+    appSrc.includes('path="/ideas"') &&
+    appSrc.includes('path="/calendar"') &&
+    appShellNavSrc.includes("id: 'ideas'") &&
+    appShellNavSrc.includes("id: 'calendar'"),
+  'Complete creator workflow (niche idea deck, 5 hook formulas, balanced monthly calendar, .ics export, X limit check, streak, and routes) passes'
 );
 
 console.log('\n----------------------------------------------------');

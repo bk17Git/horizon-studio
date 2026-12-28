@@ -1,8 +1,9 @@
 const DB_NAME = 'horizon_studio_db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 export const PROJECTS_STORE = 'projects';
 export const VIDEO_PROJECTS_STORE = 'video_projects';
 export const MEDIA_BLOBS_STORE = 'media_blobs';
+export const CONTENT_PLANS_STORE = 'content_plans';
 
 let cachedDbPromise: Promise<IDBDatabase | null> | null = null;
 
@@ -62,6 +63,9 @@ function openStudioDatabase(): Promise<IDBDatabase | null> {
         }
         if (!db.objectStoreNames.contains(MEDIA_BLOBS_STORE)) {
           db.createObjectStore(MEDIA_BLOBS_STORE, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(CONTENT_PLANS_STORE)) {
+          db.createObjectStore(CONTENT_PLANS_STORE, { keyPath: 'id' });
         }
       };
       request.onsuccess = () => {

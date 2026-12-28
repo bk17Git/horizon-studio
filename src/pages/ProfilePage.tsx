@@ -27,6 +27,7 @@ import {
   History,
   CheckCircle2,
   RefreshCw,
+  Calendar,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -610,8 +611,8 @@ export const ProfilePage: React.FC = () => {
                   const openPath =
                     isLocal && isActive
                       ? entry.kind === 'video'
-                        ? `/video?project=${encodeURIComponent(entry.projectId)}`
-                        : `/editor?project=${encodeURIComponent(entry.projectId)}`
+                        ? `/video?projectId=${encodeURIComponent(entry.projectId)}`
+                        : `/editor?projectId=${encodeURIComponent(entry.projectId)}`
                       : null;
 
                   const content = (
@@ -870,6 +871,28 @@ export const ProfilePage: React.FC = () => {
               <span>{registrySummary ? registrySummary.activeEditing : stats ? stats.total : '—'}</span>
               <ChevronRight className="w-4 h-4" />
             </div>
+          </Link>
+
+          <Link
+            to="/ideas"
+            className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Sparkles className="w-4 h-4 text-[#0492c2]" />
+              <span className="text-sm font-bold">Content Ideas &amp; Hooks</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          </Link>
+
+          <Link
+            to="/calendar"
+            className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Calendar className="w-4 h-4 text-[#0492c2]" />
+              <span className="text-sm font-bold">Monthly Content Calendar</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
           </Link>
 
           <Link
