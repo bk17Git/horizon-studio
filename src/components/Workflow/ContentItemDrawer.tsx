@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Send,
   Wand2,
+  FileText,
 } from 'lucide-react';
 import {
   ContentFormat,
@@ -283,14 +284,29 @@ export const ContentItemDrawer: React.FC<ContentItemDrawerProps> = ({
               {draft.title.trim() || 'Untitled Post Idea'}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close content drawer"
-            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-action="drawer-open-script-studio"
+              onClick={async () => {
+                await onSave({ ...draft, updatedAt: Date.now() });
+                onClose();
+                navigate(`/scripts?id=${encodeURIComponent(draft.id)}`);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#0492c2]/30 bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] text-[11px] font-bold hover:bg-[#0492c2]/20"
+            >
+              <FileText className="w-3 h-3" />
+              <span className="hidden sm:inline">Script Studio</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close content drawer"
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Sub-navigation Tabs */}

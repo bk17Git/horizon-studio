@@ -885,6 +885,17 @@ export const ProfilePage: React.FC = () => {
           </Link>
 
           <Link
+            to="/scripts"
+            className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <FileText className="w-4 h-4 text-[#0492c2]" />
+              <span className="text-sm font-bold">Script Studio &amp; Teleprompter</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          </Link>
+
+          <Link
             to="/calendar"
             className="p-4 sm:px-6 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
           >

@@ -13,6 +13,7 @@ import {
   Check,
   ArrowRight,
   Calendar,
+  FileText,
 } from 'lucide-react';
 import {
   ContentFormat,
@@ -208,6 +209,15 @@ export const IdeasPage: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <button
+              type="button"
+              data-action="ideas-open-scripts"
+              onClick={() => navigate('/scripts')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-xs font-bold"
+            >
+              <FileText className="w-3.5 h-3.5 text-[#0492c2]" />
+              Script Studio
+            </button>
             <button
               type="button"
               data-action="ideas-autofill-month"

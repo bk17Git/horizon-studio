@@ -38,6 +38,40 @@ export interface ContentChecklist {
   captionCopied: boolean;
 }
 
+export type ScriptBlockType =
+  | 'heading'
+  | 'spoken'
+  | 'callout'
+  | 'toggle'
+  | 'todo'
+  | 'divider';
+
+export type ScriptCalloutTone = 'info' | 'sponsor' | 'warning' | 'hook';
+
+export interface ScriptBlock {
+  id: string;
+  type: ScriptBlockType;
+  /** Primary text (spoken line, heading, callout text, toggle title, or todo item) */
+  text: string;
+  /** Right-column B-roll / camera angle / SFX / text-on-screen cue (2-column A/B view) */
+  broll?: string;
+  /** Collapsible details inside `toggle` blocks (research, alt hooks, draft notes) */
+  details?: string;
+  /** Visual tone for `callout` blocks */
+  tone?: ScriptCalloutTone;
+  /** Checked state for `todo` blocks */
+  checked?: boolean;
+  /** Expanded/collapsed state for `toggle` blocks */
+  open?: boolean;
+}
+
+export interface ScriptSnapshot {
+  id: string;
+  label: string;
+  createdAt: number;
+  blocks: ScriptBlock[];
+}
+
 export interface ContentPlanItem {
   id: string;
   title: string;
@@ -60,6 +94,22 @@ export interface ContentPlanItem {
   linkedProjectKind?: ContentFormat;
   linkedProjectTitle?: string;
   checklist: ContentChecklist;
+  /** Optional Notion-style modular script blocks (A-roll spoken + B-roll visual cues) */
+  scriptBlocks?: ScriptBlock[];
+  /** Preferred editor view mode */
+  scriptLayout?: 'two-column' | 'document';
+  /** Preferred spoken reading speed in words per minute (default 150) */
+  scriptWpm?: number;
+  /** Target video/read duration cap in seconds (e.g., 45, 60, 90, 600) */
+  targetSeconds?: number;
+  /** Local-only research notes, references & [[wikilinks]] */
+  researchNotes?: string;
+  /** Optional brand deal / sponsor name tag */
+  sponsor?: string;
+  /** Lightweight local revision history snapshots (capped at 10) */
+  scriptSnapshots?: ScriptSnapshot[];
+  /** Optional emoji icon for the script page header */
+  iconEmoji?: string;
   createdAt: number;
   updatedAt: number;
   publishedAt?: number;

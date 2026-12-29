@@ -1,12 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Home, LayoutTemplate, FolderOpen, User, HelpCircle, Plus, Sparkles, Calendar } from 'lucide-react';
+import { Home, LayoutTemplate, FolderOpen, User, HelpCircle, Plus, Sparkles, Calendar, FileText } from 'lucide-react';
 import { HorizonLogo } from '../Branding/HorizonLogo';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 import { AuthButton } from '../Auth/AuthButton';
 import { useAuth } from '../../context/AuthContext';
 
-export type AppNavTab = 'home' | 'ideas' | 'calendar' | 'templates' | 'projects' | 'profile';
+export type AppNavTab = 'home' | 'ideas' | 'scripts' | 'calendar' | 'templates' | 'projects' | 'profile';
 
 interface AppShellNavProps {
   activeTab: AppNavTab;
@@ -38,6 +38,7 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
   const desktopNavItems: { id: Exclude<AppNavTab, 'profile'>; label: string; icon: React.ElementType; path: string }[] = [
     { id: 'home', label: 'Home', icon: Home, path: '/' },
     { id: 'ideas', label: 'Ideas', icon: Sparkles, path: '/ideas' },
+    { id: 'scripts', label: 'Scripts', icon: FileText, path: '/scripts' },
     { id: 'calendar', label: 'Calendar', icon: Calendar, path: '/calendar' },
     { id: 'templates', label: 'Templates', icon: LayoutTemplate, path: '/templates' },
     { id: 'projects', label: 'Projects', icon: FolderOpen, path: '/projects' },
@@ -80,7 +81,7 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
                   type="button"
                   data-desktop-nav={id}
                   onClick={() => navigate(path)}
-                  className={`inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 rounded-full text-sm font-bold border transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-full text-xs lg:text-sm font-bold border transition-all whitespace-nowrap ${
                     isActive
                       ? 'bg-[#0492c2]/15 text-[#0492c2] dark:bg-[#38bdf8]/20 dark:text-[#7dd3fc] border-[#0492c2]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
                       : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'

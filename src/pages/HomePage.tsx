@@ -15,6 +15,7 @@ import {
   MoreVertical,
   User,
   Menu,
+  FileText,
 } from 'lucide-react';
 import { computeWorkflowStats, loadContentPlans } from '../utils/workflowStorage';
 import { ContentPlanItem } from '../types/workflow';
@@ -281,8 +282,16 @@ export const HomePage: React.FC = () => {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
+              to="/scripts"
+              aria-label="Script Studio"
+              className="h-9 px-3 rounded-full horizon-glass-btn text-xs font-bold inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-100"
+            >
+              <FileText className="w-3.5 h-3.5 text-[#0492c2]" />
+              <span>Scripts</span>
+            </Link>
+            <Link
               to="/calendar"
-              className="h-9 px-3.5 rounded-full horizon-glass-btn text-xs font-bold inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-100"
+              className="h-9 px-3 rounded-full horizon-glass-btn text-xs font-bold inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-100"
             >
               <Calendar className="w-3.5 h-3.5 text-[#0492c2]" />
               <span>Plan{workflowStats.scheduledThisMonth > 0 ? ` (${workflowStats.scheduledThisMonth})` : ''}</span>
@@ -597,7 +606,7 @@ export const HomePage: React.FC = () => {
             <div>
               <h2 className="text-sm font-extrabold tracking-tight">Creator Workflow</h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Idea → Edit → Schedule → Publish
+                Idea → Script → Edit → Schedule → Publish
               </p>
             </div>
             <Link
@@ -608,7 +617,7 @@ export const HomePage: React.FC = () => {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             <Link
               to="/ideas"
               className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
@@ -619,7 +628,22 @@ export const HomePage: React.FC = () => {
               <div className="min-w-0">
                 <p className="text-xs font-extrabold truncate">1. Ideas</p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                  {workflowStats.byStage.idea + workflowStats.byStage.scripting} saved
+                  {workflowStats.byStage.idea} raw
+                </p>
+              </div>
+            </Link>
+
+            <Link
+              to="/scripts"
+              className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+            >
+              <span className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
+                <FileText className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold truncate">2. Script</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {workflowStats.byStage.scripting} drafting
                 </p>
               </div>
             </Link>
@@ -633,7 +657,7 @@ export const HomePage: React.FC = () => {
                 <Layers className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">2. Edit</p>
+                <p className="text-xs font-extrabold truncate">3. Edit</p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {totalProjects} local draft{totalProjects === 1 ? '' : 's'}
                 </p>
@@ -648,7 +672,7 @@ export const HomePage: React.FC = () => {
                 <Calendar className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">3. Calendar</p>
+                <p className="text-xs font-extrabold truncate">4. Calendar</p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {workflowStats.scheduledThisMonth} this month
                 </p>
@@ -663,7 +687,7 @@ export const HomePage: React.FC = () => {
                 <Send className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">4. Publish</p>
+                <p className="text-xs font-extrabold truncate">5. Publish</p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {workflowStats.publishedThisMonth} live · {workflowStats.streakDays}d streak
                 </p>

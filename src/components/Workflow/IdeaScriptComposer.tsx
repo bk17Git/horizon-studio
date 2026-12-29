@@ -17,6 +17,7 @@ import {
   ArrowRight,
   Clock,
   X,
+  FileText,
 } from 'lucide-react';
 import {
   ContentFormat,
@@ -33,6 +34,7 @@ import {
   nourishRoughIdea,
 } from '../../data/ideaNourisher';
 import { getTodayLocalIso, saveContentPlan } from '../../utils/workflowStorage';
+import { createScriptBlock, DEFAULT_SCRIPT_WPM } from '../../data/scriptTemplates';
 
 interface IdeaScriptComposerProps {
   defaultNiche?: CreatorNiche;
@@ -233,6 +235,31 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
     } else {
       navigate('/editor?slides=5&ratio=4:5');
     }
+  };
+
+  const handleOpenScriptStudio = async () => {
+    if (!result) return;
+    const blocks = [
+      createScriptBlock('heading', { text: '0–3s · Opening Hook' }),
+      ...result.scriptBeats.map((b, i) =>
+        i === 0
+          ? createScriptBlock('callout', { tone: 'hook', text: b.spoken, broll: b.visualCue })
+          : createScriptBlock('spoken', { text: b.spoken, broll: `${b.label} — ${b.visualCue}` })
+      ),
+      createScriptBlock('todo', { text: 'Review B-roll cues & safe zones', checked: false }),
+    ];
+    const toSave: ContentPlanItem = {
+      ...result.plan,
+      stage: 'scripting',
+      scriptBlocks: blocks,
+      scriptLayout: 'two-column',
+      scriptWpm: DEFAULT_SCRIPT_WPM,
+      targetSeconds: Math.max(30, result.estimatedSeconds),
+      iconEmoji: mode === 'video' ? '🎬' : '📸',
+    };
+    const saved = await saveContentPlan(toSave);
+    onSaved?.(saved);
+    navigate(`/scripts?id=${encodeURIComponent(saved.id)}`);
   };
 
   const nicheShort = NICHE_CATALOG.find((n) => n.id === niche)?.label.split(' ')[0] || 'Creator';
@@ -578,7 +605,17 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
           </div>
 
           {/* Next-Step Journey Buttons */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              data-action="composer-open-script-studio"
+              onClick={() => void handleOpenScriptStudio()}
+              className="w-full py-2.5 px-4 rounded-xl horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Open in Full Script Studio (2-Col A/B + Teleprompter)
+            </button>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button
                 type="button"
                 onClick={() => void handleOpenEditor()}
@@ -611,6 +648,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
                 {copiedScript ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedScript ? 'Copied' : 'Copy'}
               </button>
+            </div>
           </div>
 
           {savedNotice && (

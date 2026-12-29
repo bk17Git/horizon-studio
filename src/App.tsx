@@ -5,6 +5,7 @@ import { TemplatesPage } from './pages/TemplatesPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { IdeasPage } from './pages/IdeasPage';
+import { ScriptsPage } from './pages/ScriptsPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { OnboardingPage } from './pages/OnboardingPage';
@@ -32,6 +33,7 @@ function AnalyticsTracker() {
     const isProjects = location.pathname.startsWith('/projects');
     const isProfile = location.pathname.startsWith('/profile');
     const isIdeas = location.pathname.startsWith('/ideas');
+    const isScripts = location.pathname.startsWith('/scripts');
     const isCalendar = location.pathname.startsWith('/calendar');
     const isAuthCallback = location.pathname.startsWith('/auth/callback');
     const isPrivacy = location.pathname === '/privacy';
@@ -54,7 +56,9 @@ function AnalyticsTracker() {
                   ? 'Editor | Horizon Studio by LightWayCo'
                   : isIdeas
                     ? 'Ideas & Hooks | Horizon Studio by LightWayCo'
-                    : isCalendar
+                    : isScripts
+                      ? 'Script Studio | Horizon Studio by LightWayCo'
+                      : isCalendar
                       ? 'Content Calendar | Horizon Studio by LightWayCo'
                       : isProjects
                         ? 'Projects | Horizon Studio by LightWayCo'
@@ -94,7 +98,9 @@ function AnalyticsTracker() {
                     ? 'https://horizon.lightwayco.space/editor'
                     : isIdeas
                       ? 'https://horizon.lightwayco.space/ideas'
-                      : isCalendar
+                      : isScripts
+                        ? 'https://horizon.lightwayco.space/scripts'
+                        : isCalendar
                         ? 'https://horizon.lightwayco.space/calendar'
                         : isProjects
                           ? 'https://horizon.lightwayco.space/projects'
@@ -191,6 +197,14 @@ export default function App() {
           element={
             <AuthGate>
               <IdeasPage />
+            </AuthGate>
+          }
+        />
+        <Route
+          path="/scripts"
+          element={
+            <AuthGate>
+              <ScriptsPage />
             </AuthGate>
           }
         />

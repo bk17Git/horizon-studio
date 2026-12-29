@@ -44,6 +44,17 @@ import {
   generateMonthPlanTemplate,
 } from '../src/data/creatorIdeas';
 import {
+  SCRIPT_TEMPLATES,
+  SLASH_COMMANDS,
+  computeScriptMetrics,
+  ensureScriptBlocks,
+  syncBlocksToPlanFields,
+  buildTeleprompterLines,
+  extractWikilinkTitles,
+  exportScriptToMarkdown,
+  importMarkdownToScriptBlocks,
+} from '../src/data/scriptTemplates';
+import {
   buildPublishPacket,
   computeWorkflowStats,
   exportMonthCalendarToIcs,
@@ -1242,6 +1253,51 @@ assert(
     lgOtpSrc.includes('maxLength={8}') &&
     lgOtpSrc.includes('otp-fold-left'),
   'Apple-style Liquid Glass surfaces, light/dark adaptive mobile navbar, valid Tailwind opacity tokens, and untouched OTP animation pass'
+);
+
+// 21. Notion- & Obsidian-Inspired Script Studio (2-Col A/B, Slash Commands, WPM Timing, Teleprompter, .md, Wikilinks)
+const viralBlocks = SCRIPT_TEMPLATES[0].buildBlocks();
+const metrics45 = computeScriptMetrics(viralBlocks, 150, 45);
+const legacyUpgraded = ensureScriptBlocks(deck[0]);
+const syncedPlan = syncBlocksToPlanFields(viralBlocks, deck[0]);
+const prompterLines = buildTeleprompterLines(viralBlocks, true);
+const exportedMd = exportScriptToMarkdown(
+  { ...deck[0], title: 'Lens Test [[Color Grade Notes]]', researchNotes: 'Ref [[Morning Reset]]' },
+  viralBlocks,
+  metrics45
+);
+const importedBlocks = importMarkdownToScriptBlocks(exportedMd);
+const wikiLinks = extractWikilinkTitles(
+  [{ id: 'w1', type: 'spoken', text: 'See [[Hook Formula Guide]] before filming.' }],
+  'Check [[Lighting Setup]] notes'
+);
+const scriptsPageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/ScriptsPage.tsx'), 'utf8');
+const teleprompterSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Scripts/TeleprompterModal.tsx'), 'utf8');
+const blockEditorSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Scripts/ScriptBlockEditor.tsx'), 'utf8');
+assert(
+  SCRIPT_TEMPLATES.length >= 6 &&
+    SLASH_COMMANDS.length >= 8 &&
+    metrics45.spokenWords > 0 &&
+    metrics45.spokenWords < metrics45.totalWords &&
+    metrics45.brollCueCount >= 4 &&
+    metrics45.todoTotal === 2 &&
+    legacyUpgraded.length >= 2 &&
+    syncedPlan.hook.length > 10 &&
+    prompterLines.length >= 4 &&
+    exportedMd.includes('---') &&
+    exportedMd.includes('spoken_words:') &&
+    exportedMd.includes('[B-Roll]') &&
+    importedBlocks.some((b) => b.type === 'callout' && b.tone === 'hook') &&
+    importedBlocks.some((b) => b.type === 'todo') &&
+    wikiLinks.includes('Hook Formula Guide') &&
+    wikiLinks.includes('Lighting Setup') &&
+    appSrc.includes('path="/scripts"') &&
+    appShellNavSrc.includes("id: 'scripts'") &&
+    scriptsPageSrc.includes('data-kanban-col') &&
+    scriptsPageSrc.includes('TeleprompterModal') &&
+    blockEditorSrc.includes('data-slash-menu') &&
+    teleprompterSrc.includes('scaleX(-1)'),
+  'Notion-style Script Studio (templates, slash commands, spoken-only WPM pacing, 2-col A/B, teleprompter mirror, Markdown roundtrip, wikilinks, Kanban) passes'
 );
 
 console.log('\n----------------------------------------------------');
