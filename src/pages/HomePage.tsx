@@ -12,15 +12,10 @@ import {
   Sparkles,
   Calendar,
   Send,
-  MoreVertical,
-  User,
-  Menu,
   FileText,
 } from 'lucide-react';
 import { computeWorkflowStats, loadContentPlans } from '../utils/workflowStorage';
 import { ContentPlanItem } from '../types/workflow';
-import { IdeaScriptComposer } from '../components/Workflow/IdeaScriptComposer';
-import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle';
 import { AspectRatioType } from '../types/scrl';
 import { SavedVideoProjectMeta } from '../types/video';
 import {
@@ -88,13 +83,12 @@ export const HomePage: React.FC = () => {
   const [bgColor, setBgColor] = useState(initialDraftPrefs.backgroundColor);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createInitialTab, setCreateInitialTab] = useState<CreateProjectTab>('photo');
+  const [createInitialTab, setCreateInitialTab] = useState<CreateProjectTab>('chooser');
   const [showHelpModal, setShowHelpModal] = useState(false);
 
   const [recentProjects, setRecentProjects] = useState<SavedProjectMeta[]>([]);
   const [recentVideos, setRecentVideos] = useState<SavedVideoProjectMeta[]>([]);
   const [contentPlans, setContentPlans] = useState<ContentPlanItem[]>([]);
-  const [mobileMenuId, setMobileMenuId] = useState<string | null>(null);
 
   useEffect(() => {
     saveNewProjectDraftPrefs({
@@ -130,7 +124,7 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
-  const openCreate = (tab: CreateProjectTab = 'photo', defaultSlides?: number) => {
+  const openCreate = (tab: CreateProjectTab = 'chooser', defaultSlides?: number) => {
     if (typeof defaultSlides === 'number') setSlideCount(defaultSlides);
     setCreateInitialTab(tab);
     setShowCreateModal(true);
@@ -242,12 +236,6 @@ export const HomePage: React.FC = () => {
   const totalProjects = recentProjects.length + recentVideos.length;
   const workflowStats = useMemo(() => computeWorkflowStats(contentPlans), [contentPlans]);
 
-  const avatarUrl =
-    typeof user?.user_metadata?.avatar_url === 'string' &&
-    user.user_metadata.avatar_url.startsWith('https://')
-      ? user.user_metadata.avatar_url
-      : null;
-
   return (
     <div
       data-page="app-home"
@@ -255,344 +243,95 @@ export const HomePage: React.FC = () => {
     >
       <AppShellNav
         activeTab="home"
-        hideMobileTopBar
-        onOpenCreate={() => openCreate('photo')}
+        onOpenCreate={() => openCreate('chooser')}
         onOpenHelp={() => setShowHelpModal(true)}
       />
 
-      {/* ================= MOBILE-ONLY EDITORIAL IDEA-TO-SCRIPT HOME (< md) ================= */}
-      <main
-        data-mobile-home
-        className="md:hidden flex-1 w-full max-w-md mx-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28 space-y-6"
-      >
-        {/* Minimal Mobile Top Row: Avatar · Calendar Pill · Theme · Projects Menu */}
-        <header className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => navigate('/profile')}
-            aria-label="Open profile"
-            className="w-10 h-10 rounded-full overflow-hidden horizon-glass-btn flex items-center justify-center shrink-0"
-          >
-            {avatarUrl ? (
-              <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <User className="w-4 h-4 text-[#0492c2]" />
-            )}
-          </button>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to="/scripts"
-              aria-label="Script Studio"
-              className="h-9 px-3 rounded-full horizon-glass-btn text-xs font-bold inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-100"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#0492c2]" />
-              <span>Scripts</span>
-            </Link>
-            <Link
-              to="/calendar"
-              className="h-9 px-3 rounded-full horizon-glass-btn text-xs font-bold inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-100"
-            >
-              <Calendar className="w-3.5 h-3.5 text-[#0492c2]" />
-              <span>Plan{workflowStats.scheduledThisMonth > 0 ? ` (${workflowStats.scheduledThisMonth})` : ''}</span>
-            </Link>
-            <ThemeToggle glass shape="pill" className="w-9 h-9" />
-            <button
-              type="button"
-              onClick={() => navigate('/projects')}
-              aria-label="All projects"
-              className="w-9 h-9 rounded-full horizon-glass-btn flex items-center justify-center text-slate-700 dark:text-slate-200"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
-          </div>
-        </header>
-
-        {/* Editorial Two-Line Display Headline */}
-        <section className="space-y-0.5 pt-0.5">
-          <h1 className="text-[2rem] leading-[1.08] tracking-tight">
-            <span className="block font-medium text-slate-400 dark:text-slate-500">
-              Make Every Idea
-            </span>
-            <span className="block font-extrabold text-slate-900 dark:text-white">
-              Unforgettable
-            </span>
-          </h1>
-        </section>
-
-        {/* Hero Rough Idea -> Nourished Script Composer */}
-        <IdeaScriptComposer
-          variant="mobile-hero"
-          onSaved={(saved) =>
-            setContentPlans((prev) => [saved, ...prev.filter((x) => x.id !== saved.id)])
-          }
-        />
-
-        {/* Continue Editing 2-Up Visual Cards */}
-        <section className="space-y-3 pt-1">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold tracking-tight">
-              Continue <span className="font-normal text-slate-400 dark:text-slate-500">Editing</span>
-            </h2>
-            <Link
-              to="/projects"
-              className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0492c2]"
-            >
-              View all
-            </Link>
-          </div>
-
-          {recentPreview.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3">
-              {recentPreview.slice(0, 2).map((item) => {
-                const isVideo = item.kind === 'video';
-                const openTarget = isVideo
-                  ? `/video?projectId=${encodeURIComponent(item.id)}`
-                  : `/editor?projectId=${encodeURIComponent(item.id)}`;
-                const menuOpen = mobileMenuId === item.id;
-                return (
-                  <div
-                    key={`mob-${item.kind}-${item.id}`}
-                    className="relative aspect-[4/3.6] rounded-[1.35rem] overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-sm"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => navigate(openTarget)}
-                      className="w-full h-full block text-left relative"
-                    >
-                      {item.kind !== 'video' && item.thumbnailUrl ? (
-                        <img
-                          src={item.thumbnailUrl}
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div
-                          className={`w-full h-full flex items-center justify-center ${
-                            isVideo
-                              ? 'bg-gradient-to-br from-[#0284c7] via-[#0492c2] to-[#0f172a]'
-                              : 'bg-gradient-to-br from-sky-200 via-cyan-100 to-slate-100 dark:from-slate-800 dark:via-[#0b2a3c] dark:to-slate-900'
-                          }`}
-                        >
-                          {isVideo ? (
-                            <Film className="w-8 h-8 text-white/80" />
-                          ) : item.kind === 'carousel' ? (
-                            <Layers className="w-8 h-8 text-[#0492c2]/80" />
-                          ) : (
-                            <ImageIcon className="w-8 h-8 text-[#0492c2]/80" />
-                          )}
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                      <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                        <p className="text-xs font-extrabold truncate">{item.title}</p>
-                        <p className="text-[10px] text-white/80 truncate">
-                          {item.kind === 'video'
-                            ? `Video · ${formatTimeUs(item.durationUs)}`
-                            : item.kind === 'carousel'
-                              ? `${item.slideCount} Slides · ${item.aspectRatio}`
-                              : `Photo · ${item.aspectRatio}`}
-                        </p>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-label={`More options for ${item.title}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMobileMenuId(menuOpen ? null : item.id);
-                      }}
-                      className="absolute top-2 right-2 w-7 h-7 rounded-full horizon-glass-btn text-slate-800 dark:text-white flex items-center justify-center"
-                    >
-                      <MoreVertical className="w-3.5 h-3.5" />
-                    </button>
-
-                    {menuOpen && (
-                      <div className="absolute top-10 right-2 rounded-xl horizon-glass-strong py-1 z-20 min-w-[96px]">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMobileMenuId(null);
-                            navigate(openTarget);
-                          }}
-                          className="w-full px-3 py-1.5 text-left text-[11px] font-bold hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          Open
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            setMobileMenuId(null);
-                            void handleDeleteProject(item, e);
-                          }}
-                          className="w-full px-3 py-1.5 text-left text-[11px] font-bold text-rose-500 hover:bg-rose-500/10"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => openCreate('photo', 0)}
-                className="aspect-[4/3] rounded-[1.35rem] horizon-glass border border-dashed border-[#0492c2]/35 p-3 flex flex-col items-center justify-center gap-1.5 text-center"
-              >
-                <ImageIcon className="w-5 h-5 text-[#0492c2]" />
-                <span className="text-xs font-bold">New Photo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openCreate('video')}
-                className="aspect-[4/3] rounded-[1.35rem] horizon-glass border border-dashed border-[#0492c2]/35 p-3 flex flex-col items-center justify-center gap-1.5 text-center"
-              >
-                <Film className="w-5 h-5 text-[#0492c2]" />
-                <span className="text-xs font-bold">New Video</span>
-              </button>
-            </div>
-          )}
-        </section>
-
-        {/* Trending Templates Horizontal Peek */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold tracking-tight">
-              Trending <span className="font-normal text-slate-400 dark:text-slate-500">Templates</span>
-            </h2>
-            <button
-              type="button"
-              onClick={() => navigate('/templates')}
-              className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0492c2]"
-            >
-              View all
-            </button>
-          </div>
-          <div className="flex gap-3 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
-            {popularTemplates.map((tmpl) => (
-              <button
-                key={`mob-tmpl-${tmpl.id}`}
-                type="button"
-                onClick={() => handleOpenTemplate(tmpl)}
-                className="w-[152px] shrink-0 rounded-[1.25rem] overflow-hidden horizon-glass text-left"
-              >
-                <div className="h-24 w-full overflow-hidden relative bg-slate-100 dark:bg-slate-800">
-                  <img src={tmpl.preview} alt={tmpl.name} className="w-full h-full object-cover" />
-                </div>
-                <div className="p-2.5">
-                  <p className="text-[11px] font-bold truncate">{tmpl.name}</p>
-                  <p className="text-[9px] text-slate-400">{tmpl.mode === 'single' ? 'Photo' : `${tmpl.slides} slides`}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <footer className="flex items-center justify-center gap-4 text-[11px] text-slate-400 pt-1">
-          <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
-          <span>·</span>
-          <Link to="/terms" className="hover:underline">Terms of Service</Link>
-        </footer>
-      </main>
-
-      {/* ================= DESKTOP LANDSCAPE HOME (2-COLUMN SPLIT md+) ================= */}
-      <main className="hidden md:block flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-12 space-y-7 sm:space-y-9">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-28 md:pb-12 space-y-7 sm:space-y-9">
         {/* Personalized Greeting */}
         <section className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8]">
               {firstName ? `Welcome back, ${firstName}` : 'Horizon Studio'}
             </p>
-            <h1 className="text-3xl font-extrabold tracking-tight mt-0.5 leading-tight">
-              <span className="font-medium text-slate-400 dark:text-slate-500">Make Every Idea </span>
-              <span className="text-slate-900 dark:text-white">Unforgettable</span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
+              What are you creating today?
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold horizon-glass-btn text-slate-600 dark:text-slate-300">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold horizon-glass-btn text-slate-600 dark:text-slate-300">
             <Sparkles className="w-3 h-3 text-[#0492c2]" />
             Local-only · Free Plan
           </span>
         </section>
 
-        {/* Landscape 2-Column Hero: Idea->Script Composer (Left) + Create & Quick Tools (Right) */}
-        <section
-          data-desktop-hero-split
-          className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-start"
-        >
-          {/* LEFT: Rough Idea -> Script Composer Box */}
-          <div className="md:col-span-7 rounded-[2rem] p-5 sm:p-6 horizon-glass">
-            <IdeaScriptComposer
-              variant="studio"
-              onSaved={(saved) =>
-                setContentPlans((prev) => [saved, ...prev.filter((x) => x.id !== saved.id)])
-              }
-            />
-          </div>
+        {/* Classic Hero Create Banner (4-option chooser modal) + Quick Start */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+          <button
+            type="button"
+            data-action="create-new-project"
+            onClick={() => openCreate('chooser')}
+            className="group relative lg:col-span-7 overflow-hidden rounded-[2rem] p-7 sm:p-9 text-white text-center flex flex-col items-center justify-center gap-3 transition-all hover:scale-[1.01] active:scale-[0.985] horizon-glass-cta"
+          >
+            <span className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-white/15 blur-sm transition-transform duration-500 group-hover:scale-110" />
+            <span className="pointer-events-none absolute -left-16 -bottom-20 h-56 w-56 rounded-full bg-white/10" />
+            <span className="pointer-events-none absolute right-10 bottom-2 h-24 w-24 rounded-full bg-white/10" />
 
-          {/* RIGHT: Create New Project + Quick Start Grid */}
-          <div className="md:col-span-5 flex flex-col gap-4">
-            <button
-              type="button"
-              data-action="create-new-project"
-              onClick={() => openCreate('photo')}
-              className="group relative overflow-hidden rounded-[2rem] p-6 text-white flex items-center justify-between gap-4 transition-all hover:scale-[1.01] active:scale-[0.985] horizon-glass-cta text-left"
-            >
-              <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/15 blur-sm transition-transform duration-500 group-hover:scale-110" />
-              <div className="relative z-10 space-y-1 min-w-0">
-                <span className="block text-xl font-extrabold tracking-tight">
-                  Create New Project
-                </span>
-                <span className="block text-xs font-medium text-white/85">
-                  Photo, seamless carousel, or video timeline
-                </span>
-                <div className="flex items-center gap-1.5 pt-1">
-                  <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
-                    Photo
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
-                    Carousel
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
-                    Video
-                  </span>
-                </div>
-              </div>
-              <span className="relative z-10 w-12 h-12 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:rotate-90 shrink-0">
-                <Plus className="w-6 h-6 stroke-[2.5]" />
+            <span className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:rotate-90">
+              <Plus className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.5]" />
+            </span>
+
+            <div className="relative z-10 space-y-1">
+              <span className="block text-xl sm:text-2xl font-extrabold tracking-tight">
+                Create New Project
               </span>
-            </button>
+              <span className="block text-xs sm:text-sm font-medium text-white/85">
+                Start from an idea, edit photos or videos, or schedule a post
+              </span>
+            </div>
 
-            <div className="rounded-[2rem] p-5 flex flex-col justify-center horizon-glass">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3.5">
-                Quick Start
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                {quickActions.map(({ id, label, sublabel, icon: Icon, onClick }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    data-quick-action={id}
-                    onClick={onClick}
-                    className="group flex items-center gap-3 p-3 rounded-2xl horizon-glass-btn transition-all active:scale-95 text-left"
-                  >
-                    <span className="w-10 h-10 rounded-full flex items-center justify-center border transition-all group-hover:scale-105 shrink-0 bg-white dark:bg-slate-900 border-slate-200/70 dark:border-slate-700 text-[#0492c2] dark:text-[#38bdf8] group-hover:bg-[#0492c2]/10">
-                      <Icon className="w-4 h-4" strokeWidth={2} />
+            <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 mt-1">
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                Idea
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                Photo
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                Video
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                Schedule
+              </span>
+            </div>
+          </button>
+
+          {/* Quick Action Buttons */}
+          <div className="lg:col-span-5 rounded-[2rem] p-5 sm:p-6 flex flex-col justify-center horizon-glass">
+            <p className="hidden lg:block text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
+              Quick Start
+            </p>
+            <div className="grid grid-cols-4 lg:grid-cols-2 gap-3 sm:gap-4">
+              {quickActions.map(({ id, label, sublabel, icon: Icon, onClick }) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-quick-action={id}
+                  onClick={onClick}
+                  className="group flex flex-col lg:flex-row items-center lg:gap-3.5 gap-2 lg:p-3 lg:rounded-2xl transition-all active:scale-95 text-center lg:text-left lg:bg-white/60 lg:dark:bg-white/[0.06] lg:border lg:border-white/80 lg:dark:border-white/10 lg:hover:border-[#0492c2]/45 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] lg:dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                >
+                  <span className="w-14 h-14 lg:w-12 lg:h-12 rounded-full flex items-center justify-center transition-all group-hover:scale-105 shrink-0 horizon-glass-btn lg:bg-white lg:dark:bg-slate-900 text-[#0492c2] dark:text-[#38bdf8]">
+                    <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-xs sm:text-sm font-bold leading-tight truncate">
+                      {label}
                     </span>
-                    <div className="min-w-0">
-                      <span className="block text-sm font-bold leading-tight truncate">
-                        {label}
-                      </span>
-                      <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {sublabel}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
+                    <span className="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {sublabel}
+                    </span>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </section>
@@ -650,7 +389,7 @@ export const HomePage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => openCreate('photo')}
+              onClick={() => openCreate('chooser')}
               className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3 text-left"
             >
               <span className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
@@ -798,7 +537,7 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openCreate('photo', 0)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0492c2]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white horizon-glass-cta"
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
                   New Photo
@@ -806,9 +545,9 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openCreate('video')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold horizon-glass-btn"
                 >
-                  <Film className="w-3.5 h-3.5" />
+                  <Film className="w-3.5 h-3.5 text-[#0492c2]" />
                   New Video
                 </button>
               </div>

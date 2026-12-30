@@ -988,11 +988,15 @@ assert(
 const newProjectModalSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Modals/NewProjectModal.tsx'), 'utf8');
 const appShellNavSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Navigation/AppShellNav.tsx'), 'utf8');
 assert(
-  newProjectModalSrc.includes('data-create-tab="photo"') &&
-    newProjectModalSrc.includes('data-create-tab="video"') &&
+  newProjectModalSrc.includes('data-create-option="ideas"') &&
+    newProjectModalSrc.includes('data-create-option="photos"') &&
+    newProjectModalSrc.includes('data-create-option="videos"') &&
+    newProjectModalSrc.includes('data-create-option="schedule"') &&
+    newProjectModalSrc.includes('data-input="slide-count"') &&
+    newProjectModalSrc.includes('data-video-preset=') &&
     appShellNavSrc.includes('data-mobile-bottom-nav') &&
     appShellNavSrc.includes('data-desktop-nav='),
-  'Unified AppShellNav (mobile bottom bar + desktop top bar) and dual Photo/Video NewProjectModal render cleanly'
+  'Unified AppShellNav (mobile bottom bar + desktop top bar) and 4-option NewProjectModal (with photo/video setup) render cleanly'
 );
 
 const socialPreviewSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Modals/SocialPreviewModal.tsx'), 'utf8');
@@ -1199,7 +1203,7 @@ assert(
   'Complete creator workflow (niche idea deck, 5 hook formulas, balanced monthly calendar, .ics export, X limit check, streak, and routes) passes'
 );
 
-// 19. Mobile Idea->Script Hero Composer & Floating Pill Nav (desktop Home preserved)
+// 19. Idea->Script Composer (on Ideas page) + Classic Create New Project Home + 4-Option Chooser Modal
 const nourishedVideo = nourishRoughIdea('3 golden hour lens tips for cozy coffee walk reel', {
   format: 'video',
   platform: 'instagram',
@@ -1212,6 +1216,8 @@ const nourishedCarousel = nourishRoughIdea('how to plan a week of carousels fast
 });
 const homePageSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/HomePage.tsx'), 'utf8');
 const composerSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Workflow/IdeaScriptComposer.tsx'), 'utf8');
+const chooserModalSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Modals/NewProjectModal.tsx'), 'utf8');
+const ideasSrcForComposer = fs.readFileSync(path.join(process.cwd(), 'src/pages/IdeasPage.tsx'), 'utf8');
 assert(
   nourishedVideo.hookOptions.length === 3 &&
     nourishedVideo.scriptBeats.length >= 4 &&
@@ -1220,11 +1226,15 @@ assert(
     nourishedCarousel.scriptBeats.length === 3 &&
     composerSrc.includes('SpeechRecognition') &&
     composerSrc.includes('speechSynthesis') &&
+    ideasSrcForComposer.includes('IdeaScriptComposer') &&
     appShellNavSrc.includes('data-mobile-create-fab') &&
-    homePageSrc.includes('data-mobile-home') &&
-    homePageSrc.includes('IdeaScriptComposer') &&
-    homePageSrc.includes('hidden md:block'),
-  'Mobile Idea-to-Script composer, voice dictation, audio read-aloud, floating pill nav, and preserved desktop Home pass'
+    homePageSrc.includes('data-action="create-new-project"') &&
+    !homePageSrc.includes('<IdeaScriptComposer') &&
+    chooserModalSrc.includes('Start from idea creation') &&
+    chooserModalSrc.includes('Edit photos') &&
+    chooserModalSrc.includes('Edit videos') &&
+    chooserModalSrc.includes('Schedule your post'),
+  'Classic Create New Project Home, 4-option Create modal chooser, floating pill nav, and Ideas page composer pass'
 );
 
 // 20. Apple-Style Liquid Glass System & Light/Dark Adaptive Mobile Navbar

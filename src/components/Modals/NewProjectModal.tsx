@@ -7,13 +7,16 @@ import {
   ImagePlus,
   Monitor,
   ArrowRight,
+  ArrowLeft,
   HardDrive,
+  Sparkles,
+  Calendar,
 } from 'lucide-react';
 import { AspectRatioType, ASPECT_RATIOS } from '../../types/scrl';
 import { readImageFileAsset, setPendingDirectPhoto } from '../../platform/media';
 import { trackEvent } from '../../utils/analytics';
 
-export type CreateProjectTab = 'photo' | 'video';
+export type CreateProjectTab = 'chooser' | 'photo' | 'video';
 
 interface NewProjectModalProps {
   initialTab?: CreateProjectTab;
@@ -47,7 +50,7 @@ const MODAL_BG_SWATCHES = [
  * Unified Create New Project chooser giving Photo/Carousel and Video equal prominence.
  */
 export const NewProjectModal: React.FC<NewProjectModalProps> = ({
-  initialTab = 'photo',
+  initialTab = 'chooser',
   selectedRatio,
   setSelectedRatio,
   slideCount,
@@ -57,7 +60,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   onClose,
 }) => {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<CreateProjectTab>(initialTab);
+  const [step, setStep] = useState<CreateProjectTab>(initialTab);
   const [videoRatio, setVideoRatio] = useState<AspectRatioType>('9:16');
   const [isLoadingDirectPhoto, setIsLoadingDirectPhoto] = useState(false);
   const directPhotoInputRef = useRef<HTMLInputElement>(null);
@@ -120,44 +123,111 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
           <X className="w-5 h-5" />
         </button>
 
-        <div className="mb-4">
-          <h2 className="text-xl font-extrabold tracking-tight">Create New Project</h2>
+        <div className="mb-5 pr-8">
+          {step !== 'chooser' && (
+            <button
+              type="button"
+              data-action="create-modal-back"
+              onClick={() => setStep('chooser')}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline mb-2"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              All Options
+            </button>
+          )}
+          <h2 className="text-xl font-extrabold tracking-tight">
+            {step === 'chooser'
+              ? 'Create New Project'
+              : step === 'photo'
+                ? 'Photo & Carousel Setup'
+                : 'Video Project Setup'}
+          </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Choose Photo / Carousel or Video—both stay stored locally on your device.
+            {step === 'chooser'
+              ? 'Pick where you want to start—everything saves locally on your device.'
+              : step === 'photo'
+                ? 'Choose a gallery photo, aspect ratio, slides, and background.'
+                : 'Pick your video aspect ratio and jump into the timeline studio.'}
           </p>
         </div>
 
-        {/* Equal Photo / Carousel vs Video Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border mb-5 bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700">
-          <button
-            type="button"
-            data-create-tab="photo"
-            onClick={() => setTab('photo')}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-              tab === 'photo'
-                ? 'bg-white dark:bg-slate-900 text-[#0492c2] dark:text-[#38bdf8] shadow-sm'
-                : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            <ImageIcon className="w-4 h-4" />
-            Photo &amp; Carousel
-          </button>
-          <button
-            type="button"
-            data-create-tab="video"
-            onClick={() => setTab('video')}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-              tab === 'video'
-                ? 'bg-white dark:bg-slate-900 text-[#0492c2] dark:text-[#38bdf8] shadow-sm'
-                : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            <Film className="w-4 h-4" />
-            Video Project
-          </button>
-        </div>
+        {step === 'chooser' ? (
+          <div data-create-chooser className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-create-option="ideas"
+              onClick={() => {
+                onClose();
+                navigate('/ideas');
+              }}
+              className="group p-4 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/55 text-left transition-all active:scale-[0.98] flex flex-col gap-3"
+            >
+              <span className="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Sparkles className="w-5 h-5" />
+              </span>
+              <div className="space-y-0.5">
+                <p className="text-sm font-extrabold leading-snug">Start from idea creation</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Hooks, niche prompts &amp; script drafts
+                </p>
+              </div>
+            </button>
 
-        {tab === 'photo' ? (
+            <button
+              type="button"
+              data-create-option="photos"
+              onClick={() => setStep('photo')}
+              className="group p-4 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/55 text-left transition-all active:scale-[0.98] flex flex-col gap-3"
+            >
+              <span className="w-10 h-10 rounded-xl bg-[#0492c2]/15 text-[#0492c2] dark:text-[#38bdf8] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <ImageIcon className="w-5 h-5" />
+              </span>
+              <div className="space-y-0.5">
+                <p className="text-sm font-extrabold leading-snug">Edit photos</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Single photo or multi-slide carousel
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-create-option="videos"
+              onClick={() => setStep('video')}
+              className="group p-4 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/55 text-left transition-all active:scale-[0.98] flex flex-col gap-3"
+            >
+              <span className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Film className="w-5 h-5" />
+              </span>
+              <div className="space-y-0.5">
+                <p className="text-sm font-extrabold leading-snug">Edit videos</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Reels, Shorts, LUT grading &amp; MP4
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-create-option="schedule"
+              onClick={() => {
+                onClose();
+                navigate('/calendar');
+              }}
+              className="group p-4 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/55 text-left transition-all active:scale-[0.98] flex flex-col gap-3"
+            >
+              <span className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Calendar className="w-5 h-5" />
+              </span>
+              <div className="space-y-0.5">
+                <p className="text-sm font-extrabold leading-snug">Schedule your post</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Monthly calendar, .ics &amp; publish queue
+                </p>
+              </div>
+            </button>
+          </div>
+        ) : step === 'photo' ? (
           <div className="space-y-5">
             {/* Direct Gallery Photo Mode (0 Slides) */}
             <div>
