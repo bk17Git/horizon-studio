@@ -1,22 +1,24 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
-import { TemplatesPage } from './pages/TemplatesPage';
-import { ProjectsPage } from './pages/ProjectsPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { IdeasPage } from './pages/IdeasPage';
-import { ScriptsPage } from './pages/ScriptsPage';
-import { CalendarPage } from './pages/CalendarPage';
-import { AuthCallbackPage } from './pages/AuthCallbackPage';
-import { OnboardingPage } from './pages/OnboardingPage';
-import { LoginPage } from './pages/LoginPage';
-import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { TermsOfServicePage } from './pages/TermsOfServicePage';
 import { AuthModal } from './components/Auth/AuthModal';
 import { AuthGate } from './components/Auth/AuthGate';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from './utils/validation';
 import { initAnalytics, trackPageView } from './utils/analytics';
 import { HorizonLogo } from './components/Branding/HorizonLogo';
+
+// Route-level code splitting keeps the initial Home bundle lean and fast to parse
+const TemplatesPageLazy = lazy(() => import('./pages/TemplatesPage').then(m => ({ default: m.TemplatesPage })));
+const ProjectsPageLazy = lazy(() => import('./pages/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
+const ProfilePageLazy = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const IdeasPageLazy = lazy(() => import('./pages/IdeasPage').then(m => ({ default: m.IdeasPage })));
+const ScriptsPageLazy = lazy(() => import('./pages/ScriptsPage').then(m => ({ default: m.ScriptsPage })));
+const CalendarPageLazy = lazy(() => import('./pages/CalendarPage').then(m => ({ default: m.CalendarPage })));
+const AuthCallbackPageLazy = lazy(() => import('./pages/AuthCallbackPage').then(m => ({ default: m.AuthCallbackPage })));
+const OnboardingPageLazy = lazy(() => import('./pages/OnboardingPage').then(m => ({ default: m.OnboardingPage })));
+const LoginPageLazy = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
+const PrivacyPolicyPageLazy = lazy(() => import('./pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
+const TermsOfServicePageLazy = lazy(() => import('./pages/TermsOfServicePage').then(m => ({ default: m.TermsOfServicePage })));
 
 function AnalyticsTracker() {
   const location = useLocation();
@@ -173,86 +175,88 @@ export default function App() {
   return (
     <>
       <AnalyticsTracker />
-      <Routes>
-        <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route
-          path="/"
-          element={
-            <AuthGate>
-              <HomePage />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/templates"
-          element={
-            <AuthGate>
-              <TemplatesPage />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/ideas"
-          element={
-            <AuthGate>
-              <IdeasPage />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/scripts"
-          element={
-            <AuthGate>
-              <ScriptsPage />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/calendar"
-          element={
-            <AuthGate>
-              <CalendarPage />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/projects"
-          element={
-            <AuthGate>
-              <ProjectsPage />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <AuthGate>
-              <ProfilePage />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/editor"
-          element={
-            <AuthGate>
-              <EditorRoute />
-            </AuthGate>
-          }
-        />
-        <Route
-          path="/video"
-          element={
-            <AuthGate>
-              <VideoRoute />
-            </AuthGate>
-          }
-        />
-        <Route path="/privacy" element={<PrivacyPolicyPage />} />
-        <Route path="/terms" element={<TermsOfServicePage />} />
-        <Route path="/auth/callback" element={<AuthCallbackPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<EditorLoadingScreen label="Loading Horizon Studio..." />}>
+        <Routes>
+          <Route path="/onboarding" element={<OnboardingPageLazy />} />
+          <Route path="/login" element={<LoginPageLazy />} />
+          <Route
+            path="/"
+            element={
+              <AuthGate>
+                <HomePage />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/templates"
+            element={
+              <AuthGate>
+                <TemplatesPageLazy />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/ideas"
+            element={
+              <AuthGate>
+                <IdeasPageLazy />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/scripts"
+            element={
+              <AuthGate>
+                <ScriptsPageLazy />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/calendar"
+            element={
+              <AuthGate>
+                <CalendarPageLazy />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/projects"
+            element={
+              <AuthGate>
+                <ProjectsPageLazy />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <AuthGate>
+                <ProfilePageLazy />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/editor"
+            element={
+              <AuthGate>
+                <EditorRoute />
+              </AuthGate>
+            }
+          />
+          <Route
+            path="/video"
+            element={
+              <AuthGate>
+                <VideoRoute />
+              </AuthGate>
+            }
+          />
+          <Route path="/privacy" element={<PrivacyPolicyPageLazy />} />
+          <Route path="/terms" element={<TermsOfServicePageLazy />} />
+          <Route path="/auth/callback" element={<AuthCallbackPageLazy />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
       <AuthModal />
     </>
   );

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'horizon-cache-v4';
+const CACHE_NAME = 'horizon-cache-v5';
 const NETWORK_TIMEOUT_MS = 3500;
 const STATIC_ASSETS = [
   '/',
@@ -60,7 +60,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with fast Low Power Mode timeout and cache fallback
+  // Cache-First for immutable/static assets (JS/CSS chunks, fonts, LUTs, grids, shaders, icons)
+  // — instant 0ms repeat loads instead of waiting on the network for every file.
+  const isStaticAsset =
+    url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/');
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetchWithTimeout(event.request, NETWORK_TIMEOUT_MS).then((response) => {
+          if (response.status === 200 && response.type === 'basic') {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // Network-first with fast Low Power Mode timeout for HTML navigations so deploys arrive fresh
   event.respondWith(
     fetchWithTimeout(event.request, NETWORK_TIMEOUT_MS)
       .then((response) => {
