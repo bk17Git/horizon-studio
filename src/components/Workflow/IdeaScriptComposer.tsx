@@ -18,6 +18,7 @@ import {
   Clock,
   X,
   FileText,
+  Shuffle,
 } from 'lucide-react';
 import {
   ContentFormat,
@@ -36,10 +37,11 @@ import {
 import { getTodayLocalIso, saveContentPlan } from '../../utils/workflowStorage';
 import { createScriptBlock, DEFAULT_SCRIPT_WPM } from '../../data/scriptTemplates';
 import { requestAiText } from '../../platform/aiClient';
-import { createBlankContentItem } from '../../data/creatorIdeas';
+import { createBlankContentItem, generateIdeaDeck } from '../../data/creatorIdeas';
 
 interface IdeaScriptComposerProps {
   defaultNiche?: CreatorNiche;
+  followedNiches?: CreatorNiche[];
   defaultPlatform?: SocialPlatformId;
   /** Compact mobile hero presentation vs full Ideas page presentation */
   variant?: 'mobile-hero' | 'studio';
@@ -66,6 +68,7 @@ const TONE_OPTIONS: { id: ScriptTone; label: string }[] = [
 
 export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
   defaultNiche = 'creator-growth',
+  followedNiches,
   defaultPlatform = 'instagram',
   variant = 'mobile-hero',
   onSaved,
@@ -84,6 +87,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiProviderLabel, setAiProviderLabel] = useState<string | null>(null);
   const [aiNote, setAiNote] = useState<string | null>(null);
+  const [randomSeed, setRandomSeed] = useState(() => Math.floor(Math.random() * 100));
   const [copiedScript, setCopiedScript] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [inputHint, setInputHint] = useState<string | null>(null);
@@ -199,6 +203,26 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
     setAiNote(
       typeof res.remaining === 'number' ? `${res.remaining} free AI runs left in this session window.` : null
     );
+  };
+
+  const handleGenerateRandomIdea = () => {
+    const poolNiches = followedNiches && followedNiches.length > 0 ? followedNiches : [niche];
+    const nextSeed = randomSeed + 1;
+    setRandomSeed(nextSeed);
+
+    const picks = generateIdeaDeck(poolNiches, {
+      count: 1,
+      seed: nextSeed,
+      formatFilter: formatForMode,
+      platform,
+    });
+    const picked = picks[0];
+    const ideaText = picked ? `${picked.title}: ${picked.hook}` : STARTER_PROMPTS[nextSeed % STARTER_PROMPTS.length].text;
+    setPrompt(picked ? picked.title : ideaText);
+    if (picked) setNiche(picked.niche);
+    runNourish(tone, picked ? picked.title : ideaText, formatForMode);
+    setAiProviderLabel('Random Idea Generator');
+    setAiNote(picked ? `Rolled a fresh ${NICHE_CATALOG.find((n) => n.id === picked.niche)?.label || 'creator'} idea — tap again for another!` : null);
   };
 
   const handleToggleMic = () => {
@@ -569,10 +593,11 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
         <button
           type="button"
           data-action="composer-build-script"
-          onClick={() => runNourish()}
+          onClick={handleGenerateRandomIdea}
           className="w-full h-12 rounded-full font-bold text-xs sm:text-sm text-slate-700 dark:text-slate-100 flex items-center justify-center gap-2 transition-all active:scale-[0.985] horizon-glass-btn"
         >
-          <span>{mode === 'video' ? 'Instant On-Device Draft' : 'Instant Slide Outline'}</span>
+          <Shuffle className="w-4 h-4 text-[#0492c2]" />
+          <span>Generate Random Ideas</span>
         </button>
       </div>
 

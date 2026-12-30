@@ -2,10 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Sparkles,
-  RefreshCw,
   Plus,
-  Bookmark,
-  CalendarPlus,
   Image as ImageIcon,
   Layers,
   Film,
@@ -17,11 +14,9 @@ import {
 } from 'lucide-react';
 import {
   ContentFormat,
-  ContentPillar,
   ContentPlanItem,
   CreatorBrandProfile,
   CreatorNiche,
-  PILLAR_META,
   PLATFORM_META,
   SocialPlatformId,
   WORKFLOW_STAGES,
@@ -30,12 +25,10 @@ import {
 import {
   NICHE_CATALOG,
   createBlankContentItem,
-  generateIdeaDeck,
   generateMonthPlanTemplate,
 } from '../data/creatorIdeas';
 import {
   deleteContentPlan,
-  getTodayLocalIso,
   loadContentPlans,
   loadCreatorProfile,
   saveContentPlan,
@@ -62,9 +55,6 @@ export const IdeasPage: React.FC = () => {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<CreatorBrandProfile>(() => loadCreatorProfile());
   const [savedItems, setSavedItems] = useState<ContentPlanItem[]>([]);
-  const [deckSeed, setDeckSeed] = useState(0);
-  const [pillarFilter, setPillarFilter] = useState<ContentPillar | 'all'>('all');
-  const [formatFilter, setFormatFilter] = useState<ContentFormat | 'all'>('all');
   const [bankStage, setBankStage] = useState<'all' | WorkflowStage>('all');
   const [search, setSearch] = useState('');
   const [activeDrawerItem, setActiveDrawerItem] = useState<{ item: ContentPlanItem; isNew: boolean } | null>(null);
@@ -99,29 +89,10 @@ export const IdeasPage: React.FC = () => {
     });
   };
 
-  const ideaDeck = useMemo(
-    () =>
-      generateIdeaDeck(profile.followedNiches, {
-        count: 6,
-        seed: deckSeed,
-        pillarFilter,
-        formatFilter,
-        platform: profile.defaultPlatform,
-      }),
-    [profile.followedNiches, profile.defaultPlatform, deckSeed, pillarFilter, formatFilter]
-  );
-
-  const savedTitlesSet = useMemo(
-    () => new Set(savedItems.map((i) => i.title.trim().toLowerCase())),
-    [savedItems]
-  );
-
   const filteredBank = useMemo(() => {
     const q = search.trim().toLowerCase();
     return savedItems.filter((item) => {
       if (bankStage !== 'all' && item.stage !== bankStage) return false;
-      if (pillarFilter !== 'all' && item.pillar !== pillarFilter) return false;
-      if (formatFilter !== 'all' && item.format !== formatFilter) return false;
       if (
         q &&
         !item.title.toLowerCase().includes(q) &&
@@ -132,7 +103,7 @@ export const IdeasPage: React.FC = () => {
       }
       return true;
     });
-  }, [savedItems, bankStage, pillarFilter, formatFilter, search]);
+  }, [savedItems, bankStage, search]);
 
   const handleSaveItem = async (item: ContentPlanItem) => {
     const saved = await saveContentPlan(item);
@@ -144,18 +115,6 @@ export const IdeasPage: React.FC = () => {
     await deleteContentPlan(id);
     setSavedItems((prev) => prev.filter((x) => x.id !== id));
     flash('Removed from plan');
-  };
-
-  const handleQuickSaveFromDeck = async (idea: ContentPlanItem, scheduleToday = false) => {
-    const payload: ContentPlanItem = {
-      ...idea,
-      id: `idea-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-      scheduledDate: scheduleToday ? getTodayLocalIso() : null,
-      scheduledTime: scheduleToday ? PLATFORM_META[idea.platform].recommendedTime : null,
-      stage: scheduleToday ? 'scheduled' : 'idea',
-    };
-    await handleSaveItem(payload);
-    if (scheduleToday) flash('Scheduled on Calendar for today!');
   };
 
   const handleAutoFillMonth = async () => {
@@ -252,6 +211,7 @@ export const IdeasPage: React.FC = () => {
           <IdeaScriptComposer
             variant="studio"
             defaultNiche={profile.followedNiches[0] || 'creator-growth'}
+            followedNiches={profile.followedNiches}
             defaultPlatform={profile.defaultPlatform}
             onSaved={(saved) => {
               setSavedItems((prev) => [saved, ...prev.filter((x) => x.id !== saved.id)]);
@@ -307,129 +267,8 @@ export const IdeasPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Pillar & Format Filters */}
-        <section className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-            {(['all', 'educate', 'entertain', 'prove', 'convert'] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPillarFilter(p)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border shrink-0 transition-colors ${
-                  pillarFilter === p
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
-                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
-                }`}
-              >
-                {p === 'all' ? 'All Pillars' : PILLAR_META[p].label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {(['all', 'photo', 'carousel', 'video'] as const).map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFormatFilter(f)}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border capitalize ${
-                  formatFilter === f
-                    ? 'bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] border-[#0492c2]/30'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-500'
-                }`}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Smart Idea Generator Deck */}
-        <section className="space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-extrabold tracking-tight">Fresh Idea Deck</h2>
-            <button
-              type="button"
-              data-action="ideas-shuffle"
-              onClick={() => setDeckSeed((s) => s + 3)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full horizon-glass-btn text-xs font-bold"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-[#0492c2]" />
-              Shuffle Ideas
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {ideaDeck.map((idea) => {
-              const FormatIcon = formatIcon(idea.format);
-              const alreadySaved = savedTitlesSet.has(idea.title.trim().toLowerCase());
-              const nicheLabel = NICHE_CATALOG.find((n) => n.id === idea.niche)?.label || idea.niche;
-              return (
-                <article
-                  key={idea.id}
-                  data-idea-card
-                  className="rounded-3xl horizon-glass p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[#0492c2]/50 transition-colors"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${PILLAR_META[idea.pillar].badgeClass}`}
-                      >
-                        {PILLAR_META[idea.pillar].label}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400">
-                        <FormatIcon className="w-3 h-3 text-[#0492c2]" />
-                        <span className="capitalize">{idea.format}</span>
-                      </span>
-                    </div>
-
-                    <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                        {nicheLabel}
-                      </p>
-                      <h3 className="text-sm font-extrabold leading-snug mt-0.5">{idea.title}</h3>
-                    </div>
-
-                    <p className="text-xs text-slate-600 dark:text-slate-300 horizon-glass-inset rounded-xl p-2.5 italic leading-relaxed">
-                      &ldquo;{idea.hook}&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <button
-                      type="button"
-                      disabled={alreadySaved}
-                      onClick={() => void handleQuickSaveFromDeck(idea, false)}
-                      className="flex-1 py-2 px-2.5 rounded-xl horizon-glass-cta text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"
-                    >
-                      {alreadySaved ? <Check className="w-3 h-3 relative z-10" /> : <Bookmark className="w-3 h-3 relative z-10" />}
-                      <span className="relative z-10">{alreadySaved ? 'Saved' : 'Save Idea'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleQuickSaveFromDeck(idea, true)}
-                      title="Schedule on Calendar for today"
-                      className="py-2 px-2.5 rounded-xl horizon-glass-btn text-[11px] font-bold inline-flex items-center gap-1"
-                    >
-                      <CalendarPlus className="w-3.5 h-3.5 text-[#0492c2]" />
-                      Schedule
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveDrawerItem({ item: idea, isNew: true })}
-                      className="py-2 px-2.5 rounded-xl horizon-glass-btn text-[11px] font-bold"
-                    >
-                      Open
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
         {/* Saved Idea Bank & Pipeline */}
-        <section className="space-y-4 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+        <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h2 className="text-lg font-extrabold tracking-tight">Saved Idea Bank</h2>
@@ -453,10 +292,10 @@ export const IdeasPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setBankStage('all')}
-              className={`px-3 py-1 rounded-full text-[11px] font-bold border shrink-0 ${
+              className={`px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${
                 bankStage === 'all'
-                  ? 'bg-[#0492c2] text-white border-[#0492c2]'
-                  : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                  ? 'horizon-glass-cta text-white'
+                  : 'horizon-glass-btn text-slate-600 dark:text-slate-300'
               }`}
             >
               All ({savedItems.length})
@@ -468,10 +307,10 @@ export const IdeasPage: React.FC = () => {
                   key={st.id}
                   type="button"
                   onClick={() => setBankStage(st.id)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border shrink-0 ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${
                     bankStage === st.id
-                      ? 'bg-[#0492c2] text-white border-[#0492c2]'
-                      : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                      ? 'horizon-glass-cta text-white'
+                      : 'horizon-glass-btn text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {st.shortLabel} ({cnt})
@@ -484,7 +323,7 @@ export const IdeasPage: React.FC = () => {
             <div className="rounded-3xl horizon-glass border border-dashed border-[#0492c2]/30 p-8 text-center space-y-2">
               <p className="text-sm font-bold">No saved ideas match yet</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Save any card from the Fresh Idea Deck above, write your own, or Auto-Fill your month.
+                Use <strong>Write with Free AI</strong> or <strong>Generate Random Ideas</strong> above, click <strong>+ New Idea</strong>, or Auto-Fill your month.
               </p>
             </div>
           ) : (
