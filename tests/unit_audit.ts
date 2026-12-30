@@ -1310,6 +1310,34 @@ assert(
   'Notion-style Script Studio (templates, slash commands, spoken-only WPM pacing, 2-col A/B, teleprompter mirror, Markdown roundtrip, wikilinks, Kanban) passes'
 );
 
+// 22. Stateless Free Text AI Proxy (Cloudflare Workers AI + Groq ZDR Fallback, CSP, Privacy Policy)
+const workerSrc = fs.readFileSync(path.join(process.cwd(), 'workers/horizon-ai-proxy/src/index.ts'), 'utf8');
+const workerConfigSrc = fs.readFileSync(path.join(process.cwd(), 'workers/horizon-ai-proxy/wrangler.jsonc'), 'utf8');
+const aiClientSrc = fs.readFileSync(path.join(process.cwd(), 'src/platform/aiClient.ts'), 'utf8');
+const privacySrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/PrivacyPolicyPage.tsx'), 'utf8');
+const headersCspSrc = fs.readFileSync(path.join(process.cwd(), 'public/_headers'), 'utf8');
+assert(
+  workerSrc.includes('verifySupabaseJwt') &&
+    workerSrc.includes('readBodyBounded') &&
+    workerSrc.includes('runCloudflareAi') &&
+    workerSrc.includes('runGroqFallback') &&
+    workerSrc.includes('env.GROQ_API_KEY') &&
+    !workerSrc.includes('gsk_') &&
+    !workerConfigSrc.includes('gsk_') &&
+    workerConfigSrc.includes('"observability"') &&
+    workerConfigSrc.includes('"traces"') &&
+    workerConfigSrc.includes('"binding": "AI"') &&
+    !aiClientSrc.includes('GROQ_API_KEY') &&
+    !aiClientSrc.includes('gsk_') &&
+    aiClientSrc.includes('horizon-ai-proxy.bastav-bk17.workers.dev') &&
+    headersCspSrc.includes('https://horizon-ai-proxy.bastav-bk17.workers.dev') &&
+    privacySrc.includes('Cloudflare Workers AI') &&
+    privacySrc.includes('Groq') &&
+    composerSrc.includes('composer-build-script-ai') &&
+    scriptsPageSrc.includes('script-ai-polish'),
+  'Stateless free AI text proxy (Workers AI primary + Groq ZDR fallback, Supabase JWT guard, bounded body, strict CSP, zero exposed keys, Privacy disclosure) passes'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

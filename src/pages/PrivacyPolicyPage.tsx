@@ -7,7 +7,7 @@ export const PrivacyPolicyPage: React.FC = () => {
       activePage="privacy"
       title="Privacy Policy"
       effectiveDate="26 December 2026"
-      lastUpdated="28 December 2026"
+      lastUpdated="31 December 2026"
     >
       <section>
         <p>
@@ -56,6 +56,11 @@ export const PrivacyPolicyPage: React.FC = () => {
           To help users signed in on multiple devices (such as a laptop and a phone), Horizon Studio stores only lightweight project metadata linked to your account: project title, format/type (photo, carousel, or video), aspect ratio, slide count, active/deleted status, timestamps, and a random device identifier with a browser-derived or user-chosen device label. This metadata is shown inside your Profile so you can see total projects created and which device stores each project.
         </p>
 
+        <h3>Optional text-only AI assistance</h3>
+        <p>
+          When you explicitly click an AI writing action (such as <strong>Write with Free AI</strong> or <strong>AI Polish</strong>), only the short text prompt you submit (along with format, platform, niche, and tone) is sent statelessly over HTTPS through Horizon Studio&rsquo;s Cloudflare Worker proxy to <strong>Cloudflare Workers AI</strong> (primary; zero data retention by default and no model training on customer content) or <strong>Groq</strong> (fallback; Global Zero Data Retention enabled). Your photos, videos, audio files, thumbnails, and stored local projects are <strong>never</strong> uploaded or sent to AI providers.
+        </p>
+
         <h3>Communications</h3>
         <p>
           If you contact us for support or feedback, we may collect your name, email address, message contents, and any attachments or diagnostic information you choose to send.
@@ -102,6 +107,7 @@ export const PrivacyPolicyPage: React.FC = () => {
           <li>Authentication, account profile storage, and backend infrastructure, including Supabase (used for accounts only—not for storing your photos, videos, or media files);</li>
           <li>Google Sign-In, provided by Google;</li>
           <li>Bot protection, including Cloudflare Turnstile;</li>
+          <li>Optional stateless text-only AI assistance routed via a Cloudflare Worker proxy to Cloudflare Workers AI (primary, zero data retention, no training) and Groq (fallback, Global Zero Data Retention enabled) only when you explicitly request AI generation or polishing;</li>
           <li>Transactional email delivery for sign-in codes, including Resend;</li>
           <li>Website hosting and content delivery, including Netlify;</li>
           <li>Production usage analytics, including Google Analytics 4 (provided by Google, with IP anonymization enabled);</li>

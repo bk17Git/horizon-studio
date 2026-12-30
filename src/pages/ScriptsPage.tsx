@@ -47,6 +47,7 @@ import {
   SCRIPT_TEMPLATES,
   ScriptTemplateDef,
   computeScriptMetrics,
+  createScriptBlock,
   ensureScriptBlocks,
   exportScriptToMarkdown,
   extractWikilinkTitles,
@@ -54,6 +55,7 @@ import {
   importMarkdownToScriptBlocks,
   syncBlocksToPlanFields,
 } from '../data/scriptTemplates';
+import { requestAiText } from '../platform/aiClient';
 import {
   deleteContentPlan,
   downloadTextFile,
@@ -117,6 +119,7 @@ export const ScriptsPage: React.FC = () => {
   const [showTeleprompter, setShowTeleprompter] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+  const [aiPolishing, setAiPolishing] = useState(false);
   const [importText, setImportText] = useState('');
   const [copiedSpoken, setCopiedSpoken] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -301,6 +304,78 @@ export const ScriptsPage: React.FC = () => {
     };
     scheduleAutoSave({ ...draft, scriptSnapshots: [nextSnap, ...existing].slice(0, 10) }, blocks);
     flash(`Saved snapshot ${nextSnap.label}`);
+  };
+
+  const handleAiPolishScript = async () => {
+    if (!draft) return;
+    const spokenDump = blocks
+      .filter((b) => (b.type === 'spoken' || (b.type === 'callout' && b.tone === 'hook')) && b.text.trim())
+      .map((b) => b.text.trim())
+      .join('\n');
+    if (!spokenDump && !draft.title.trim()) {
+      flash('Write a rough line or title first');
+      return;
+    }
+
+    setAiPolishing(true);
+    const res = await requestAiText({
+      task: 'polish_script',
+      prompt: `Polish and tighten this creator script titled "${draft.title || 'Untitled'}" with punchy spoken flow and strong visual cues.`,
+      format: draft.format,
+      platform: draft.platform,
+      tone: 'punchy',
+      niche: draft.niche,
+      currentScript: spokenDump,
+    });
+    setAiPolishing(false);
+
+    if (!res.ok) {
+      flash(res.message);
+      return;
+    }
+
+    // Automatically snapshot the user's original blocks before replacing (1-tap undo!)
+    const existingSnaps = Array.isArray(draft.scriptSnapshots) ? draft.scriptSnapshots : [];
+    const backupSnap: ScriptSnapshot = {
+      id: `snap-pre-ai-${Date.now().toString(36)}`,
+      label: `Before AI · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+      createdAt: Date.now(),
+      blocks: blocks.map((b) => ({ ...b })),
+    };
+
+    const nextBlocks: ScriptBlock[] = [
+      createScriptBlock('heading', { text: 'Polished Opening Hook' }),
+      createScriptBlock('callout', {
+        tone: 'hook',
+        text: res.data.hooks[0]?.text || draft.hook,
+        broll: res.data.beats[0]?.visualCue || 'Strong mid-action opening shot.',
+      }),
+      createScriptBlock('toggle', {
+        open: false,
+        text: 'Alternate AI Hooks (A/B Test)',
+        details: res.data.hooks.map((h) => `• [${h.label}] ${h.text}`).join('\n'),
+      }),
+      createScriptBlock('heading', { text: 'Polished Script Beats' }),
+      ...res.data.beats.map((beat) =>
+        createScriptBlock('spoken', {
+          text: beat.spoken,
+          broll: `${beat.label} — ${beat.visualCue}`,
+        })
+      ),
+    ];
+
+    scheduleAutoSave(
+      {
+        ...draft,
+        caption: res.data.caption || draft.caption,
+        hashtags: res.data.hashtags.length > 0 ? res.data.hashtags : draft.hashtags,
+        scriptSnapshots: [backupSnap, ...existingSnaps].slice(0, 10),
+      },
+      nextBlocks
+    );
+    flash(
+      `Polished via ${res.provider === 'groq' ? 'Groq ZDR' : 'Cloudflare AI'} (old draft saved in Snapshots)`
+    );
   };
 
   const handleRestoreSnapshot = (snap: ScriptSnapshot) => {
@@ -541,6 +616,18 @@ export const ScriptsPage: React.FC = () => {
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>Teleprompter</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="script-ai-polish"
+                  disabled={aiPolishing}
+                  onClick={() => void handleAiPolishScript()}
+                  title="Polish script via free Cloudflare AI / Groq (auto-saves snapshot first)"
+                  className="px-3 py-1.5 rounded-full horizon-glass-btn text-xs font-bold inline-flex items-center gap-1 text-[#0492c2] dark:text-[#38bdf8] disabled:opacity-60"
+                >
+                  <Sparkles className={`w-3.5 h-3.5 ${aiPolishing ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">{aiPolishing ? 'Polishing…' : 'AI Polish'}</span>
                 </button>
 
                 <button

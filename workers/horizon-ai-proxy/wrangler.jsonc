@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "horizon-ai-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://zrlrfhtkpicognyuanqa.supabase.co",
+    "ALLOWED_ORIGINS": "https://horizon.lightwayco.space,http://localhost:5173,http://127.0.0.1:5173",
+    "DAILY_LIMIT_PER_USER": "8",
+    "COOLDOWN_SECONDS": "6"
+  }
+  // IMPORTANT:
+  // - Keep GROQ_API_KEY configured ONLY as an encrypted Worker Secret (already saved in Cloudflare Dashboard).
+  // - Add SUPABASE_PUBLISHABLE_KEY as a Plaintext Variable (or Secret) in Cloudflare Dashboard Settings -> Variables and Secrets.
+  // - Never add any API keys or secrets into this file or into frontend VITE_* vars.
+}

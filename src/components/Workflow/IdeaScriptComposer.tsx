@@ -35,6 +35,8 @@ import {
 } from '../../data/ideaNourisher';
 import { getTodayLocalIso, saveContentPlan } from '../../utils/workflowStorage';
 import { createScriptBlock, DEFAULT_SCRIPT_WPM } from '../../data/scriptTemplates';
+import { requestAiText } from '../../platform/aiClient';
+import { createBlankContentItem } from '../../data/creatorIdeas';
 
 interface IdeaScriptComposerProps {
   defaultNiche?: CreatorNiche;
@@ -79,6 +81,9 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [result, setResult] = useState<NourishedIdeaResult | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiProviderLabel, setAiProviderLabel] = useState<string | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
   const [copiedScript, setCopiedScript] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [inputHint, setInputHint] = useState<string | null>(null);
@@ -113,8 +118,87 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
     });
     setTone(nextTone);
     setResult(enriched);
+    setAiProviderLabel(null);
+    setAiNote(null);
     setSavedNotice(null);
     setShowStarters(false);
+  };
+
+  const runCloudAi = async (nextTone: ScriptTone = tone) => {
+    const source = prompt.trim();
+    if (!source) {
+      setInputHint('Type or speak even a tiny rough idea first (e.g. "morning coffee walk reel").');
+      textareaRef.current?.focus();
+      return;
+    }
+    setInputHint(null);
+    setAiLoading(true);
+    setAiNote(null);
+    setSavedNotice(null);
+    setShowStarters(false);
+
+    const res = await requestAiText({
+      task: 'nourish_idea',
+      prompt: source,
+      format: formatForMode,
+      platform,
+      niche,
+      tone: nextTone,
+    });
+    setAiLoading(false);
+
+    if (!res.ok) {
+      // Smooth $0 fallback to instant on-device Idea Nourisher
+      const localFallback = nourishRoughIdea(source, {
+        format: formatForMode,
+        platform,
+        niche,
+        tone: nextTone,
+      });
+      setTone(nextTone);
+      setResult(localFallback);
+      setAiProviderLabel('On-Device Fallback');
+      setAiNote(res.message);
+      return;
+    }
+
+    const spokenScriptText = res.data.beats.map((b) => b.spoken).join(' ');
+    const wordCount = spokenScriptText.split(/\s+/).filter(Boolean).length;
+    const estimatedSeconds = Math.max(8, Math.round(wordCount / 2.5));
+    const plan = createBlankContentItem({
+      title: res.data.title,
+      niche,
+      pillar: nextTone === 'educational' ? 'educate' : 'entertain',
+      format: formatForMode,
+      platform,
+      stage: 'scripting',
+      hook: res.data.hooks[0]?.text || source,
+      hookFormula: res.data.hooks[0]?.formula,
+      outline: res.data.beats.map((b) => `${b.label}: ${b.spoken}`),
+      caption: res.data.caption,
+      hashtags: res.data.hashtags,
+      cta: res.data.cta,
+      scheduledDate: null,
+      scheduledTime: PLATFORM_META[platform].recommendedTime,
+    });
+
+    setTone(nextTone);
+    setResult({
+      plan,
+      hookOptions: res.data.hooks,
+      scriptBeats: res.data.beats,
+      wordCount,
+      estimatedSeconds,
+      spokenScriptText,
+      tone: nextTone,
+      suggestedTip: `Reads in ~${estimatedSeconds}s (${wordCount} words).`,
+    });
+    setAiProviderLabel(
+      res.provider === 'groq' ? 'Groq Free · ZDR' : 'Cloudflare AI · ZDR'
+    );
+    setAiNote(
+      typeof res.remaining === 'number' ? `${res.remaining} free AI runs left in this session window.` : null
+    );
   };
 
   const handleToggleMic = () => {
@@ -463,16 +547,40 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
         </p>
       )}
 
-      {/* Liquid Glass Primary CTA Pill */}
-      <button
-        type="button"
-        data-action="composer-build-script"
-        onClick={() => runNourish()}
-        className="w-full h-12 rounded-full font-extrabold text-sm text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.985] horizon-glass-cta"
-      >
-        <Sparkles className="w-4 h-4 text-sky-100 relative z-10" />
-        <span className="relative z-10">{mode === 'video' ? 'Build Script & Video Plan' : 'Build Hooks & Slide Plan'}</span>
-      </button>
+      {/* Liquid Glass Primary CTA Pills: Free Cloud AI + Instant Local */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          data-action="composer-build-script-ai"
+          disabled={aiLoading}
+          onClick={() => void runCloudAi()}
+          className="w-full h-12 rounded-full font-extrabold text-sm text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.985] horizon-glass-cta disabled:opacity-65"
+        >
+          <Sparkles className={`w-4 h-4 text-sky-100 relative z-10 ${aiLoading ? 'animate-spin' : ''}`} />
+          <span className="relative z-10">
+            {aiLoading
+              ? 'Writing with Free AI…'
+              : mode === 'video'
+                ? 'Write with Free AI'
+                : 'Build Slides with AI'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-action="composer-build-script"
+          onClick={() => runNourish()}
+          className="w-full h-12 rounded-full font-bold text-xs sm:text-sm text-slate-700 dark:text-slate-100 flex items-center justify-center gap-2 transition-all active:scale-[0.985] horizon-glass-btn"
+        >
+          <span>{mode === 'video' ? 'Instant On-Device Draft' : 'Instant Slide Outline'}</span>
+        </button>
+      </div>
+
+      {aiNote && (
+        <p className="text-[11px] font-semibold text-[#0492c2] dark:text-[#38bdf8] px-1">
+          {aiNote}
+        </p>
+      )}
 
       {/* Nourished Output Studio Card */}
       {result && (
@@ -484,7 +592,8 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0492c2] dark:text-[#38bdf8]">
                 <Sparkles className="w-3 h-3" />
-                On-Device Script Studio · {PLATFORM_META[result.plan.platform].label}
+                {aiProviderLabel ? `${aiProviderLabel} · ` : 'On-Device Script Studio · '}
+                {PLATFORM_META[result.plan.platform].label}
               </span>
               <h3 className="text-base font-extrabold mt-0.5 leading-snug">{result.plan.title}</h3>
             </div>
