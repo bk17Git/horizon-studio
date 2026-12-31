@@ -26,12 +26,13 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
           src={tmpl.preview}
           alt={tmpl.name}
           loading="lazy"
-          className="horizon-ken-burns w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          decoding="async"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
 
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/60 backdrop-blur-md text-white border border-white/15">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/70 text-white border border-white/15">
             {tmpl.mode === 'single' ? (
               <>
                 <ImageIcon className="w-3 h-3 text-sky-300" />
@@ -84,7 +85,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
           </div>
           <span className="inline-flex items-center gap-1 text-xs font-extrabold group-hover:translate-x-1 transition-transform duration-300 text-[#0492c2]">
             Use
-            <ArrowRight className="w-3.5 h-3.5 horizon-arrow-nudge" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </div>
       </div>

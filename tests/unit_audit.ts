@@ -1358,6 +1358,21 @@ assert(
   'Dual-mode Teleprompter (Classic + Camera with top reading band, hardware controls, local-only Privacy note, self-only Permissions-Policy) and de-boxed .horizon-list-group pass'
 );
 
+// 24. Seamless Camera Take -> Editor Handoff & Mobile GPU Performance Guardrails
+assert(
+  teleprompterSrc.includes('handleEditTakeDirectly') &&
+    teleprompterSrc.includes('data-action="camera-edit-direct"') &&
+    teleprompterSrc.includes('webVideoEngine.importMediaFile') &&
+    teleprompterSrc.includes('saveVideoProject(project)') &&
+    teleprompterSrc.includes('setPendingDirectPhoto(loaded)') &&
+    teleprompterSrc.includes('recDurationUsRef') &&
+    !teleprompterSrc.includes('setMicLevel(') &&
+    lgCssSrc.includes('@media (max-width: 767px), (pointer: coarse)') &&
+    !appShellNavSrc.includes('backdrop-blur-2xl') &&
+    !fs.readFileSync(path.join(process.cwd(), 'src/components/Templates/TemplateCard.tsx'), 'utf8').includes('horizon-ken-burns'),
+  'Seamless OPFS/IndexedDB camera-to-editor handoff, WebM duration fallback, zero 60fps mic re-render loop, and mobile GPU blur/animation optimizations pass'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

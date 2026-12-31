@@ -271,11 +271,11 @@ export const HomePage: React.FC = () => {
             onClick={() => openCreate('chooser')}
             className="group relative lg:col-span-7 overflow-hidden rounded-[2rem] p-7 sm:p-9 text-white text-center flex flex-col items-center justify-center gap-3 transition-all hover:scale-[1.01] active:scale-[0.985] horizon-glass-cta"
           >
-            <span className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-white/15 blur-sm transition-transform duration-500 group-hover:scale-110" />
+            <span className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-110" />
             <span className="pointer-events-none absolute -left-16 -bottom-20 h-56 w-56 rounded-full bg-white/10" />
             <span className="pointer-events-none absolute right-10 bottom-2 h-24 w-24 rounded-full bg-white/10" />
 
-            <span className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:rotate-90">
+            <span className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-white/80 bg-white/15 flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:rotate-90">
               <Plus className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.5]" />
             </span>
 
@@ -289,16 +289,16 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 mt-1">
-              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold">
                 Idea
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold">
                 Photo
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold">
                 Video
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+              <span className="px-2.5 py-1 rounded-full bg-white/20 text-[10px] font-bold">
                 Schedule
               </span>
             </div>

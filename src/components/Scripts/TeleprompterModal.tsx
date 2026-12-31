@@ -36,6 +36,11 @@ import {
   buildTeleprompterLines,
   formatSecondsCompact,
 } from '../../data/scriptTemplates';
+import { AspectRatioType } from '../../types/scrl';
+import { applyVideoCommand, createEmptyVideoProject } from '../../engine/commands';
+import { saveVideoProject } from '../../utils/videoStorage';
+import { webVideoEngine } from '../../platform/video.web';
+import { readImageFileAsset, setPendingDirectPhoto } from '../../platform/media';
 
 interface TeleprompterModalProps {
   title: string;
@@ -141,7 +146,6 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
   const [timerSec, setTimerSec] = useState<0 | 3 | 10>(0);
   const [flashOn, setFlashOn] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
-  const [micLevel, setMicLevel] = useState(0);
   const [zoomValue, setZoomValue] = useState(1);
   const [zoomRange, setZoomRange] = useState<{ min: number; max: number; hardware: boolean }>({
     min: 1,
@@ -172,13 +176,21 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
   const [capturedKind, setCapturedKind] = useState<'video' | 'photo' | null>(null);
   const [capturedExt, setCapturedExt] = useState<'mp4' | 'webm' | 'jpg'>('webm');
+  const [openingEditor, setOpeningEditor] = useState(false);
+  const [handoffError, setHandoffError] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const micDotRef = useRef<HTMLSpanElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoTrackRef = useRef<MediaStreamTrack | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const capturedBlobRef = useRef<Blob | null>(null);
+  const recStartWallRef = useRef(0);
+  const recPausedAccumMsRef = useRef(0);
+  const recPausedAtRef = useRef<number | null>(null);
+  const recDurationUsRef = useRef(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const micRafRef = useRef<number | null>(null);
   const recTimerRef = useRef<number | null>(null);
@@ -224,15 +236,18 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
       streamRef.current = null;
     }
     videoTrackRef.current = null;
-    setMicLevel(0);
+    if (micDotRef.current) micDotRef.current.style.opacity = '0';
     setRecording(false);
     setPausedRec(false);
   }, []);
 
   const clearCapture = useCallback(() => {
     if (capturedUrl) URL.revokeObjectURL(capturedUrl);
+    capturedBlobRef.current = null;
+    recDurationUsRef.current = 0;
     setCapturedUrl(null);
     setCapturedKind(null);
+    setHandoffError(null);
     setRecSeconds(0);
   }, [capturedUrl]);
 
@@ -314,8 +329,11 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
                 analyser.getByteFrequencyData(data);
                 let sum = 0;
                 for (let i = 0; i < data.length; i += 1) sum += data[i];
-                const avg = sum / Math.max(1, data.length);
-                setMicLevel(Math.min(1, avg / 60));
+                const level = Math.min(1, sum / Math.max(1, data.length) / 60);
+                // Update DOM directly — zero React re-renders per frame while camera is live
+                if (micDotRef.current) {
+                  micDotRef.current.style.opacity = level > 0.15 ? String(Math.min(1, level + 0.2)) : '0';
+                }
                 micRafRef.current = requestAnimationFrame(sample);
               };
               micRafRef.current = requestAnimationFrame(sample);
@@ -449,12 +467,23 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
         const actualType = rec.mimeType || mimeType || 'video/webm';
         const isMp4 = actualType.includes('mp4');
         const blob = new Blob(chunksRef.current, { type: actualType });
+        capturedBlobRef.current = blob;
+        const pausedTailMs = recPausedAtRef.current ? performance.now() - recPausedAtRef.current : 0;
+        const elapsedMs = Math.max(
+          500,
+          performance.now() - recStartWallRef.current - recPausedAccumMsRef.current - pausedTailMs
+        );
+        recDurationUsRef.current = Math.round(elapsedMs * 1000);
         const url = URL.createObjectURL(blob);
         setCapturedExt(isMp4 ? 'mp4' : 'webm');
         setCapturedKind('video');
         setCapturedUrl(url);
+        setHandoffError(null);
         setPlaying(false);
       };
+      recStartWallRef.current = performance.now();
+      recPausedAccumMsRef.current = 0;
+      recPausedAtRef.current = null;
       rec.start(500);
       recorderRef.current = rec;
       setRecording(true);
@@ -489,10 +518,12 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
     canvas.toBlob(
       (blob) => {
         if (!blob) return;
+        capturedBlobRef.current = blob;
         const url = URL.createObjectURL(blob);
         setCapturedExt('jpg');
         setCapturedKind('photo');
         setCapturedUrl(url);
+        setHandoffError(null);
       },
       'image/jpeg',
       0.95
@@ -531,11 +562,16 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
     if (!rec) return;
     try {
       if (pausedRec && rec.state === 'paused') {
+        if (recPausedAtRef.current !== null) {
+          recPausedAccumMsRef.current += performance.now() - recPausedAtRef.current;
+          recPausedAtRef.current = null;
+        }
         rec.resume();
         setPausedRec(false);
         setPlaying(true);
         recTimerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
       } else if (!pausedRec && rec.state === 'recording') {
+        recPausedAtRef.current = performance.now();
         rec.pause();
         setPausedRec(true);
         setPlaying(false);
@@ -675,6 +711,83 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+  };
+
+  /**
+   * Seamless local-only handoff: writes the captured take directly into OPFS/IndexedDB
+   * and opens it straight on the Video timeline or Photo canvas with zero download/re-upload.
+   */
+  const handleEditTakeDirectly = async () => {
+    const blob = capturedBlobRef.current;
+    if (!blob || !capturedKind || openingEditor) return;
+    setOpeningEditor(true);
+    setHandoffError(null);
+    const slug = (title || 'horizon-take').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+
+    try {
+      if (capturedKind === 'photo') {
+        const photoFile = new File([blob], `${slug}.jpg`, { type: blob.type || 'image/jpeg' });
+        const loaded = await readImageFileAsset(photoFile);
+        if (!loaded) {
+          setHandoffError('Could not load that photo into the editor. Try Save Photo instead.');
+          setOpeningEditor(false);
+          return;
+        }
+        setPendingDirectPhoto(loaded);
+        stopCameraResources();
+        onClose();
+        navigate('/editor?slides=0');
+        return;
+      }
+
+      const mime = blob.type || (capturedExt === 'mp4' ? 'video/mp4' : 'video/webm');
+      const videoFile = new File([blob], `${slug}.${capturedExt}`, { type: mime });
+      const imported = await webVideoEngine.importMediaFile(videoFile);
+      if (!imported) {
+        setHandoffError('Could not load that video into the editor. Try Save Video instead.');
+        setOpeningEditor(false);
+        return;
+      }
+
+      // Chrome MediaRecorder WebM blobs often omit duration metadata (video.duration === Infinity),
+      // causing probeVideoFile to fall back to 3s. Preserve our exact measured recording length.
+      const measuredUs = recDurationUsRef.current;
+      const asset =
+        measuredUs > 500_000 &&
+        (Math.abs(imported.asset.durationUs - 3_000_000) < 50_000 ||
+          measuredUs > imported.asset.durationUs * 1.15)
+          ? { ...imported.asset, durationUs: measuredUs }
+          : imported.asset;
+
+      const w = asset.width || 1080;
+      const h = asset.height || 1920;
+      const aspectRatio: AspectRatioType =
+        frameRatio !== 'full'
+          ? frameRatio
+          : h > w
+            ? '9:16'
+            : w === h
+              ? '1:1'
+              : '16:9';
+
+      const projectId = `reel-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const clipId = `clip-${Date.now().toString(36)}`;
+      const project = applyVideoCommand(
+        createEmptyVideoProject(projectId, {
+          title: (title || 'Teleprompter Take').slice(0, 80),
+          aspectRatio,
+          backgroundColor: '#090d16',
+        }),
+        { type: 'ADD_MAIN_CLIP', asset, clipId }
+      );
+      await saveVideoProject(project);
+      stopCameraResources();
+      onClose();
+      navigate(`/video?projectId=${encodeURIComponent(projectId)}`);
+    } catch {
+      setHandoffError('Could not open the editor right now. You can still tap Save to keep this take.');
+      setOpeningEditor(false);
+    }
   };
 
   const remainingSeconds = Math.max(0, Math.round(totalSeconds * (1 - progress / 100)));
@@ -886,7 +999,7 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setPrompterCollapsed(false)}
-                  className="mx-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-semibold text-white/90 border border-white/15"
+                  className="mx-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/65 text-[11px] font-semibold text-white/90 border border-white/15"
                 >
                   <Sparkles className="w-3 h-3 text-[#38bdf8]" />
                   Show script
@@ -894,7 +1007,7 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
                 </button>
               ) : (
                 <div
-                  className="rounded-2xl backdrop-blur-md px-3.5 py-2.5 border border-white/12 transition-colors"
+                  className="rounded-2xl backdrop-blur-sm px-3.5 py-2.5 border border-white/12 transition-colors"
                   style={{ backgroundColor: `rgba(8, 12, 22, ${overlayOpacity})` }}
                 >
                   {/* Tiny quiet top strip header */}
@@ -1000,7 +1113,7 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
                   setMode('chooser');
                 }}
                 aria-label="Back to mode picker"
-                className="pointer-events-auto w-9 h-9 rounded-full bg-black/45 backdrop-blur-md flex items-center justify-center border border-white/15"
+                className="pointer-events-auto w-9 h-9 rounded-full bg-black/60 flex items-center justify-center border border-white/15"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -1012,7 +1125,7 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
                   onClose();
                 }}
                 aria-label="Close camera teleprompter"
-                className="pointer-events-auto w-9 h-9 rounded-full bg-black/45 backdrop-blur-md flex items-center justify-center border border-white/15"
+                className="pointer-events-auto w-9 h-9 rounded-full bg-black/60 flex items-center justify-center border border-white/15"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1021,7 +1134,7 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
 
           {/* Compact REC indicator pill */}
           {recording && (
-            <div className="pointer-events-none absolute bottom-44 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md inline-flex items-center gap-2 text-xs font-mono font-bold">
+            <div className="pointer-events-none absolute bottom-44 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/65 inline-flex items-center gap-2 text-xs font-mono font-bold">
               <span className={`w-2 h-2 rounded-full bg-rose-500 ${pausedRec ? 'opacity-50' : 'animate-pulse'}`} />
               <span>{formatSecondsCompact(recSeconds)}</span>
               {pausedRec && <span className="text-[10px] text-white/70 font-sans">Paused</span>}
@@ -1032,7 +1145,7 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
           {!capturedUrl && !camError && showCamControls && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute bottom-36 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/35 backdrop-blur-md px-2 py-1 rounded-full border border-white/10"
+              className="absolute bottom-36 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/55 px-2 py-1 rounded-full border border-white/10"
             >
               {[1, 1.5, 2].map((z) => {
                 const active = Math.abs(zoomValue - z) < 0.2;
@@ -1199,40 +1312,46 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
         </div>
 
         {/* Bottom Camera Action Bar (or Post-Take Save/Retake Bar) */}
-        <footer className="bg-black/90 backdrop-blur-xl px-5 pt-3 pb-[max(1.1rem,env(safe-area-inset-bottom))] shrink-0">
+        <footer className="bg-black/95 px-5 pt-3 pb-[max(1.1rem,env(safe-area-inset-bottom))] shrink-0">
           {capturedUrl ? (
-            <div className="max-w-md mx-auto flex items-center justify-between gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  clearCapture();
-                  void startCamera(facingMode);
-                }}
-                className="flex-1 py-3 rounded-full bg-white/12 hover:bg-white/20 text-xs font-bold"
-              >
-                Retake
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadTake}
-                className="flex-1 py-3 rounded-full horizon-glass-cta text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
-              >
-                <Download className="w-4 h-4" />
-                Save {capturedKind === 'photo' ? 'Photo' : 'Video'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleDownloadTake();
-                  stopCameraResources();
-                  onClose();
-                  navigate('/video?ratio=9:16');
-                }}
-                className="px-4 py-3 rounded-full bg-white text-slate-900 text-xs font-bold inline-flex items-center gap-1.5"
-              >
-                <Film className="w-3.5 h-3.5" />
-                Edit
-              </button>
+            <div className="max-w-md mx-auto space-y-2">
+              {handoffError && (
+                <p className="text-[11px] font-medium text-amber-300 text-center">
+                  {handoffError}
+                </p>
+              )}
+              <div className="flex items-center justify-between gap-2.5">
+                <button
+                  type="button"
+                  disabled={openingEditor}
+                  onClick={() => {
+                    clearCapture();
+                    void startCamera(facingMode);
+                  }}
+                  className="flex-1 py-3 rounded-full bg-white/12 hover:bg-white/20 text-xs font-bold disabled:opacity-50"
+                >
+                  Retake
+                </button>
+                <button
+                  type="button"
+                  disabled={openingEditor}
+                  onClick={handleDownloadTake}
+                  className="flex-1 py-3 rounded-full horizon-glass-cta text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  <Download className="w-4 h-4" />
+                  Save {capturedKind === 'photo' ? 'Photo' : 'Video'}
+                </button>
+                <button
+                  type="button"
+                  data-action="camera-edit-direct"
+                  disabled={openingEditor}
+                  onClick={() => void handleEditTakeDirectly()}
+                  className="px-4 py-3 rounded-full bg-white text-slate-900 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-65"
+                >
+                  <Film className="w-3.5 h-3.5" />
+                  {openingEditor ? 'Opening…' : 'Edit'}
+                </button>
+              </div>
             </div>
           ) : (
             <div className="max-w-md mx-auto space-y-3">
@@ -1286,13 +1405,12 @@ export const TeleprompterModal: React.FC<TeleprompterModalProps> = ({
                     }`}
                   >
                     {micMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                    {!micMuted && micLevel > 0.15 && (
-                      <span
-                        aria-hidden
-                        className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400"
-                        style={{ opacity: Math.min(1, micLevel + 0.2) }}
-                      />
-                    )}
+                    <span
+                      ref={micDotRef}
+                      aria-hidden
+                      className="pointer-events-none absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 transition-opacity duration-75"
+                      style={{ opacity: 0, display: micMuted ? 'none' : undefined }}
+                    />
                   </button>
                 </div>
 

@@ -51,7 +51,7 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
       {/* TOP BAR (compact on mobile unless hidden by mobile hero, full navigation on desktop) */}
       <nav
         aria-label="Main navigation"
-        className={`${hideMobileTopBar ? 'hidden md:block' : 'block'} sticky top-0 z-40 border-b transition-colors bg-white/65 dark:bg-[#080d1a]/65 backdrop-blur-2xl backdrop-saturate-[180%] border-white/75 dark:border-white/10 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.12)]`}
+        className={`${hideMobileTopBar ? 'hidden md:block' : 'block'} sticky top-0 z-40 border-b transition-colors bg-white/92 dark:bg-[#080d1a]/92 md:bg-white/75 md:dark:bg-[#080d1a]/75 md:backdrop-blur-md border-white/75 dark:border-white/10 shadow-[0_4px_18px_-12px_rgba(15,23,42,0.1)]`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           {/* Brand */}

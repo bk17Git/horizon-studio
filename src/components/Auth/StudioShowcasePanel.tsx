@@ -42,11 +42,11 @@ export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
     >
       {/* Ambient radial lighting */}
       <div
-        className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full blur-3xl horizon-glow-pulse"
+        className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full blur-2xl md:blur-3xl horizon-glow-pulse"
         style={{ background: accentGlow }}
       />
       <div
-        className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full blur-3xl horizon-glow-pulse"
+        className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full blur-2xl md:blur-3xl horizon-glow-pulse"
         style={{
           background: 'rgba(14, 116, 144, 0.32)',
           animationDelay: '1.6s',
@@ -67,7 +67,7 @@ export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
       <div className="relative flex h-full w-full flex-col justify-center gap-4 px-4 sm:px-7">
         {/* Waveform ribbon */}
         <div
-          className="horizon-tilt-float -rotate-[8deg] self-center w-[112%] rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md px-5 py-3.5"
+          className="horizon-tilt-float -rotate-[8deg] self-center w-[112%] rounded-2xl border border-white/10 bg-white/[0.06] md:backdrop-blur-md px-5 py-3.5"
           style={{
             boxShadow: `0 10px 40px -12px ${accentGlow}`,
           }}
@@ -90,7 +90,7 @@ export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
 
         {/* Angled floating tool dock */}
         <div
-          className="horizon-tilt-float-reverse -rotate-[8deg] self-center w-[110%] rounded-2xl border border-white/15 bg-[#090f1d]/90 backdrop-blur-xl px-4 py-3.5 shadow-2xl"
+          className="horizon-tilt-float-reverse -rotate-[8deg] self-center w-[110%] rounded-2xl border border-white/15 bg-[#090f1d]/95 md:bg-[#090f1d]/90 md:backdrop-blur-xl px-4 py-3.5 shadow-2xl"
         >
           <div className="flex items-center justify-around gap-2">
             {TOOL_ICONS.map(({ icon: Icon, label }) => (
@@ -111,7 +111,7 @@ export const StudioShowcasePanel: React.FC<StudioShowcasePanelProps> = ({
 
         {/* Stylized multi-clip filmstrip */}
         <div
-          className="horizon-tilt-float -rotate-[8deg] self-end -mr-6 flex w-[82%] items-center gap-1.5 rounded-2xl border p-1.5 bg-[#0b1220]/90 backdrop-blur-md"
+          className="horizon-tilt-float -rotate-[8deg] self-end -mr-6 flex w-[82%] items-center gap-1.5 rounded-2xl border p-1.5 bg-[#0b1220]/95 md:bg-[#0b1220]/90 md:backdrop-blur-md"
           style={{
             borderColor: 'rgba(2, 190, 221, 0.45)',
             boxShadow: `0 12px 30px -10px ${accentGlow}`,
