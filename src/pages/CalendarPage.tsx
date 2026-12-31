@@ -8,7 +8,6 @@ import {
   Calendar as CalendarIcon,
   List,
   Send,
-  Flame,
   Image as ImageIcon,
   Layers,
   Film,
@@ -258,13 +257,12 @@ export const CalendarPage: React.FC = () => {
         {/* Header */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] flex items-center gap-1.5">
-              <CalendarIcon className="w-3.5 h-3.5" />
-              Steps 3–4 · Monthly Schedule &amp; Publish Hub
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
-              Content Calendar
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Calendar
             </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Plan your month and keep track of what&apos;s ready to post.
+            </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -272,16 +270,16 @@ export const CalendarPage: React.FC = () => {
               type="button"
               data-action="calendar-autofill-open"
               onClick={() => setShowAutoFill(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-semibold"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              Auto-Fill Month
+              Fill Month
             </button>
             <button
               type="button"
               data-action="calendar-export-ics"
               onClick={handleExportMonthIcs}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full horizon-glass-btn text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full horizon-glass-btn text-xs font-semibold"
             >
               <Download className="w-3.5 h-3.5 text-[#0492c2]" />
               Export .ics
@@ -300,7 +298,7 @@ export const CalendarPage: React.FC = () => {
                   }),
                 })
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full horizon-glass-cta text-white text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full horizon-glass-cta text-white text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5 relative z-10" />
               <span className="relative z-10">Add Post</span>
@@ -308,35 +306,32 @@ export const CalendarPage: React.FC = () => {
           </div>
         </header>
 
-        {/* Stats Strip + Pillar Balance */}
+        {/* Stats Strip + Pillar Balance — single calm hairline metric bar */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-          <div className="lg:col-span-7 grid grid-cols-4 gap-2 sm:gap-3">
+          <div className="lg:col-span-7 horizon-list-group grid grid-cols-4 divide-x divide-slate-200/50 dark:divide-white/[0.07] py-3.5">
             {[
               { label: 'Scheduled', value: stats.scheduledThisMonth, color: 'text-[#0492c2] dark:text-[#38bdf8]' },
               { label: 'Published', value: stats.publishedThisMonth, color: 'text-emerald-600 dark:text-emerald-300' },
-              { label: 'Ready / Due', value: publishQueue.length, color: 'text-amber-600 dark:text-amber-300' },
-              { label: 'Streak', value: `${stats.streakDays}d`, color: 'text-violet-600 dark:text-violet-300', icon: Flame },
+              { label: 'Ready', value: publishQueue.length, color: 'text-amber-600 dark:text-amber-300' },
+              { label: 'Streak', value: `${stats.streakDays}d`, color: 'text-indigo-600 dark:text-indigo-300' },
             ].map((s) => (
-              <div
-                key={s.label}
-                className="rounded-2xl horizon-glass p-3 text-center"
-              >
-                <p className={`text-lg sm:text-xl font-extrabold font-mono leading-tight ${s.color}`}>
+              <div key={s.label} className="px-2 text-center">
+                <p className={`text-lg sm:text-xl font-bold tabular-nums leading-tight ${s.color}`}>
                   {s.value}
                 </p>
-                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                   {s.label}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl horizon-glass p-3.5 flex flex-col justify-center gap-2">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              <span>Pillar Balance</span>
-              <span>{items.length} planned</span>
+          <div className="lg:col-span-5 horizon-list-group p-4 flex flex-col justify-center gap-2">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-medium">Content mix</span>
+              <span className="tabular-nums">{items.length} planned</span>
             </div>
-            <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800">
+            <div className="h-2 w-full rounded-full overflow-hidden flex bg-slate-900/[0.06] dark:bg-white/[0.08]">
               {(['educate', 'entertain', 'prove', 'convert'] as ContentPillar[]).map((p) => {
                 const pct = items.length > 0 ? (stats.byPillar[p] / totalPillarCount) * 100 : 25;
                 if (pct <= 0) return null;
@@ -350,10 +345,10 @@ export const CalendarPage: React.FC = () => {
                 );
               })}
             </div>
-            <div className="flex items-center justify-between gap-2 text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex-wrap">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 flex-wrap">
               {(['educate', 'entertain', 'prove', 'convert'] as ContentPillar[]).map((p) => (
                 <span key={p} className="inline-flex items-center gap-1">
-                  <span className={`w-2 h-2 rounded-full ${PILLAR_META[p].barClass}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${PILLAR_META[p].barClass}`} />
                   {PILLAR_META[p].label} ({stats.byPillar[p]})
                 </span>
               ))}
@@ -422,18 +417,18 @@ export const CalendarPage: React.FC = () => {
         {/* MONTH VIEW */}
         {viewMode === 'month' && (
           <section className="rounded-3xl horizon-glass overflow-hidden">
-            <div className="grid grid-cols-7 border-b border-white/60 dark:border-white/10 bg-white/30 dark:bg-slate-950/35">
+            <div className="grid grid-cols-7 border-b border-slate-200/45 dark:border-white/[0.06]">
               {WEEKDAY_LABELS.map((wd) => (
                 <div
                   key={wd}
-                  className="py-2 text-center text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400"
+                  className="py-2.5 text-center text-[11px] font-medium text-slate-400"
                 >
                   {wd}
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/80">
+            <div className="grid grid-cols-7 divide-x divide-y divide-slate-200/35 dark:divide-white/[0.05]">
               {calendarCells.map((cell, idx) => {
                 if (!cell.iso || !cell.day) {
                   return <div key={`empty-${idx}`} className="min-h-[68px] sm:min-h-[112px] bg-slate-50/40 dark:bg-slate-950/30" />;
@@ -550,145 +545,144 @@ export const CalendarPage: React.FC = () => {
 
         {/* LIST VIEW (also great on mobile for reading the month!) */}
         {viewMode === 'list' && (
-          <section className="space-y-2.5">
+          <section>
             {monthItems.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 p-10 text-center space-y-3 bg-white/60 dark:bg-slate-900/30">
-                <p className="text-sm font-bold">Nothing scheduled for {monthLabel}</p>
+              <div className="horizon-list-group p-10 text-center space-y-3">
+                <p className="text-sm font-semibold">Nothing scheduled for {monthLabel}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Use Auto-Fill Month to build a balanced 4-pillar calendar in one tap.
+                  Use Fill Month to build a balanced schedule in one tap.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowAutoFill(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0492c2] text-white text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full horizon-glass-cta text-white text-xs font-semibold"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Auto-Fill Month
+                  <Sparkles className="w-3.5 h-3.5 relative z-10" />
+                  <span className="relative z-10">Fill Month</span>
                 </button>
               </div>
             ) : (
-              monthItems.map((post) => {
-                const FormatIcon = formatIcon(post.format);
-                const stageMeta =
-                  WORKFLOW_STAGES.find((s) => s.id === post.stage) || WORKFLOW_STAGES[0];
-                return (
-                  <button
-                    key={post.id}
-                    type="button"
-                    onClick={() => setActiveDrawer({ item: post, isNew: false })}
-                    className="w-full text-left p-3.5 sm:p-4 rounded-2xl horizon-glass hover:border-[#0492c2]/50 transition-colors flex items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-12 text-center shrink-0">
-                        <span className="block text-[10px] font-bold uppercase text-slate-400">
-                          {post.scheduledDate?.slice(5, 7)}/{post.scheduledDate?.slice(8, 10)}
-                        </span>
-                        <span className="block text-[10px] font-mono text-[#0492c2]">
-                          {post.scheduledTime || '18:00'}
-                        </span>
-                      </div>
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${stageMeta.badgeClass}`}>
-                            {stageMeta.label}
+              <div className="horizon-list-group overflow-hidden divide-y divide-slate-200/45 dark:divide-white/[0.06]">
+                {monthItems.map((post) => {
+                  const FormatIcon = formatIcon(post.format);
+                  const stageMeta =
+                    WORKFLOW_STAGES.find((s) => s.id === post.stage) || WORKFLOW_STAGES[0];
+                  return (
+                    <button
+                      key={post.id}
+                      type="button"
+                      onClick={() => setActiveDrawer({ item: post, isNew: false })}
+                      className="w-full text-left px-4 py-3.5 hover:bg-white/45 dark:hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                        <div className="w-12 text-center shrink-0">
+                          <span className="block text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+                            {post.scheduledDate?.slice(5, 7)}/{post.scheduledDate?.slice(8, 10)}
                           </span>
-                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${PLATFORM_META[post.platform].pillClass}`}>
-                            {PLATFORM_META[post.platform].label}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${PILLAR_META[post.pillar].badgeClass}`}>
-                            {PILLAR_META[post.pillar].label}
+                          <span className="block text-[11px] text-[#0492c2] tabular-nums">
+                            {post.scheduledTime || '18:00'}
                           </span>
                         </div>
-                        <p className="text-sm font-bold truncate">{post.title}</p>
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <p className="text-sm font-semibold truncate">{post.title}</p>
+                          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stageMeta.dotClass}`} />
+                            <span>{stageMeta.shortLabel}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{PLATFORM_META[post.platform].label}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{PILLAR_META[post.pillar].label}</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <FormatIcon className="w-4 h-4 text-[#0492c2] shrink-0" />
-                  </button>
-                );
-              })
+                      <FormatIcon className="w-4 h-4 text-[#0492c2] shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </section>
         )}
 
         {/* PUBLISH QUEUE VIEW */}
         {viewMode === 'queue' && (
-          <section className="space-y-3">
+          <section>
             {publishQueue.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 p-10 text-center space-y-2 bg-white/60 dark:bg-slate-900/30">
-                <p className="text-sm font-bold">Publish Queue is clear!</p>
+              <div className="horizon-list-group p-10 text-center space-y-2">
+                <p className="text-sm font-semibold">Publish Queue is clear</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Posts marked &ldquo;Ready to Post&rdquo; or due today will appear here for one-tap caption copy and app handoff.
+                  Posts marked &ldquo;Ready&rdquo; or due today will appear here for quick copy and posting.
                 </p>
               </div>
             ) : (
-              publishQueue.map((post) => {
-                const meta = PLATFORM_META[post.platform];
-                return (
-                  <div
-                    key={post.id}
-                    className="rounded-2xl horizon-glass p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${meta.pillClass}`}>
-                          {meta.label}
-                        </span>
-                        <span className="text-[10px] font-mono text-slate-400">
-                          {post.scheduledDate || 'Unscheduled'} · {post.scheduledTime || meta.recommendedTime}
-                        </span>
+              <div className="horizon-list-group overflow-hidden divide-y divide-slate-200/45 dark:divide-white/[0.06]">
+                {publishQueue.map((post) => {
+                  const meta = PLATFORM_META[post.platform];
+                  return (
+                    <div
+                      key={post.id}
+                      className="px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                          <span className="font-medium text-[#0492c2] dark:text-[#38bdf8]">{meta.label}</span>
+                          <span aria-hidden="true"> · </span>
+                          {post.scheduledDate || 'Unscheduled'} at {post.scheduledTime || meta.recommendedTime}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setActiveDrawer({ item: post, isNew: false })}
+                          className="text-sm font-semibold hover:text-[#0492c2] text-left truncate block max-w-full"
+                        >
+                          {post.title}
+                        </button>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                          {post.hook || post.caption}
+                        </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveDrawer({ item: post, isNew: false })}
-                        className="text-sm font-extrabold hover:text-[#0492c2] text-left truncate block max-w-full"
-                      >
-                        {post.title}
-                      </button>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
-                        {post.hook || post.caption}
-                      </p>
-                    </div>
 
-                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyQueueCaption(post)}
-                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center gap-1.5"
-                      >
-                        {copiedId === post.id ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-500" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                        {copiedId === post.id ? 'Copied' : 'Copy'}
-                      </button>
-                      <a
-                        href={meta.openUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-[#0492c2] text-xs font-bold inline-flex items-center gap-1.5"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 text-[#0492c2]" />
-                        {meta.shortLabel}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleSaveItem({
-                            ...post,
-                            stage: 'published',
-                            publishedAt: Date.now(),
-                            scheduledDate: post.scheduledDate || todayIso,
-                          })
-                        }
-                        className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Mark Live
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyQueueCaption(post)}
+                          className="px-3 py-1.5 rounded-full horizon-glass-btn text-xs font-medium inline-flex items-center gap-1.5"
+                        >
+                          {copiedId === post.id ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-500" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          {copiedId === post.id ? 'Copied' : 'Copy'}
+                        </button>
+                        <a
+                          href={meta.openUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-full horizon-glass-btn text-xs font-medium inline-flex items-center gap-1.5"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-[#0492c2]" />
+                          {meta.shortLabel}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleSaveItem({
+                              ...post,
+                              stage: 'published',
+                              publishedAt: Date.now(),
+                              scheduledDate: post.scheduledDate || todayIso,
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Mark Live
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                );
-              })
+                  );
+                })}
+              </div>
             )}
           </section>
         )}
@@ -728,8 +722,8 @@ export const CalendarPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                Posting Cadence
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">
+                Posting cadence
               </span>
               <div className="grid grid-cols-4 gap-2">
                 {([3, 4, 5, 7] as const).map((n) => (
@@ -737,10 +731,10 @@ export const CalendarPage: React.FC = () => {
                     key={n}
                     type="button"
                     onClick={() => setAutoPostsPerWeek(n)}
-                    className={`py-2.5 rounded-xl border text-xs font-bold ${
+                    className={`py-2.5 rounded-full text-xs font-semibold transition-colors ${
                       autoPostsPerWeek === n
-                        ? 'bg-[#0492c2] text-white border-[#0492c2]'
-                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#0492c2] text-white'
+                        : 'horizon-glass-inset text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     {n}× / wk
@@ -750,8 +744,8 @@ export const CalendarPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                Target Platforms
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block">
+                Target platforms
               </span>
               <div className="grid grid-cols-2 gap-2">
                 {Object.values(PLATFORM_META).map((p) => {
@@ -769,10 +763,10 @@ export const CalendarPage: React.FC = () => {
                             : [...prev, p.id]
                         )
                       }
-                      className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-between ${
+                      className={`py-2.5 px-3.5 rounded-full text-xs font-medium flex items-center justify-between transition-colors ${
                         selected
-                          ? 'bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] border-[#0492c2]/40'
-                          : 'border-slate-200 dark:border-slate-700 text-slate-500'
+                          ? 'bg-[#0492c2]/12 text-[#0492c2] dark:text-[#38bdf8]'
+                          : 'horizon-glass-inset text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       <span>{p.label}</span>
@@ -787,9 +781,9 @@ export const CalendarPage: React.FC = () => {
               type="button"
               data-action="calendar-autofill-confirm"
               onClick={() => void handleRunAutoFill()}
-              className="w-full py-3 rounded-xl bg-[#0492c2] hover:bg-[#037ea8] text-white text-sm font-extrabold shadow-md"
+              className="w-full py-3 rounded-full horizon-glass-cta text-white text-sm font-semibold"
             >
-              Generate Monthly Plan
+              <span className="relative z-10">Generate Monthly Plan</span>
             </button>
           </div>
         </div>

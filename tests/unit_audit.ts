@@ -1338,6 +1338,26 @@ assert(
   'Stateless free AI text proxy (Workers AI primary + Groq ZDR fallback, Supabase JWT guard, bounded body, strict CSP, zero exposed keys, Privacy disclosure) passes'
 );
 
+// 23. Dual-Mode Teleprompter (Classic + Camera w/ Top Reading Strip) & Anti-Slop De-boxed Glass System
+assert(
+  teleprompterSrc.includes('data-teleprompter-chooser') &&
+    teleprompterSrc.includes('data-teleprompter-mode="classic"') &&
+    teleprompterSrc.includes('data-teleprompter-mode="camera"') &&
+    teleprompterSrc.includes('data-camera-teleprompter-band') &&
+    teleprompterSrc.includes('getUserMedia') &&
+    teleprompterSrc.includes('MediaRecorder') &&
+    teleprompterSrc.includes('exposureCompensation') &&
+    teleprompterSrc.includes('torch') &&
+    headersCspSrc.includes('Permissions-Policy: camera=(self), microphone=(self), geolocation=(), usb=(), payment=()') &&
+    privacySrc.includes('Camera &amp; microphone') &&
+    lgCssSrc.includes('.horizon-list-group') &&
+    homePageSrc.includes('horizon-list-group') &&
+    lgIdeasPageSrc.includes('horizon-list-group') &&
+    lgCalendarPageSrc.includes('horizon-list-group') &&
+    lgProjectsPageSrc.includes('horizon-list-group'),
+  'Dual-mode Teleprompter (Classic + Camera with top reading band, hardware controls, local-only Privacy note, self-only Permissions-Policy) and de-boxed .horizon-list-group pass'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Sparkles,
   Plus,
   Image as ImageIcon,
   Layers,
@@ -156,15 +155,11 @@ export const IdeasPage: React.FC = () => {
         {/* Header */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Step 1 · Idea &amp; Hook Studio (Local-Only)
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
-              Content Ideas &amp; Hooks
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Ideas &amp; Hooks
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              Follow your niches to generate scroll-stopping hooks, slide outlines, and captions—zero API keys needed.
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Turn a rough thought into hooks and a script, then save or schedule it.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -172,19 +167,19 @@ export const IdeasPage: React.FC = () => {
               type="button"
               data-action="ideas-open-scripts"
               onClick={() => navigate('/scripts')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-xs font-semibold"
             >
               <FileText className="w-3.5 h-3.5 text-[#0492c2]" />
-              Script Studio
+              Scripts
             </button>
             <button
               type="button"
               data-action="ideas-autofill-month"
               onClick={() => void handleAutoFillMonth()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-semibold"
             >
               <Calendar className="w-3.5 h-3.5" />
-              Auto-Fill Month
+              Fill Month
             </button>
             <button
               type="button"
@@ -198,7 +193,7 @@ export const IdeasPage: React.FC = () => {
                   }),
                 })
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full horizon-glass-cta text-white text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full horizon-glass-cta text-white text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5 relative z-10" />
               <span className="relative z-10">New Idea</span>
@@ -220,11 +215,11 @@ export const IdeasPage: React.FC = () => {
           />
         </section>
 
-        {/* Follow Your Niches */}
-        <section className="rounded-3xl horizon-glass p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-              Follow Your Niches ({profile.followedNiches.length})
+        {/* Follow Your Niches — open borderless layout */}
+        <section className="space-y-3 pt-1">
+          <div className="flex items-center justify-between gap-2 flex-wrap px-1">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Your topics <span className="text-slate-400 font-normal">({profile.followedNiches.length})</span>
             </span>
             <select
               aria-label="Default platform"
@@ -234,7 +229,7 @@ export const IdeasPage: React.FC = () => {
                 setProfile(updated);
                 saveCreatorProfile(updated);
               }}
-              className="px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold"
+              className="px-3 py-1.5 rounded-full horizon-glass-inset text-xs font-medium focus:outline-none"
             >
               {Object.values(PLATFORM_META).map((p) => (
                 <option key={p.id} value={p.id}>
@@ -253,10 +248,10 @@ export const IdeasPage: React.FC = () => {
                   type="button"
                   data-niche-pill={niche.id}
                   onClick={() => toggleNiche(niche.id)}
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                     active
-                      ? 'bg-[#0492c2] text-white border-[#0492c2] shadow-sm'
-                      : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0492c2]/50'
+                      ? 'bg-[#0492c2] text-white'
+                      : 'horizon-glass-btn text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {active && <Check className="w-3 h-3" />}
@@ -267,12 +262,12 @@ export const IdeasPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Saved Idea Bank & Pipeline */}
+        {/* Saved Idea Bank — calm hairline list surface */}
         <section className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-lg font-extrabold tracking-tight">Saved Idea Bank</h2>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold tracking-tight">Saved Idea Bank</h2>
+              <span className="text-xs font-medium text-slate-400 tabular-nums">
                 {savedItems.length}
               </span>
             </div>
@@ -282,8 +277,8 @@ export const IdeasPage: React.FC = () => {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search ideas or hooks..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-full horizon-glass-inset text-xs focus:outline-none focus:ring-2 focus:ring-[#0492c2]/40"
+                placeholder="Search ideas..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-full horizon-glass-inset text-xs focus:outline-none"
               />
             </div>
           </div>
@@ -292,7 +287,7 @@ export const IdeasPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setBankStage('all')}
-              className={`px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+              className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 transition-colors ${
                 bankStage === 'all'
                   ? 'horizon-glass-cta text-white'
                   : 'horizon-glass-btn text-slate-600 dark:text-slate-300'
@@ -307,7 +302,7 @@ export const IdeasPage: React.FC = () => {
                   key={st.id}
                   type="button"
                   onClick={() => setBankStage(st.id)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 transition-colors ${
                     bankStage === st.id
                       ? 'horizon-glass-cta text-white'
                       : 'horizon-glass-btn text-slate-600 dark:text-slate-300'
@@ -320,14 +315,14 @@ export const IdeasPage: React.FC = () => {
           </div>
 
           {filteredBank.length === 0 ? (
-            <div className="rounded-3xl horizon-glass border border-dashed border-[#0492c2]/30 p-8 text-center space-y-2">
-              <p className="text-sm font-bold">No saved ideas match yet</p>
+            <div className="horizon-list-group p-8 text-center space-y-2">
+              <p className="text-sm font-semibold">No saved ideas match yet</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Use <strong>Write with Free AI</strong> or <strong>Generate Random Ideas</strong> above, click <strong>+ New Idea</strong>, or Auto-Fill your month.
+                Try <strong>Write with Free AI</strong> or <strong>Generate Random Ideas</strong> above, or tap <strong>New Idea</strong>.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="horizon-list-group overflow-hidden divide-y divide-slate-200/45 dark:divide-white/[0.06]">
               {filteredBank.map((item) => {
                 const FormatIcon = formatIcon(item.format);
                 const stageMeta = WORKFLOW_STAGES.find((s) => s.id === item.stage) || WORKFLOW_STAGES[0];
@@ -336,32 +331,29 @@ export const IdeasPage: React.FC = () => {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveDrawerItem({ item, isNew: false })}
-                    className="text-left p-4 rounded-2xl horizon-glass hover:border-[#0492c2]/50 transition-all flex items-center justify-between gap-3"
+                    className="w-full text-left px-4 py-3.5 hover:bg-white/45 dark:hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-3"
                   >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${stageMeta.badgeClass}`}>
-                          {stageMeta.label}
-                        </span>
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${PLATFORM_META[item.platform].pillClass}`}>
-                          {PLATFORM_META[item.platform].shortLabel}
-                        </span>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${stageMeta.dotClass}`} />
+                        <span className="font-medium text-slate-600 dark:text-slate-300">{stageMeta.shortLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{PLATFORM_META[item.platform].label}</span>
                         {item.scheduledDate && (
-                          <span className="text-[10px] font-mono text-slate-400">
-                            {item.scheduledDate}
-                          </span>
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="tabular-nums">{item.scheduledDate}</span>
+                          </>
                         )}
                       </div>
-                      <p className="text-sm font-bold truncate">{item.title}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-sm font-semibold truncate">{item.title}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                         {item.hook || 'Tap to write hook, script, caption & schedule'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                        <FormatIcon className="w-4 h-4 text-[#0492c2]" />
-                      </span>
-                      <ArrowRight className="w-4 h-4 text-slate-400" />
+                    <div className="flex items-center gap-2 shrink-0 text-slate-400">
+                      <FormatIcon className="w-4 h-4 text-[#0492c2]" />
+                      <ArrowRight className="w-4 h-4" />
                     </div>
                   </button>
                 );

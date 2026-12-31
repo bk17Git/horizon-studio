@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { LayoutTemplate, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import {
   TEMPLATES_CATALOG,
   TemplateCategory,
@@ -105,17 +105,13 @@ export const TemplatesPage: React.FC = () => {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-10 pb-28 md:pb-14">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-7">
           <div className="horizon-stagger" style={{ animationDelay: '30ms' }}>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-3 border bg-[#0492c2]/10 text-[#0492c2] border-[#0492c2]/20">
-              <LayoutTemplate className="w-3.5 h-3.5 horizon-icon-breathe" />
-              {TEMPLATES_CATALOG.length} Ready-Made Templates · Free
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Creator &amp; Couples Templates
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+              Templates
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-2xl">
-              Explore full multi-slide carousels and single-photo Story/Feed layouts across Couples, Coquette, Photo Dumps, Digicam HUDs, Editorial Newspapers, and Travel.
+            <p className="mt-1.5 text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-2xl">
+              {TEMPLATES_CATALOG.length} ready-made carousels and single-photo layouts across Couples, Coquette, Digicam, Editorial, and Travel.
             </p>
           </div>
 
@@ -169,7 +165,7 @@ export const TemplatesPage: React.FC = () => {
                     type="button"
                     data-template-mode-tab={tab.id}
                     onClick={() => setModeFilter(tab.id)}
-                    className={`min-h-[38px] sm:min-h-[34px] px-2 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center ${
+                    className={`min-h-[36px] sm:min-h-[32px] px-2.5 sm:px-3.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap flex items-center justify-center ${
                       active
                         ? 'bg-white dark:bg-slate-800 text-[#0492c2] shadow-sm'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -221,8 +217,8 @@ export const TemplatesPage: React.FC = () => {
         </div>
 
         {filteredTemplates.length === 0 && (
-          <div className="p-12 text-center rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-            <p className="font-bold text-base">No templates match "{searchQuery}"</p>
+          <div className="p-12 text-center horizon-list-group text-slate-500 dark:text-slate-400">
+            <p className="font-semibold text-base">No templates match &ldquo;{searchQuery}&rdquo;</p>
             <button
               type="button"
               onClick={() => {
@@ -230,9 +226,9 @@ export const TemplatesPage: React.FC = () => {
                 setModeFilter('all');
                 selectCategory('All');
               }}
-              className="mt-3 px-4 py-2 rounded-xl bg-[#0492c2] text-white text-xs font-bold"
+              className="mt-3 px-4 py-2 rounded-full horizon-glass-cta text-white text-xs font-semibold"
             >
-              Reset Filters
+              <span className="relative z-10">Reset Filters</span>
             </button>
           </div>
         )}

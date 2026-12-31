@@ -251,16 +251,15 @@ export const HomePage: React.FC = () => {
         {/* Personalized Greeting */}
         <section className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8]">
+            <p className="text-xs font-medium text-[#0492c2] dark:text-[#38bdf8]">
               {firstName ? `Welcome back, ${firstName}` : 'Horizon Studio'}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">
               What are you creating today?
             </h1>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold horizon-glass-btn text-slate-600 dark:text-slate-300">
-            <Sparkles className="w-3 h-3 text-[#0492c2]" />
-            Local-only · Free Plan
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Stored on device · Free Plan
           </span>
         </section>
 
@@ -305,28 +304,28 @@ export const HomePage: React.FC = () => {
             </div>
           </button>
 
-          {/* Quick Action Buttons */}
+          {/* Quick Action Buttons — open tonal surface, no stacked inner borders */}
           <div className="lg:col-span-5 rounded-[2rem] p-5 sm:p-6 flex flex-col justify-center horizon-glass">
-            <p className="hidden lg:block text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-              Quick Start
+            <p className="hidden lg:block text-sm font-semibold text-slate-500 dark:text-slate-400 mb-4">
+              Quick start
             </p>
-            <div className="grid grid-cols-4 lg:grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-4 lg:grid-cols-2 gap-3 sm:gap-3.5">
               {quickActions.map(({ id, label, sublabel, icon: Icon, onClick }) => (
                 <button
                   key={id}
                   type="button"
                   data-quick-action={id}
                   onClick={onClick}
-                  className="group flex flex-col lg:flex-row items-center lg:gap-3.5 gap-2 lg:p-3 lg:rounded-2xl transition-all active:scale-95 text-center lg:text-left lg:bg-white/60 lg:dark:bg-white/[0.06] lg:border lg:border-white/80 lg:dark:border-white/10 lg:hover:border-[#0492c2]/45 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] lg:dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                  className="group flex flex-col lg:flex-row items-center lg:gap-3.5 gap-2 lg:p-3 lg:rounded-2xl transition-all active:scale-95 text-center lg:text-left lg:hover:bg-slate-900/[0.035] lg:dark:hover:bg-white/[0.06]"
                 >
-                  <span className="w-14 h-14 lg:w-12 lg:h-12 rounded-full flex items-center justify-center transition-all group-hover:scale-105 shrink-0 horizon-glass-btn lg:bg-white lg:dark:bg-slate-900 text-[#0492c2] dark:text-[#38bdf8]">
-                    <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
+                  <span className="w-14 h-14 lg:w-11 lg:h-11 rounded-full flex items-center justify-center transition-all group-hover:scale-105 shrink-0 horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8]">
+                    <Icon className="w-5 h-5" strokeWidth={2} />
                   </span>
                   <div className="min-w-0">
-                    <span className="block text-xs sm:text-sm font-bold leading-tight truncate">
+                    <span className="block text-xs sm:text-sm font-semibold leading-tight truncate">
                       {label}
                     </span>
-                    <span className="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    <span className="hidden lg:block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                       {sublabel}
                     </span>
                   </div>
@@ -336,52 +335,48 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Creator Workflow Pipeline Strip */}
+        {/* Creator Workflow Strip — single calm hairline group instead of 5 square boxes */}
         <section
           data-section="workflow-strip"
-          className="rounded-3xl horizon-glass p-4 sm:p-5 space-y-3"
+          className="space-y-3"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 px-1">
             <div>
-              <h2 className="text-sm font-extrabold tracking-tight">Creator Workflow</h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Idea → Script → Edit → Schedule → Publish
+              <h2 className="text-base sm:text-lg font-bold tracking-tight">Workflow</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Idea → Script → Edit → Calendar → Publish
               </p>
             </div>
             <Link
               to="/calendar"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
             >
-              Open Calendar
+              Calendar
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div className="horizon-list-group overflow-hidden grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/50 dark:divide-white/[0.07]">
             <Link
               to="/ideas"
-              className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
             >
-              <span className="w-9 h-9 rounded-xl bg-[#0492c2]/10 text-[#0492c2] flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" />
-              </span>
+              <Sparkles className="w-4 h-4 text-[#0492c2] shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">1. Ideas</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                  {workflowStats.byStage.idea} raw
+                <p className="text-sm font-semibold truncate">Ideas</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {workflowStats.byStage.idea} saved
                 </p>
               </div>
             </Link>
 
             <Link
               to="/scripts"
-              className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
             >
-              <span className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
-                <FileText className="w-4 h-4" />
-              </span>
+              <FileText className="w-4 h-4 text-sky-500 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">2. Script</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-sm font-semibold truncate">Scripts</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {workflowStats.byStage.scripting} drafting
                 </p>
               </div>
@@ -390,44 +385,38 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => openCreate('chooser')}
-              className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3 text-left"
+              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3 text-left"
             >
-              <span className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
-                <Layers className="w-4 h-4" />
-              </span>
+              <Layers className="w-4 h-4 text-amber-500 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">3. Edit</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                  {totalProjects} local draft{totalProjects === 1 ? '' : 's'}
+                <p className="text-sm font-semibold truncate">Edit</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {totalProjects} draft{totalProjects === 1 ? '' : 's'}
                 </p>
               </div>
             </button>
 
             <Link
               to="/calendar"
-              className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
             >
-              <span className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
-                <Calendar className="w-4 h-4" />
-              </span>
+              <Calendar className="w-4 h-4 text-indigo-500 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">4. Calendar</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                  {workflowStats.scheduledThisMonth} this month
+                <p className="text-sm font-semibold truncate">Calendar</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {workflowStats.scheduledThisMonth} scheduled
                 </p>
               </div>
             </Link>
 
             <Link
               to="/calendar"
-              className="p-3 rounded-2xl horizon-glass-inset hover:border-[#0492c2]/45 transition-colors flex items-center gap-3"
+              className="col-span-2 sm:col-span-1 px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
             >
-              <span className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                <Send className="w-4 h-4" />
-              </span>
+              <Send className="w-4 h-4 text-emerald-500 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold truncate">5. Publish</p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-sm font-semibold truncate">Publish</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {workflowStats.publishedThisMonth} live · {workflowStats.streakDays}d streak
                 </p>
               </div>
@@ -435,19 +424,19 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Compact Recent Projects (top 4 only — full manager lives at /projects) */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Recent Projects</h2>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        {/* Compact Recent Projects — calm hairline list surface */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3 px-1">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold tracking-tight">Recent Projects</h2>
+              <span className="text-xs font-medium text-slate-400 tabular-nums">
                 {totalProjects}
               </span>
             </div>
             <Link
               to="/projects"
               data-nav-see-all-projects
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
             >
               See All
               <ArrowRight className="w-3.5 h-3.5" />
@@ -455,8 +444,8 @@ export const HomePage: React.FC = () => {
           </div>
 
           {recentPreview.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {recentPreview.map((item) => {
+            <div className="horizon-list-group overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y divide-slate-200/45 dark:divide-white/[0.06] md:divide-y-0">
+              {recentPreview.map((item, idx) => {
                 const isVideo = item.kind === 'video';
                 return (
                   <div
@@ -480,13 +469,15 @@ export const HomePage: React.FC = () => {
                         );
                       }
                     }}
-                    className="group flex items-center gap-3.5 p-3 rounded-2xl horizon-glass cursor-pointer transition-all hover:shadow-md hover:border-[#0492c2]/50"
+                    className={`group flex items-center gap-3.5 px-4 py-3.5 cursor-pointer transition-colors hover:bg-white/45 dark:hover:bg-white/[0.04] ${
+                      idx >= 2 ? 'md:border-t md:border-slate-200/45 md:dark:border-white/[0.06]' : ''
+                    } ${idx % 2 === 1 ? 'md:border-l md:border-slate-200/45 md:dark:border-white/[0.06]' : ''}`}
                   >
                     <div
-                      className={`w-14 h-14 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border ${
+                      className={`w-12 h-12 rounded-xl overflow-hidden shrink-0 flex items-center justify-center ${
                         isVideo
-                          ? 'bg-gradient-to-br from-[#0284c7] to-[#0f172a] border-slate-700/20'
-                          : 'bg-gradient-to-br from-sky-100 to-cyan-50 dark:from-slate-800 dark:to-slate-900 border-slate-200 dark:border-slate-700'
+                          ? 'bg-gradient-to-br from-[#0284c7] to-[#0f172a]'
+                          : 'bg-sky-500/10 dark:bg-white/[0.07]'
                       }`}
                     >
                       {item.kind !== 'video' && item.thumbnailUrl ? (
@@ -501,17 +492,20 @@ export const HomePage: React.FC = () => {
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="text-sm font-bold truncate">{item.title}</p>
-                      <p className="text-[11px] font-semibold text-[#0492c2] dark:text-[#38bdf8]">
-                        {item.kind === 'video'
-                          ? `Video · ${formatTimeUs(item.durationUs)}`
-                          : item.kind === 'carousel'
-                            ? `Carousel · ${item.slideCount} slides`
-                            : `Photo · ${item.aspectRatio}`}
-                      </p>
-                      <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <Clock className="w-3 h-3" />
-                        {formatUpdatedLabel(item.updatedAt)}
+                      <p className="text-sm font-semibold truncate">{item.title}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 truncate">
+                        <span className="text-[#0492c2] dark:text-[#38bdf8] font-medium">
+                          {item.kind === 'video'
+                            ? `Video · ${formatTimeUs(item.durationUs)}`
+                            : item.kind === 'carousel'
+                              ? `${item.slideCount} slides`
+                              : `Photo · ${item.aspectRatio}`}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1 text-slate-400">
+                          <Clock className="w-3 h-3" />
+                          {formatUpdatedLabel(item.updatedAt)}
+                        </span>
                       </p>
                     </div>
 
@@ -519,7 +513,7 @@ export const HomePage: React.FC = () => {
                       type="button"
                       aria-label={`Delete ${item.title}`}
                       onClick={(e) => void handleDeleteProject(item, e)}
-                      className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
+                      className="p-2 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -528,24 +522,24 @@ export const HomePage: React.FC = () => {
               })}
             </div>
           ) : (
-            <div className="rounded-3xl horizon-glass border border-dashed border-[#0492c2]/30 p-7 sm:p-9 text-center space-y-3">
-              <p className="text-sm font-bold">No projects on this device yet</p>
+            <div className="horizon-list-group p-8 sm:p-10 text-center space-y-3">
+              <p className="text-sm font-semibold">No projects on this device yet</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Everything you create is saved locally in your browser—start with a photo, carousel, or video.
+                Everything you create stays locally on your device—start with a photo, carousel, or video.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => openCreate('photo', 0)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white horizon-glass-cta"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white horizon-glass-cta"
                 >
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  New Photo
+                  <ImageIcon className="w-3.5 h-3.5 relative z-10" />
+                  <span className="relative z-10">New Photo</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => openCreate('video')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold horizon-glass-btn"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold horizon-glass-btn"
                 >
                   <Film className="w-3.5 h-3.5 text-[#0492c2]" />
                   New Video

@@ -16,7 +16,6 @@ import {
   Lightbulb,
   Briefcase,
   AlertTriangle,
-  Slash,
 } from 'lucide-react';
 import { ScriptBlock, ScriptBlockType, ScriptCalloutTone } from '../../types/workflow';
 import {
@@ -33,37 +32,37 @@ interface ScriptBlockEditorProps {
   focusMode?: boolean;
 }
 
-const CALLOUT_STYLES: Record<
+const CALLOUT_META: Record<
   ScriptCalloutTone,
-  { label: string; icon: React.ElementType; className: string; badgeClass: string }
+  { label: string; icon: React.ElementType; rail: string; tint: string; text: string }
 > = {
   hook: {
-    label: 'Hook · 0–3s',
+    label: 'Hook',
     icon: Sparkles,
-    className:
-      'border-[#0492c2]/35 bg-[#0492c2]/10 dark:bg-[#0492c2]/15 text-slate-900 dark:text-white',
-    badgeClass: 'text-[#0492c2] dark:text-[#38bdf8]',
+    rail: 'border-l-[#0492c2] dark:border-l-[#38bdf8]',
+    tint: 'bg-[#0492c2]/[0.05] dark:bg-[#38bdf8]/[0.07]',
+    text: 'text-[#0492c2] dark:text-[#38bdf8]',
   },
   info: {
-    label: 'Director Note',
+    label: 'Note',
     icon: Lightbulb,
-    className:
-      'border-indigo-400/35 bg-indigo-500/10 dark:bg-indigo-500/15 text-slate-900 dark:text-slate-100',
-    badgeClass: 'text-indigo-600 dark:text-indigo-300',
+    rail: 'border-l-slate-400 dark:border-l-slate-500',
+    tint: 'bg-slate-900/[0.03] dark:bg-white/[0.04]',
+    text: 'text-slate-600 dark:text-slate-300',
   },
   sponsor: {
-    label: 'Sponsor Read',
+    label: 'Sponsor',
     icon: Briefcase,
-    className:
-      'border-emerald-500/35 bg-emerald-500/10 dark:bg-emerald-500/15 text-slate-900 dark:text-slate-100',
-    badgeClass: 'text-emerald-700 dark:text-emerald-300',
+    rail: 'border-l-emerald-500',
+    tint: 'bg-emerald-500/[0.05] dark:bg-emerald-400/[0.07]',
+    text: 'text-emerald-700 dark:text-emerald-300',
   },
   warning: {
-    label: 'Retention Warning',
+    label: 'Reminder',
     icon: AlertTriangle,
-    className:
-      'border-amber-500/40 bg-amber-500/10 dark:bg-amber-500/15 text-slate-900 dark:text-slate-100',
-    badgeClass: 'text-amber-700 dark:text-amber-300',
+    rail: 'border-l-amber-500',
+    tint: 'bg-amber-500/[0.06] dark:bg-amber-400/[0.08]',
+    text: 'text-amber-700 dark:text-amber-300',
   },
 };
 
@@ -74,7 +73,6 @@ function AutoGrowTextarea({
   placeholder,
   className,
   ariaLabel,
-  autoFocus,
   inputRef,
 }: {
   value: string;
@@ -83,7 +81,6 @@ function AutoGrowTextarea({
   placeholder?: string;
   className?: string;
   ariaLabel?: string;
-  autoFocus?: boolean;
   inputRef?: (el: HTMLTextAreaElement | null) => void;
 }) {
   const localRef = useRef<HTMLTextAreaElement | null>(null);
@@ -92,7 +89,7 @@ function AutoGrowTextarea({
     const el = localRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.max(el.scrollHeight, 28)}px`;
+    el.style.height = `${Math.max(el.scrollHeight, 26)}px`;
   }, [value]);
 
   return (
@@ -102,7 +99,6 @@ function AutoGrowTextarea({
         inputRef?.(el);
       }}
       rows={1}
-      autoFocus={autoFocus}
       value={value}
       aria-label={ariaLabel}
       placeholder={placeholder}
@@ -114,11 +110,9 @@ function AutoGrowTextarea({
 }
 
 /**
- * Notion-inspired modular video script editor:
- * - Toggle between 2-Column A/B Script (Spoken A-Roll left | B-Roll / Visual cues right) & Flow Doc
- * - `/` Slash Command menu (type "/" in any block OR tap the "+ / Block" button)
- * - Headings, Spoken Lines, Callouts (Hook / Director / Sponsor / Warning), Toggles, To-Dos, Dividers
- * - Keyboard-friendly reordering, duplicating, and block insertion
+ * Calm, editorial script editor with zero nested box clutter:
+ * - "Simple" single reading column or "Side-by-side" (What you say | On screen)
+ * - Left-rail callouts, collapsible notes, checklists & "/" slash menu
  */
 export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
   blocks,
@@ -241,7 +235,11 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
     }
   };
 
-  const handlePrimaryKeyDown = (block: ScriptBlock, index: number, e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handlePrimaryKeyDown = (
+    block: ScriptBlock,
+    index: number,
+    e: React.KeyboardEvent<HTMLTextAreaElement>
+  ) => {
     if (slashTargetId === block.id) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -268,7 +266,6 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
       }
     }
 
-    // Enter creates a new Spoken Line right below (Shift+Enter inserts newline)
     if (e.key === 'Enter' && !e.shiftKey && block.type !== 'toggle') {
       e.preventDefault();
       insertAfter(block.id, block.type === 'todo' ? 'todo' : 'spoken');
@@ -283,281 +280,257 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
   const isTwoCol = layout === 'two-column';
 
   return (
-    <div data-component="script-block-editor" className="space-y-3">
-      {/* Editor Sub-toolbar: View mode switch + "/" helper */}
+    <div data-component="script-block-editor" className="space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="inline-flex p-1 rounded-full horizon-glass text-[11px] font-bold">
-          <button
-            type="button"
-            data-script-layout="two-column"
-            onClick={() => onLayoutChange('two-column')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full transition-all ${
-              isTwoCol
-                ? 'bg-white dark:bg-white/[0.16] text-[#0492c2] dark:text-[#7dd3fc] shadow-sm'
-                : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            <Columns2 className="w-3.5 h-3.5" />
-            2-Col A/B Script
-          </button>
+        <div className="inline-flex p-0.5 rounded-full bg-slate-900/[0.04] dark:bg-white/[0.06] text-xs font-medium">
           <button
             type="button"
             data-script-layout="document"
             onClick={() => onLayoutChange('document')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
               !isTwoCol
-                ? 'bg-white dark:bg-white/[0.16] text-[#0492c2] dark:text-[#7dd3fc] shadow-sm'
+                ? 'bg-white dark:bg-white/[0.14] text-slate-900 dark:text-white shadow-sm font-semibold'
                 : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             <AlignLeft className="w-3.5 h-3.5" />
-            Flow Doc
+            Simple
           </button>
-        </div>
-
-        <div className="flex items-center gap-2 text-[11px] text-slate-400">
-          <span className="hidden sm:inline-flex items-center gap-1">
-            Type <kbd className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-200">/</kbd> for blocks
-          </span>
           <button
             type="button"
-            data-action="script-open-slash-bottom"
-            onClick={() => {
-              const lastId = blocks[blocks.length - 1]?.id ?? null;
-              const newBlk = createScriptBlock('spoken', { text: '' });
-              onChange([...blocks, newBlk]);
-              setSlashTargetId(newBlk.id);
-              setSlashQuery('');
-              setSlashIndex(0);
-              if (lastId) setFocusBlockId(newBlk.id);
-            }}
-            className="inline-flex items-center gap-1 px-3 py-1 rounded-full horizon-glass-btn text-[11px] font-bold text-[#0492c2] dark:text-[#38bdf8]"
+            data-script-layout="two-column"
+            onClick={() => onLayoutChange('two-column')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
+              isTwoCol
+                ? 'bg-white dark:bg-white/[0.14] text-slate-900 dark:text-white shadow-sm font-semibold'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
           >
-            <Slash className="w-3 h-3" />
-            Add Block
+            <Columns2 className="w-3.5 h-3.5" />
+            Side-by-side
           </button>
         </div>
+
+        <button
+          type="button"
+          data-action="script-open-slash-bottom"
+          onClick={() => {
+            const newBlk = createScriptBlock('spoken', { text: '' });
+            onChange([...blocks, newBlk]);
+            setSlashTargetId(newBlk.id);
+            setSlashQuery('');
+            setSlashIndex(0);
+            setFocusBlockId(newBlk.id);
+          }}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#0492c2] dark:text-[#38bdf8] hover:bg-[#0492c2]/10 transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Add section
+        </button>
       </div>
 
-      {/* Column Headers for 2-Column A-Roll / B-Roll Mode (desktop) */}
       {isTwoCol && !focusMode && (
-        <div className="hidden md:grid md:grid-cols-12 gap-3 px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-          <span className="md:col-span-7">A-Roll · Spoken Dialogue &amp; Beats</span>
-          <span className="md:col-span-5 flex items-center gap-1">
-            <Video className="w-3 h-3 text-[#0492c2]" />
-            B-Roll · Shot / Text / SFX Cue
+        <div className="hidden md:grid md:grid-cols-12 gap-6 pb-2 border-b border-slate-200/60 dark:border-white/[0.07] text-xs font-medium text-slate-400">
+          <span className="md:col-span-7">What you say</span>
+          <span className="md:col-span-5 flex items-center gap-1.5">
+            <Video className="w-3.5 h-3.5" />
+            What&rsquo;s on screen
           </span>
         </div>
       )}
 
-      {/* Blocks Stack */}
-      <div className="space-y-2.5">
+      <div className="space-y-1">
         {blocks.map((block, index) => {
           const supportsBroll = isTwoCol && (block.type === 'spoken' || block.type === 'callout');
-          const calloutMeta = CALLOUT_STYLES[block.tone || 'info'];
-          const CalloutIcon = calloutMeta.icon;
+          const callout = CALLOUT_META[block.tone || 'info'];
+          const CalloutIcon = callout.icon;
           const isSlashOpen = slashTargetId === block.id;
 
           return (
             <div
               key={block.id}
               data-script-block={block.type}
-              className="group relative"
+              className={`group relative transition-colors ${
+                block.type === 'heading'
+                  ? 'pt-5 pb-1'
+                  : block.type === 'divider'
+                    ? 'py-4'
+                    : block.type === 'callout'
+                      ? `border-l-2 rounded-r-2xl px-4 py-3 my-2 ${callout.rail} ${callout.tint}`
+                      : 'py-2 border-b border-slate-200/40 dark:border-white/[0.05] last:border-b-0'
+              }`}
             >
-              {/* Main Row */}
-              <div
-                className={`rounded-2xl transition-all ${
-                  block.type === 'heading'
-                    ? 'pt-3 pb-1 px-2'
-                    : block.type === 'divider'
-                      ? 'py-2 px-2'
-                      : block.type === 'callout'
-                        ? `border p-3 sm:p-3.5 ${calloutMeta.className}`
-                        : block.type === 'toggle'
-                          ? 'horizon-glass-inset p-3'
-                          : block.type === 'todo'
-                            ? 'horizon-glass-inset px-3 py-2.5'
-                            : 'horizon-glass-inset px-3 py-2.5'
-                }`}
-              >
-                {block.type === 'divider' ? (
-                  <hr className="border-slate-300/70 dark:border-white/15" />
-                ) : (
-                  <div
-                    className={
-                      supportsBroll
-                        ? 'grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-4 items-start'
-                        : 'block'
-                    }
-                  >
-                    {/* PRIMARY / A-ROLL COLUMN */}
-                    <div className={supportsBroll ? 'md:col-span-7 min-w-0' : 'min-w-0'}>
-                      {block.type === 'heading' && (
+              {block.type === 'divider' ? (
+                <hr className="border-slate-200/80 dark:border-white/10" />
+              ) : (
+                <div
+                  className={
+                    supportsBroll
+                      ? 'grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-start'
+                      : 'block'
+                  }
+                >
+                  <div className={supportsBroll ? 'md:col-span-7 min-w-0' : 'min-w-0'}>
+                    {block.type === 'heading' && (
+                      <AutoGrowTextarea
+                        inputRef={(el) => {
+                          blockRefs.current[block.id] = el;
+                        }}
+                        ariaLabel="Section title"
+                        value={block.text}
+                        onChange={(v) => handlePrimaryChange(block, v)}
+                        onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
+                        placeholder="Section title…"
+                        className="text-lg font-bold tracking-tight text-slate-900 dark:text-white placeholder:text-slate-400/80"
+                      />
+                    )}
+
+                    {block.type === 'spoken' && (
+                      <AutoGrowTextarea
+                        inputRef={(el) => {
+                          blockRefs.current[block.id] = el;
+                        }}
+                        ariaLabel="Spoken line"
+                        value={block.text}
+                        onChange={(v) => handlePrimaryChange(block, v)}
+                        onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
+                        placeholder='Write what you want to say… (or type "/")'
+                        className="text-[15px] leading-[1.65] text-slate-800 dark:text-slate-100 placeholder:text-slate-400/80"
+                      />
+                    )}
+
+                    {block.type === 'callout' && (
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${callout.text}`}>
+                            <CalloutIcon className="w-3.5 h-3.5" />
+                            {callout.label}
+                          </span>
+                          <select
+                            aria-label="Highlight style"
+                            value={block.tone || 'info'}
+                            onChange={(e) =>
+                              updateBlock(block.id, { tone: e.target.value as ScriptCalloutTone })
+                            }
+                            className="bg-transparent text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none cursor-pointer"
+                          >
+                            <option value="hook">Hook</option>
+                            <option value="info">Note</option>
+                            <option value="sponsor">Sponsor</option>
+                            <option value="warning">Reminder</option>
+                          </select>
+                        </div>
                         <AutoGrowTextarea
                           inputRef={(el) => {
                             blockRefs.current[block.id] = el;
                           }}
-                          ariaLabel="Section heading"
+                          ariaLabel="Highlighted line"
                           value={block.text}
                           onChange={(v) => handlePrimaryChange(block, v)}
                           onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
-                          placeholder="Section heading (e.g. 0–3s · Hook)..."
-                          className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white placeholder:text-slate-400"
+                          placeholder="Your opening hook or key note…"
+                          className="text-[15px] font-medium leading-[1.6] text-slate-900 dark:text-white placeholder:text-slate-400/80"
                         />
-                      )}
+                      </div>
+                    )}
 
-                      {block.type === 'spoken' && (
-                        <AutoGrowTextarea
-                          inputRef={(el) => {
-                            blockRefs.current[block.id] = el;
-                          }}
-                          ariaLabel="Spoken dialogue line"
-                          value={block.text}
-                          onChange={(v) => handlePrimaryChange(block, v)}
-                          onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
-                          placeholder='Write spoken line… or type "/" for headings, hooks, toggles'
-                          className="text-sm leading-relaxed text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
-                        />
-                      )}
-
-                      {block.type === 'callout' && (
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider ${calloutMeta.badgeClass}`}
-                            >
-                              <CalloutIcon className="w-3 h-3" />
-                              {calloutMeta.label}
-                            </span>
-                            <select
-                              aria-label="Callout style"
-                              value={block.tone || 'info'}
-                              onChange={(e) =>
-                                updateBlock(block.id, { tone: e.target.value as ScriptCalloutTone })
-                              }
-                              className="bg-transparent text-[10px] font-bold text-slate-500 dark:text-slate-300 focus:outline-none cursor-pointer"
-                            >
-                              <option value="hook">Hook</option>
-                              <option value="info">Note</option>
-                              <option value="sponsor">Sponsor</option>
-                              <option value="warning">Warning</option>
-                            </select>
-                          </div>
-                          <AutoGrowTextarea
-                            inputRef={(el) => {
-                              blockRefs.current[block.id] = el;
-                            }}
-                            ariaLabel="Callout text"
-                            value={block.text}
-                            onChange={(v) => handlePrimaryChange(block, v)}
-                            onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
-                            placeholder="Write your hook, sponsor note, or retention warning..."
-                            className="text-sm font-semibold leading-relaxed placeholder:text-slate-400"
-                          />
-                        </div>
-                      )}
-
-                      {block.type === 'toggle' && (
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              aria-label={block.open ? 'Collapse toggle' : 'Expand toggle'}
-                              onClick={() => updateBlock(block.id, { open: !block.open })}
-                              className="p-0.5 rounded hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-500 shrink-0"
-                            >
-                              {block.open ? (
-                                <ChevronDown className="w-4 h-4" />
-                              ) : (
-                                <ChevronRight className="w-4 h-4" />
-                              )}
-                            </button>
-                            <AutoGrowTextarea
-                              inputRef={(el) => {
-                                blockRefs.current[block.id] = el;
-                              }}
-                              ariaLabel="Toggle title"
-                              value={block.text}
-                              onChange={(v) => handlePrimaryChange(block, v)}
-                              onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
-                              placeholder="Toggle title (e.g. Research, Alt Hooks, Sources)"
-                              className="text-sm font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
-                            />
-                          </div>
-                          {block.open && (
-                            <div className="pl-6 border-l-2 border-[#0492c2]/25">
-                              <AutoGrowTextarea
-                                ariaLabel="Toggle body notes"
-                                value={block.details || ''}
-                                onChange={(v) => updateBlock(block.id, { details: v })}
-                                placeholder="Hidden notes, alternate hooks, stats, or links (excluded from teleprompter & speaking time)..."
-                                className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 placeholder:text-slate-400"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {block.type === 'todo' && (
-                        <div className="flex items-start gap-2">
+                    {block.type === 'toggle' && (
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            aria-label={block.checked ? 'Mark incomplete' : 'Mark complete'}
-                            onClick={() => updateBlock(block.id, { checked: !block.checked })}
-                            className="mt-0.5 text-[#0492c2] shrink-0"
+                            aria-label={block.open ? 'Collapse note' : 'Expand note'}
+                            onClick={() => updateBlock(block.id, { open: !block.open })}
+                            className="p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white shrink-0"
                           >
-                            {block.checked ? (
-                              <CheckSquare className="w-4 h-4" />
+                            {block.open ? (
+                              <ChevronDown className="w-4 h-4" />
                             ) : (
-                              <Square className="w-4 h-4 text-slate-400" />
+                              <ChevronRight className="w-4 h-4" />
                             )}
                           </button>
                           <AutoGrowTextarea
                             inputRef={(el) => {
                               blockRefs.current[block.id] = el;
                             }}
-                            ariaLabel="To-do item"
+                            ariaLabel="Note title"
                             value={block.text}
                             onChange={(v) => handlePrimaryChange(block, v)}
                             onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
-                            placeholder="Prep or shot-list item..."
-                            className={`text-sm placeholder:text-slate-400 ${
-                              block.checked
-                                ? 'line-through text-slate-400 dark:text-slate-500'
-                                : 'text-slate-800 dark:text-slate-100'
-                            }`}
+                            placeholder="Collapsible note (extra ideas, alt hooks…)"
+                            className="text-sm font-semibold text-slate-700 dark:text-slate-200 placeholder:text-slate-400/80"
                           />
                         </div>
-                      )}
-                    </div>
+                        {block.open && (
+                          <div className="pl-6 border-l border-slate-200 dark:border-white/10">
+                            <AutoGrowTextarea
+                              ariaLabel="Note details"
+                              value={block.details || ''}
+                              onChange={(v) => updateBlock(block.id, { details: v })}
+                              placeholder="Extra thoughts kept out of your camera teleprompter…"
+                              className="text-sm leading-relaxed text-slate-500 dark:text-slate-400 placeholder:text-slate-400/70"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
 
-                    {/* RIGHT / B-ROLL VISUAL CUE COLUMN */}
-                    {supportsBroll && (
-                      <div className="md:col-span-5 md:border-l border-t md:border-t-0 border-slate-200/70 dark:border-white/10 pt-2 md:pt-0 md:pl-3.5 min-w-0">
-                        <span className="md:hidden inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-[#0492c2] dark:text-[#38bdf8] mb-0.5">
-                          <Video className="w-2.5 h-2.5" /> B-Roll / Visual Cue
-                        </span>
+                    {block.type === 'todo' && (
+                      <div className="flex items-start gap-2.5">
+                        <button
+                          type="button"
+                          aria-label={block.checked ? 'Mark incomplete' : 'Mark complete'}
+                          onClick={() => updateBlock(block.id, { checked: !block.checked })}
+                          className="mt-1 text-[#0492c2] shrink-0"
+                        >
+                          {block.checked ? (
+                            <CheckSquare className="w-4 h-4" />
+                          ) : (
+                            <Square className="w-4 h-4 text-slate-300 dark:text-slate-600" />
+                          )}
+                        </button>
                         <AutoGrowTextarea
-                          ariaLabel="B-Roll or visual cue"
-                          value={block.broll || ''}
-                          onChange={(v) => updateBlock(block.id, { broll: v })}
-                          placeholder="B-roll shot, angle, SFX, or on-screen text…"
-                          className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 placeholder:text-slate-400 italic"
+                          inputRef={(el) => {
+                            blockRefs.current[block.id] = el;
+                          }}
+                          ariaLabel="Checklist item"
+                          value={block.text}
+                          onChange={(v) => handlePrimaryChange(block, v)}
+                          onKeyDown={(e) => handlePrimaryKeyDown(block, index, e)}
+                          placeholder="Prep item…"
+                          className={`text-sm leading-relaxed placeholder:text-slate-400/80 ${
+                            block.checked
+                              ? 'line-through text-slate-400 dark:text-slate-500'
+                              : 'text-slate-700 dark:text-slate-200'
+                          }`}
                         />
                       </div>
                     )}
                   </div>
-                )}
-              </div>
 
-              {/* Compact Block Action Controls */}
-              <div className="flex items-center justify-end gap-1 mt-1 px-1 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
+                  {supportsBroll && (
+                    <div className="md:col-span-5 min-w-0 md:border-l border-slate-200/50 dark:border-white/[0.06] md:pl-4">
+                      <span className="md:hidden text-[11px] font-medium text-slate-400 block mb-0.5">
+                        On screen
+                      </span>
+                      <AutoGrowTextarea
+                        ariaLabel="On screen cue"
+                        value={block.broll || ''}
+                        onChange={(v) => updateBlock(block.id, { broll: v })}
+                        placeholder="Camera angle, B-roll, or text on screen…"
+                        className="text-sm leading-relaxed text-slate-500 dark:text-slate-400 placeholder:text-slate-400/65"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-0.5 mt-0.5 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                 <button
                   type="button"
                   onClick={() => insertAfter(block.id, 'spoken')}
-                  title="Add spoken line below"
-                  aria-label="Add block below"
-                  className="p-1 rounded-md hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-[#0492c2]"
+                  aria-label="Add line below"
+                  className="p-1 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-400 hover:text-[#0492c2]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -565,9 +538,8 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
                   type="button"
                   onClick={() => moveBlock(index, -1)}
                   disabled={index === 0}
-                  title="Move block up"
-                  aria-label="Move block up"
-                  className="p-1 rounded-md hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30"
+                  aria-label="Move up"
+                  className="p-1 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-400 disabled:opacity-25"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
@@ -575,40 +547,36 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
                   type="button"
                   onClick={() => moveBlock(index, 1)}
                   disabled={index === blocks.length - 1}
-                  title="Move block down"
-                  aria-label="Move block down"
-                  className="p-1 rounded-md hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30"
+                  aria-label="Move down"
+                  className="p-1 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-400 disabled:opacity-25"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => duplicateBlock(index)}
-                  title="Duplicate block"
-                  aria-label="Duplicate block"
-                  className="p-1 rounded-md hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  aria-label="Duplicate line"
+                  className="p-1 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-400"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteBlock(block.id)}
-                  title="Delete block"
-                  aria-label="Delete block"
-                  className="p-1 rounded-md hover:bg-rose-500/15 text-slate-400 hover:text-rose-500"
+                  aria-label="Delete line"
+                  className="p-1 rounded-full hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              {/* Floating "/" Slash Command Menu */}
               {isSlashOpen && (
                 <div
                   data-slash-menu
-                  className="absolute left-2 top-full mt-1 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-2xl horizon-glass-strong p-1.5 space-y-0.5 max-h-72 overflow-y-auto"
+                  className="absolute left-0 top-full mt-1 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-2xl horizon-glass-strong p-1.5 space-y-0.5 max-h-72 overflow-y-auto"
                 >
-                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                    <span>Insert Block</span>
+                  <div className="px-2.5 py-1 text-[11px] font-medium text-slate-400 flex items-center justify-between">
+                    <span>Choose type</span>
                     <button
                       type="button"
                       onClick={() => setSlashTargetId(null)}
@@ -618,7 +586,7 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
                     </button>
                   </div>
                   {filteredCommands.length === 0 ? (
-                    <p className="px-2.5 py-2 text-xs text-slate-400">No matching blocks</p>
+                    <p className="px-2.5 py-2 text-xs text-slate-400">No matches</p>
                   ) : (
                     filteredCommands.map((cmd, idx) => (
                       <button
@@ -628,16 +596,16 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
                         onClick={() => convertBlock(block.id, cmd)}
                         className={`w-full text-left px-2.5 py-2 rounded-xl flex items-center gap-2.5 transition-colors ${
                           idx === slashIndex
-                            ? 'bg-[#0492c2]/15 text-[#0492c2] dark:text-[#7dd3fc]'
-                            : 'hover:bg-slate-100/80 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200'
+                            ? 'bg-[#0492c2]/12 text-[#0492c2] dark:text-[#7dd3fc]'
+                            : 'hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.07] text-slate-700 dark:text-slate-200'
                         }`}
                       >
-                        <span className="w-7 h-7 rounded-lg bg-white/80 dark:bg-white/10 border border-white/70 dark:border-white/10 flex items-center justify-center text-xs font-extrabold shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-slate-900/[0.04] dark:bg-white/[0.08] flex items-center justify-center text-xs font-bold shrink-0">
                           {cmd.badge}
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-xs font-bold leading-tight">{cmd.label}</span>
-                          <span className="block text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          <span className="block text-xs font-semibold">{cmd.label}</span>
+                          <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
                             {cmd.description}
                           </span>
                         </span>
@@ -651,20 +619,19 @@ export const ScriptBlockEditor: React.FC<ScriptBlockEditorProps> = ({
         })}
       </div>
 
-      {/* Bottom Quick-Insert Row */}
-      <div className="pt-2 flex items-center gap-2 flex-wrap">
+      <div className="pt-3 flex items-center gap-2 flex-wrap">
         {[
-          { label: '+ Spoken Line', type: 'spoken' as ScriptBlockType },
+          { label: '+ Line', type: 'spoken' as ScriptBlockType },
           { label: '+ Heading', type: 'heading' as ScriptBlockType },
           { label: '+ Hook', type: 'callout' as ScriptBlockType, tone: 'hook' as ScriptCalloutTone },
-          { label: '+ Toggle Note', type: 'toggle' as ScriptBlockType },
-          { label: '+ Shot Task', type: 'todo' as ScriptBlockType },
+          { label: '+ Note', type: 'toggle' as ScriptBlockType },
+          { label: '+ Checklist', type: 'todo' as ScriptBlockType },
         ].map((btn) => (
           <button
             key={btn.label}
             type="button"
             onClick={() => insertAfter(blocks[blocks.length - 1]?.id ?? null, btn.type, btn.tone)}
-            className="px-3 py-1.5 rounded-full horizon-glass-btn text-[11px] font-bold text-slate-600 dark:text-slate-200"
+            className="px-3 py-1.5 rounded-full text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-900/[0.035] dark:bg-white/[0.05] hover:bg-slate-900/[0.07] dark:hover:bg-white/[0.09] transition-colors"
           >
             {btn.label}
           </button>

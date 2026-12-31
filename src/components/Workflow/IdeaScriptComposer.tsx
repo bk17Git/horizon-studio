@@ -607,20 +607,19 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
         </p>
       )}
 
-      {/* Nourished Output Studio Card */}
+      {/* Nourished Output Studio Card — open editorial sheet, hairline dividers */}
       {result && (
         <section
           data-section="nourished-script-result"
-          className="rounded-3xl horizon-glass-strong p-4 sm:p-5 space-y-4"
+          className="rounded-3xl horizon-glass p-5 sm:p-6 space-y-5"
         >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0492c2] dark:text-[#38bdf8]">
-                <Sparkles className="w-3 h-3" />
-                {aiProviderLabel ? `${aiProviderLabel} · ` : 'On-Device Script Studio · '}
-                {PLATFORM_META[result.plan.platform].label}
-              </span>
-              <h3 className="text-base font-extrabold mt-0.5 leading-snug">{result.plan.title}</h3>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs font-medium text-[#0492c2] dark:text-[#38bdf8]">
+                {aiProviderLabel ? `${aiProviderLabel} · ` : 'Draft ready · '}
+                {PLATFORM_META[result.plan.platform].label} · ~{result.estimatedSeconds}s
+              </p>
+              <h3 className="text-lg font-bold tracking-tight leading-snug">{result.plan.title}</h3>
             </div>
             <button
               type="button"
@@ -632,7 +631,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
                 setResult(null);
               }}
               aria-label="Clear script"
-              className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400"
+              className="p-1.5 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-400 shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -646,10 +645,10 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => runNourish(t.id)}
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 transition-colors ${
                     result.tone === t.id
-                      ? 'bg-[#0492c2] text-white border-[#0492c2]'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300'
+                      ? 'bg-[#0492c2] text-white'
+                      : 'horizon-glass-inset text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {t.label}
@@ -661,19 +660,19 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
               type="button"
               data-action="script-read-aloud"
               onClick={handleToggleSpeak}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#0492c2]/30 bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] text-[10px] font-bold shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0492c2]/10 text-[#0492c2] dark:text-[#38bdf8] text-xs font-semibold shrink-0 hover:bg-[#0492c2]/15 transition-colors"
             >
-              {speaking ? <Square className="w-3 h-3 fill-current" /> : <Volume2 className="w-3 h-3" />}
+              {speaking ? <Square className="w-3 h-3 fill-current" /> : <Volume2 className="w-3.5 h-3.5" />}
               <span>{speaking ? 'Stop' : `Listen · ~${result.estimatedSeconds}s`}</span>
             </button>
           </div>
 
-          {/* 3 Pickable Hook Options */}
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-              Pick Your Opening Hook
-            </span>
-            <div className="space-y-1.5">
+          {/* 3 Pickable Hook Options (hairline list, no nested boxes) */}
+          <div className="space-y-2 pt-4 border-t border-slate-200/55 dark:border-white/[0.08]">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Choose an opening line
+            </p>
+            <div className="divide-y divide-slate-200/45 dark:divide-white/[0.06]">
               {result.hookOptions.map((h) => {
                 const selected = result.plan.hook === h.text;
                 return (
@@ -681,13 +680,14 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
                     key={h.formula}
                     type="button"
                     onClick={() => handleSelectHook(h.text, h.formula)}
-                    className={`w-full text-left p-2.5 rounded-xl border text-xs transition-colors ${
+                    className={`w-full text-left py-2.5 px-3 -mx-1 rounded-xl text-sm leading-relaxed transition-colors ${
                       selected
-                        ? 'border-[#0492c2] bg-[#0492c2]/10 text-slate-900 dark:text-white font-semibold'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-[#0492c2]/40 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#0492c2]/10 text-slate-900 dark:text-white font-medium'
+                        : 'hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04] text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    <span className="text-[9px] font-extrabold uppercase text-[#0492c2] dark:text-[#38bdf8] mr-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] mr-2">
+                      {selected && <Check className="w-3 h-3" />}
                       {h.label}
                     </span>
                     {h.text}
@@ -697,63 +697,60 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
             </div>
           </div>
 
-          {/* Structured Script / Slide Beats */}
-          <div className="space-y-2">
+          {/* Structured Script / Slide Beats (left-rail editorial rhythm) */}
+          <div className="space-y-3 pt-4 border-t border-slate-200/55 dark:border-white/[0.08]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                {mode === 'video' ? 'Shot-by-Shot Script' : 'Slide-by-Slide Plan'}
-              </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-400">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {mode === 'video' ? 'Your script' : 'Slide-by-slide outline'}
+              </p>
+              <span className="inline-flex items-center gap-1 text-xs text-slate-400 tabular-nums">
                 <Clock className="w-3 h-3" /> {result.wordCount} words
               </span>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-3.5 pl-3.5 border-l-2 border-[#0492c2]/25 dark:border-[#38bdf8]/25">
               {result.scriptBeats.map((beat, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1"
-                >
-                  <span className="text-[10px] font-extrabold text-[#0492c2] dark:text-[#38bdf8] block">
+                <div key={idx} className="space-y-1">
+                  <span className="text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] block">
                     {beat.label}
                   </span>
-                  <p className="text-xs leading-relaxed text-slate-800 dark:text-slate-100">
+                  <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-100">
                     {beat.spoken}
                   </p>
-                  <p className="text-[10px] text-slate-400 italic">Visual cue: {beat.visualCue}</p>
+                  <p className="text-xs text-slate-400">On screen: {beat.visualCue}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Caption + Tags Snapshot */}
-          <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-1.5">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-              Draft Caption &amp; Hashtags
-            </span>
-            <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line line-clamp-4">
+          <div className="pt-4 border-t border-slate-200/55 dark:border-white/[0.08] space-y-1.5">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Caption draft
+            </p>
+            <p className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line line-clamp-4 leading-relaxed">
               {result.plan.caption}
             </p>
-            <p className="text-[11px] font-semibold text-[#0492c2] dark:text-[#38bdf8] break-words">
+            <p className="text-xs font-medium text-[#0492c2] dark:text-[#38bdf8] break-words">
               {result.plan.hashtags.join(' ')}
             </p>
           </div>
 
           {/* Next-Step Journey Buttons */}
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2.5 pt-2">
             <button
               type="button"
               data-action="composer-open-script-studio"
               onClick={() => void handleOpenScriptStudio()}
-              className="w-full py-2.5 px-4 rounded-xl horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-4 rounded-full horizon-glass-btn text-[#0492c2] dark:text-[#38bdf8] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
             >
               <FileText className="w-3.5 h-3.5" />
-              Open in Full Script Studio (2-Col A/B + Teleprompter)
+              Open in Script Studio
             </button>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button
                 type="button"
                 onClick={() => void handleOpenEditor()}
-                className="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl horizon-glass-cta text-white text-xs font-extrabold inline-flex items-center justify-center gap-1"
+                className="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-full horizon-glass-cta text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
               >
                 <span className="relative z-10">{mode === 'video' ? 'Edit Video' : 'Edit Slides'}</span>
                 <ArrowRight className="w-3.5 h-3.5 relative z-10" />
@@ -761,7 +758,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
               <button
                 type="button"
                 onClick={() => void handleSave(true)}
-                className="py-2.5 px-3 rounded-xl horizon-glass-btn text-xs font-bold inline-flex items-center justify-center gap-1"
+                className="py-2.5 px-3 rounded-full horizon-glass-btn text-xs font-medium inline-flex items-center justify-center gap-1"
               >
                 <CalendarPlus className="w-3.5 h-3.5 text-[#0492c2]" />
                 Schedule
@@ -769,7 +766,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
               <button
                 type="button"
                 onClick={() => void handleSave(false)}
-                className="py-2.5 px-3 rounded-xl horizon-glass-btn text-xs font-bold inline-flex items-center justify-center gap-1"
+                className="py-2.5 px-3 rounded-full horizon-glass-btn text-xs font-medium inline-flex items-center justify-center gap-1"
               >
                 <Bookmark className="w-3.5 h-3.5 text-[#0492c2]" />
                 Save Idea
@@ -777,7 +774,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
               <button
                 type="button"
                 onClick={() => void handleCopyScript()}
-                className="py-2.5 px-3 rounded-xl horizon-glass-btn text-xs font-bold inline-flex items-center justify-center gap-1"
+                className="py-2.5 px-3 rounded-full horizon-glass-btn text-xs font-medium inline-flex items-center justify-center gap-1"
               >
                 {copiedScript ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedScript ? 'Copied' : 'Copy'}
@@ -786,7 +783,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
           </div>
 
           {savedNotice && (
-            <p className="text-xs font-bold text-emerald-600 dark:text-emerald-300 text-center">
+            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-300 text-center">
               {savedNotice}
             </p>
           )}

@@ -773,129 +773,138 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ============================================================================
-   Apple-Style Liquid Glass System (Horizon Cyan / Slate Palette)
-   GPU-friendly frosted layers + specular rims (avoids nested blur readbacks)
+   Apple-Style Liquid Glass System (Calm, Minimal, Zero Box-Soup)
+   GPU-friendly frosted chrome + open tonal surfaces + crisp hairlines
    ============================================================================ */
 .horizon-liquid-bg {
-  background-color: #eef4fb;
+  background-color: #f3f6fa;
   background-image:
-    radial-gradient(62% 48% at 12% 4%, rgba(56, 189, 248, 0.24) 0%, transparent 65%),
-    radial-gradient(50% 44% at 92% 10%, rgba(129, 140, 248, 0.16) 0%, transparent 62%),
-    radial-gradient(55% 42% at 50% 96%, rgba(4, 146, 194, 0.15) 0%, transparent 65%);
+    radial-gradient(70% 52% at 15% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
+    radial-gradient(56% 48% at 90% 8%, rgba(4, 146, 194, 0.08) 0%, transparent 62%);
 }
 
 .dark .horizon-liquid-bg {
-  background-color: #050912;
+  background-color: #060a13;
   background-image:
-    radial-gradient(62% 48% at 12% 4%, rgba(4, 146, 194, 0.28) 0%, transparent 65%),
-    radial-gradient(48% 42% at 92% 12%, rgba(99, 102, 241, 0.18) 0%, transparent 62%),
-    radial-gradient(55% 44% at 52% 96%, rgba(56, 189, 248, 0.15) 0%, transparent 68%);
+    radial-gradient(68% 52% at 14% 0%, rgba(4, 146, 194, 0.2) 0%, transparent 66%),
+    radial-gradient(52% 44% at 88% 12%, rgba(56, 189, 248, 0.09) 0%, transparent 64%);
 }
 
 .horizon-glass {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 100%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.62) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 10px 26px -12px rgba(15, 23, 42, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(148, 163, 184, 0.14);
+    0 8px 24px -14px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 .dark .horizon-glass {
-  background: linear-gradient(150deg, rgba(30, 41, 59, 0.68) 0%, rgba(15, 23, 42, 0.58) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(155deg, rgba(26, 36, 54, 0.66) 0%, rgba(14, 21, 36, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 14px 32px -12px rgba(0, 0, 0, 0.54),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    0 12px 28px -14px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .horizon-glass-strong {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 253, 0.72) 100%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(246, 249, 253, 0.82) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
   border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
-    0 14px 34px -10px rgba(15, 23, 42, 0.16),
-    0 2px 6px rgba(4, 146, 194, 0.08),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(148, 163, 184, 0.18);
+    0 14px 36px -12px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .dark .horizon-glass-strong {
-  background: linear-gradient(160deg, rgba(24, 34, 54, 0.8) 0%, rgba(10, 16, 30, 0.72) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(160deg, rgba(20, 29, 46, 0.86) 0%, rgba(9, 14, 26, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 16px 38px -10px rgba(0, 0, 0, 0.68),
-    0 2px 10px rgba(56, 189, 248, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    0 18px 42px -12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-/* Nested surface: no duplicate backdrop-filter readback — stays 60fps inside .horizon-glass */
+/* Soft tonal well — zero boxy borders inside glass cards */
 .horizon-glass-inset {
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    inset 0 1px 2px rgba(15, 23, 42, 0.04),
-    0 2px 8px rgba(15, 23, 42, 0.04);
+  background: rgba(15, 23, 42, 0.032);
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.horizon-glass-inset:focus-within {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(4, 146, 194, 0.35);
 }
 
 .dark .horizon-glass-inset {
-  background: rgba(6, 11, 22, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.36);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid transparent;
 }
 
-/* Nested button: crisp specular rim without triggering per-button GPU blur passes */
+.dark .horizon-glass-inset:focus-within {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+/* Borderless hairline-separated list surface (replaces square-box grids) */
+.horizon-list-group {
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+.dark .horizon-list-group {
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset;
+}
+
+/* Floating glass pill button — subtle specular rim, zero nested blur cost */
 .horizon-glass-btn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(241, 245, 249, 0.76) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.07);
   box-shadow:
-    0 4px 12px -4px rgba(15, 23, 42, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
-  transition: transform 140ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    0 2px 8px -3px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
 }
 
 .horizon-glass-btn:hover {
-  border-color: rgba(4, 146, 194, 0.45);
-  box-shadow:
-    0 6px 16px -6px rgba(4, 146, 194, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(4, 146, 194, 0.3);
 }
 
 .dark .horizon-glass-btn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 5px 14px -6px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 3px 10px -4px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .dark .horizon-glass-btn:hover {
-  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(56, 189, 248, 0.35);
 }
 
 .horizon-glass-cta {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.94) 0%, rgba(4, 146, 194, 0.96) 55%, rgba(2, 108, 152, 0.98) 100%);
-  border: 1px solid rgba(186, 230, 253, 0.58);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0492c2 58%, #02729c 100%);
+  border: 1px solid rgba(186, 230, 253, 0.42);
   box-shadow:
-    0 14px 32px -10px rgba(4, 146, 194, 0.56),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
-    inset 0 -1px 0 rgba(2, 6, 23, 0.22);
+    0 10px 26px -10px rgba(4, 146, 194, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 .horizon-glass-cta::before {
   content: '';
   position: absolute;
-  inset: 0 0 50% 0;
+  inset: 0 0 52% 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
   pointer-events: none;
 }
 

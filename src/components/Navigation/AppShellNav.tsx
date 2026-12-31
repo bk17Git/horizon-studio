@@ -81,10 +81,10 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
                   type="button"
                   data-desktop-nav={id}
                   onClick={() => navigate(path)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-full text-xs lg:text-sm font-bold border transition-all whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-full text-xs lg:text-sm font-semibold transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#0492c2]/15 text-[#0492c2] dark:bg-[#38bdf8]/20 dark:text-[#7dd3fc] border-[#0492c2]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                      : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#0492c2]/14 text-[#0492c2] dark:bg-[#38bdf8]/20 dark:text-[#7dd3fc] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

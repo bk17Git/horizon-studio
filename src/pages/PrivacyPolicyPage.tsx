@@ -56,6 +56,11 @@ export const PrivacyPolicyPage: React.FC = () => {
           To help users signed in on multiple devices (such as a laptop and a phone), Horizon Studio stores only lightweight project metadata linked to your account: project title, format/type (photo, carousel, or video), aspect ratio, slide count, active/deleted status, timestamps, and a random device identifier with a browser-derived or user-chosen device label. This metadata is shown inside your Profile so you can see total projects created and which device stores each project.
         </p>
 
+        <h3>Camera &amp; microphone (Camera Teleprompter)</h3>
+        <p>
+          If you choose <strong>Camera Teleprompter</strong>, Horizon Studio requests access to your device&rsquo;s camera and microphone strictly to preview your framing, show the top-edge script overlay, and record takes directly in your browser. Recorded photos and videos stay 100% locally on your device for download or editing and are <strong>never</strong> uploaded to Horizon Studio servers or AI providers.
+        </p>
+
         <h3>Optional text-only AI assistance</h3>
         <p>
           When you explicitly click an AI writing action (such as <strong>Write with Free AI</strong> or <strong>AI Polish</strong>), only the short text prompt you submit (along with format, platform, niche, and tone) is sent statelessly over HTTPS through Horizon Studio&rsquo;s Cloudflare Worker proxy to <strong>Cloudflare Workers AI</strong> (primary; zero data retention by default and no model training on customer content) or <strong>Groq</strong> (fallback; Global Zero Data Retention enabled). Your photos, videos, audio files, thumbnails, and stored local projects are <strong>never</strong> uploaded or sent to AI providers.
