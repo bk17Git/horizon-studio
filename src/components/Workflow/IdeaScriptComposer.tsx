@@ -19,6 +19,7 @@ import {
   X,
   FileText,
   Shuffle,
+  PenLine,
 } from 'lucide-react';
 import {
   ContentFormat,
@@ -378,6 +379,35 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
     navigate(`/scripts?id=${encodeURIComponent(saved.id)}`);
   };
 
+  const handleWriteOwnScript = async () => {
+    const rawTitle = prompt.trim();
+    const blankBlocks = [
+      createScriptBlock('heading', { text: 'Opening hook' }),
+      createScriptBlock('callout', {
+        tone: 'hook',
+        text: rawTitle ? rawTitle : '',
+        broll: '',
+      }),
+      createScriptBlock('heading', { text: 'Full script' }),
+      createScriptBlock('spoken', { text: '', broll: '' }),
+    ];
+    const base = createBlankContentItem({
+      title: rawTitle ? rawTitle.slice(0, 72) : 'Untitled script',
+      niche,
+      platform,
+      format: formatForMode,
+      stage: 'scripting',
+      scriptBlocks: blankBlocks,
+      scriptLayout: 'document',
+      scriptWpm: DEFAULT_SCRIPT_WPM,
+      targetSeconds: mode === 'video' ? (scriptLength === 'long' ? 480 : scriptLength === 'medium' ? 120 : 60) : 45,
+      iconEmoji: mode === 'video' ? '🎬' : '📸',
+    });
+    const saved = await saveContentPlan(base);
+    onSaved?.(saved);
+    navigate(`/scripts?id=${encodeURIComponent(saved.id)}`);
+  };
+
   const nicheShort = NICHE_CATALOG.find((n) => n.id === niche)?.label.split(' ')[0] || 'Creator';
   const platformShort = PLATFORM_META[platform].shortLabel;
 
@@ -642,6 +672,17 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
           <span>Generate Random Ideas</span>
         </button>
       </div>
+
+      {/* Manual script creation right beneath Generate Random Ideas */}
+      <button
+        type="button"
+        data-action="composer-write-own-script"
+        onClick={() => void handleWriteOwnScript()}
+        className="w-full h-11 rounded-full font-semibold text-xs sm:text-sm text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-all active:scale-[0.985] horizon-glass-inset hover:bg-white/80 dark:hover:bg-white/10"
+      >
+        <PenLine className="w-4 h-4 text-[#0492c2]" />
+        <span>Write My Own Script</span>
+      </button>
 
       {aiNote && (
         <p className="text-[11px] font-semibold text-[#0492c2] dark:text-[#38bdf8] px-1">

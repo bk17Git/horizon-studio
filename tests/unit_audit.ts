@@ -33,6 +33,7 @@ import {
   trackPageView,
   trackEvent,
 } from '../src/utils/analytics';
+import { computePushedStack, computePoppedBackTarget } from '../src/utils/navHistory';
 import {
   detectDeviceKind,
   sanitizeDeviceName,
@@ -1400,6 +1401,36 @@ assert(
     composerSrc.includes('Full YouTube (5m+)') &&
     scriptsPageSrc.includes('res.data.beats.length < 3'),
   'AI script proxy guarantees full multi-beat scripts (no hook-only truncation), supports YouTube long-form, and guards Script Studio Polish'
+);
+
+// 27. Safe In-App Back Navigation Stack & Manual "Write My Own Script" Button
+let testStack: string[] = [];
+testStack = computePushedStack(testStack, '/');
+testStack = computePushedStack(testStack, '/login'); // ignored
+testStack = computePushedStack(testStack, '/ideas');
+testStack = computePushedStack(testStack, '/scripts?id=s1');
+testStack = computePushedStack(testStack, '/video?projectId=r1');
+const pop1 = computePoppedBackTarget(testStack, '/video?projectId=r1', '/');
+const pop2 = computePoppedBackTarget(pop1.nextStack, pop1.target, '/');
+const pop3 = computePoppedBackTarget(pop2.nextStack, pop2.target, '/');
+const popCold = computePoppedBackTarget([], '/templates', '/');
+const videoEditorNavSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/VideoEditorPage.tsx'), 'utf8');
+const editorNavSrc = fs.readFileSync(path.join(process.cwd(), 'src/pages/EditorPage.tsx'), 'utf8');
+const legalNavSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/Legal/LegalLayout.tsx'), 'utf8');
+assert(
+  pop1.target === '/scripts?id=s1' &&
+    pop2.target === '/ideas' &&
+    pop3.target === '/' &&
+    popCold.target === '/' &&
+    appShellNavSrc.includes('data-nav-back') &&
+    appShellNavSrc.includes('useSafeBack') &&
+    videoEditorNavSrc.includes('useSafeBack') &&
+    editorNavSrc.includes('useSafeBack') &&
+    legalNavSrc.includes('useSafeBack') &&
+    appSrc.includes('recordVisitedRoute') &&
+    composerSrc.includes('data-action="composer-write-own-script"') &&
+    composerSrc.includes('Write My Own Script'),
+  'Safe in-app back navigation stack (no login/external loops, universal top Back arrows) and Write My Own Script button pass'
 );
 
 console.log('\n----------------------------------------------------');

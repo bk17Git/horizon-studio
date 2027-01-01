@@ -40,6 +40,7 @@ import {
   saveVideoProject,
 } from '../utils/videoStorage';
 import { setPendingDirectPhoto } from '../platform/media';
+import { useSafeBack } from '../utils/navHistory';
 import { webVideoEngine } from '../platform/video.web';
 import { HorizonLogo } from '../components/Branding/HorizonLogo';
 import {
@@ -98,6 +99,7 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
   projectId,
 }) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack('/');
 
   const [history, setHistory] = useState(() =>
     createVideoHistory(
@@ -958,9 +960,10 @@ export const VideoEditorPage: React.FC<VideoEditorPageProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => navigate('/')}
-            aria-label="Back to Home"
-            className="p-2 rounded-xl hover:bg-white/10 text-slate-300 shrink-0"
+            data-nav-back
+            onClick={() => goBack('/')}
+            aria-label="Go back"
+            className="p-2 rounded-full hover:bg-white/10 text-slate-300 shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>

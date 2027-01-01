@@ -1,10 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Home, LayoutTemplate, FolderOpen, User, HelpCircle, Plus, Sparkles, Calendar, FileText } from 'lucide-react';
+import { Home, LayoutTemplate, FolderOpen, User, HelpCircle, Plus, Sparkles, Calendar, FileText, ArrowLeft } from 'lucide-react';
 import { HorizonLogo } from '../Branding/HorizonLogo';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 import { AuthButton } from '../Auth/AuthButton';
 import { useAuth } from '../../context/AuthContext';
+import { useSafeBack } from '../../utils/navHistory';
 
 export type AppNavTab = 'home' | 'ideas' | 'scripts' | 'calendar' | 'templates' | 'projects' | 'profile';
 
@@ -12,22 +13,28 @@ interface AppShellNavProps {
   activeTab: AppNavTab;
   onOpenCreate?: () => void;
   onOpenHelp?: () => void;
+  onBack?: () => void;
+  backLabel?: string;
   hideMobileTopBar?: boolean;
 }
 
 /**
  * Shared responsive navigation shell:
- * - Desktop (md+): top header bar with Home, Ideas, Calendar, Templates, Projects, utility controls, Profile avatar, and optional + New Project.
- * - Mobile (<md): optional compact top bar + sleek floating pill bottom bar with centered glowing + button.
+ * - Desktop (md+): top header bar with Back arrow on sub-pages, primary tabs, utility controls, Profile avatar, and optional + New Project.
+ * - Mobile (<md): top bar with Back arrow on sub-pages + sleek floating pill bottom bar with centered glowing + button.
  */
 export const AppShellNav: React.FC<AppShellNavProps> = ({
   activeTab,
   onOpenCreate,
   onOpenHelp,
+  onBack,
+  backLabel = 'Go back',
   hideMobileTopBar = false,
 }) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack('/');
   const { user } = useAuth();
+  const showBackArrow = activeTab !== 'home' || Boolean(onBack);
 
   const avatarUrl =
     typeof user?.user_metadata?.avatar_url === 'string' &&
@@ -54,22 +61,36 @@ export const AppShellNav: React.FC<AppShellNavProps> = ({
         className={`${hideMobileTopBar ? 'hidden md:block' : 'block'} sticky top-0 z-40 border-b transition-colors bg-white/92 dark:bg-[#080d1a]/92 md:bg-white/75 md:dark:bg-[#080d1a]/75 md:backdrop-blur-md border-white/75 dark:border-white/10 shadow-[0_4px_18px_-12px_rgba(15,23,42,0.1)]`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          {/* Brand */}
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="flex items-center gap-2.5 shrink-0 text-left group"
-          >
-            <HorizonLogo size="md" />
-            <div className="leading-tight">
-              <span className="block text-[16px] sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Horizon
-              </span>
-              <span className="hidden sm:block text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                from LightWayCo
-              </span>
-            </div>
-          </button>
+          {/* Left: Safe Back Arrow (on sub-pages) + Brand */}
+          <div className="flex items-center gap-2 shrink-0 min-w-0">
+            {showBackArrow && (
+              <button
+                type="button"
+                data-nav-back
+                onClick={() => (onBack ? onBack() : goBack('/'))}
+                aria-label={backLabel}
+                title={backLabel}
+                className="w-9 h-9 rounded-full horizon-glass-btn flex items-center justify-center text-slate-700 dark:text-slate-100 hover:text-[#0492c2] dark:hover:text-[#38bdf8] shrink-0 active:scale-95 transition-transform"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="flex items-center gap-2.5 shrink-0 text-left group"
+            >
+              <HorizonLogo size="md" />
+              <div className="leading-tight">
+                <span className="block text-[16px] sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  Horizon
+                </span>
+                <span className="hidden sm:block text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  from LightWayCo
+                </span>
+              </div>
+            </button>
+          </div>
 
           {/* Desktop Primary Tabs */}
           <div className="hidden md:flex items-center gap-1 p-1 rounded-full horizon-glass">

@@ -5,6 +5,7 @@ import { AuthModal } from './components/Auth/AuthModal';
 import { AuthGate } from './components/Auth/AuthGate';
 import { sanitizeAspectRatio, sanitizeSlideCount, sanitizeBackground } from './utils/validation';
 import { initAnalytics, trackPageView } from './utils/analytics';
+import { recordVisitedRoute } from './utils/navHistory';
 import { HorizonLogo } from './components/Branding/HorizonLogo';
 
 // Route-level code splitting keeps the initial Home bundle lean and fast to parse
@@ -29,6 +30,7 @@ function AnalyticsTracker() {
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
+    recordVisitedRoute(`${location.pathname}${location.search}`);
     const isEditor = location.pathname.startsWith('/editor');
     const isVideo = location.pathname.startsWith('/video');
     const isTemplates = location.pathname.startsWith('/templates');
@@ -113,7 +115,7 @@ function AnalyticsTracker() {
                           : 'https://horizon.lightwayco.space/'
       );
     }
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     trackPageView(location.pathname);

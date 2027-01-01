@@ -15,6 +15,7 @@ import {
   computeDirectPhotoCanvasSize,
 } from '../types/scrl';
 import { consumePendingDirectPhoto } from '../platform/media';
+import { useSafeBack } from '../utils/navHistory';
 import {
   saveProjectToStorage,
   saveCrashCheckpointSync,
@@ -70,6 +71,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   backgroundColor: defaultBg = '#ffffff',
 }) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack('/');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const ratioParam = sanitizeAspectRatio(searchParams.get('ratio'), defaultRatio);
@@ -787,7 +789,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         onBack={async () => {
           saveCrashCheckpointSync(projectRef.current);
           await saveProjectToStorage(projectRef.current);
-          navigate('/');
+          goBack('/');
         }}
         onOpenPhotos={() => {
           setProject((p) => ({ ...p, activeTab: 'photos' }));

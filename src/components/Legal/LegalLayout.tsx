@@ -1,9 +1,11 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { HorizonLogo } from '../Branding/HorizonLogo';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 import { AuthButton } from '../Auth/AuthButton';
+
+import { useSafeBack } from '../../utils/navHistory';
 
 interface LegalLayoutProps {
   activePage: 'privacy' | 'terms';
@@ -20,7 +22,7 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
   lastUpdated,
   children,
 }) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack('/');
 
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300 bg-white dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100">
@@ -33,12 +35,13 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => navigate('/')}
-              aria-label="Back to Horizon Studio home"
-              className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-xl text-xs font-semibold transition-colors shrink-0 text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              data-nav-back
+              onClick={() => goBack('/')}
+              aria-label="Go back"
+              className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-full text-xs font-semibold transition-colors shrink-0 text-slate-600 dark:text-slate-300 hover:text-[#0492c2] dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
+              <span className="hidden sm:inline">Back</span>
             </button>
             <Link to="/" className="flex items-center gap-2 min-w-0">
               <HorizonLogo size="md" />

@@ -526,7 +526,13 @@ export const ScriptsPage: React.FC = () => {
       data-page="scripts"
       className="min-h-screen font-sans overflow-x-hidden flex flex-col transition-colors duration-200 horizon-liquid-bg text-slate-900 dark:text-slate-100"
     >
-      {!focusMode && <AppShellNav activeTab="scripts" />}
+      {!focusMode && (
+        <AppShellNav
+          activeTab="scripts"
+          onBack={isEditing ? closeScript : undefined}
+          backLabel={isEditing ? 'Back to Scripts' : 'Go back'}
+        />
+      )}
 
       {/* ================= CALM EDITORIAL WRITING CANVAS ================= */}
       {isEditing && draft && metrics ? (
