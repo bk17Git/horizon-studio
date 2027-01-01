@@ -1373,6 +1373,17 @@ assert(
   'Seamless OPFS/IndexedDB camera-to-editor handoff, WebM duration fallback, zero 60fps mic re-render loop, and mobile GPU blur/animation optimizations pass'
 );
 
+// 25. Streamlined Home Page (Weekly Calendar, No Workflow Strip, No Recent Projects, Mobile Templates Button)
+assert(
+  homePageSrc.includes('data-section="weekly-calendar"') &&
+    homePageSrc.includes('data-week-day=') &&
+    !homePageSrc.includes('data-section="workflow-strip"') &&
+    !homePageSrc.includes('Recent Projects') &&
+    homePageSrc.includes('data-nav-templates-mobile') &&
+    homePageSrc.includes('hidden md:block space-y-4'),
+  'Home page shows weekly calendar + scheduled posts, removes Workflow strip and Recent Projects, and replaces mobile templates grid with Browse Templates button'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

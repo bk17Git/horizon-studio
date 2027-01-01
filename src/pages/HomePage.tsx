@@ -6,31 +6,18 @@ import {
   Layers,
   Film,
   LayoutTemplate,
-  Trash2,
   ArrowRight,
-  Clock,
-  Sparkles,
+  ChevronRight,
   Calendar,
-  Send,
-  FileText,
 } from 'lucide-react';
-import { computeWorkflowStats, loadContentPlans } from '../utils/workflowStorage';
-import { ContentPlanItem } from '../types/workflow';
+import { getTodayLocalIso, loadContentPlans } from '../utils/workflowStorage';
+import { ContentPlanItem, PLATFORM_META, WORKFLOW_STAGES } from '../types/workflow';
 import { AspectRatioType } from '../types/scrl';
-import { SavedVideoProjectMeta } from '../types/video';
 import {
-  loadSavedProjects,
-  deleteSavedProject,
-  SavedProjectMeta,
   markTutorialSeen,
   readNewProjectDraftPrefs,
   saveNewProjectDraftPrefs,
 } from '../utils/storage';
-import {
-  loadSavedVideoProjects,
-  deleteSavedVideoProject,
-} from '../utils/videoStorage';
-import { formatTimeUs } from '../engine/time';
 import { TEMPLATES_CATALOG, TemplateCatalogItem } from '../data/templatePresets';
 import { TemplateCard } from '../components/Templates/TemplateCard';
 import { AppShellNav } from '../components/Navigation/AppShellNav';
@@ -40,37 +27,42 @@ import { PWAInstallPrompt } from '../components/PWA/PWAInstallPrompt';
 import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../utils/analytics';
 
-type UnifiedProjectItem =
-  | {
-      kind: 'photo' | 'carousel';
-      id: string;
-      title: string;
-      updatedAt: number;
-      aspectRatio: string;
-      slideCount: number;
-      thumbnailUrl?: string;
-    }
-  | {
-      kind: 'video';
-      id: string;
-      title: string;
-      updatedAt: number;
-      aspectRatio: string;
-      durationUs: number;
-    };
+const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function formatUpdatedLabel(ts: number): string {
-  if (!ts) return 'Saved locally';
-  try {
-    return new Date(ts).toLocaleString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return 'Saved locally';
-  }
+interface WeekDaySlot {
+  iso: string;
+  weekday: string;
+  dayNum: number;
+  shortLabel: string;
+  isToday: boolean;
+}
+
+function buildCurrentWeek(today: Date): WeekDaySlot[] {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  start.setDate(start.getDate() - start.getDay());
+  const todayIso = getTodayLocalIso(today);
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const iso = getTodayLocalIso(d);
+    return {
+      iso,
+      weekday: WEEKDAY_SHORT[d.getDay()],
+      dayNum: d.getDate(),
+      shortLabel: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      isToday: iso === todayIso,
+    };
+  });
+}
+
+function formatIsoShort(iso?: string | null): string {
+  if (!iso) return 'Unscheduled';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 export const HomePage: React.FC = () => {
@@ -86,9 +78,8 @@ export const HomePage: React.FC = () => {
   const [createInitialTab, setCreateInitialTab] = useState<CreateProjectTab>('chooser');
   const [showHelpModal, setShowHelpModal] = useState(false);
 
-  const [recentProjects, setRecentProjects] = useState<SavedProjectMeta[]>([]);
-  const [recentVideos, setRecentVideos] = useState<SavedVideoProjectMeta[]>([]);
   const [contentPlans, setContentPlans] = useState<ContentPlanItem[]>([]);
+  const [selectedDayIso, setSelectedDayIso] = useState<string | null>(null);
 
   useEffect(() => {
     saveNewProjectDraftPrefs({
@@ -101,12 +92,6 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     let active = true;
     const refresh = () => {
-      loadSavedProjects().then((list) => {
-        if (active) setRecentProjects(list);
-      });
-      loadSavedVideoProjects().then((list) => {
-        if (active) setRecentVideos(list);
-      });
       loadContentPlans().then((list) => {
         if (active) setContentPlans(list);
       });
@@ -140,44 +125,30 @@ export const HomePage: React.FC = () => {
     navigate(`/editor?template=${encodeURIComponent(tmpl.id)}`);
   };
 
-  const handleDeleteProject = async (item: UnifiedProjectItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (item.kind === 'video') {
-      await deleteSavedVideoProject(item.id);
-      setRecentVideos((prev) => prev.filter((v) => v.id !== item.id));
-    } else {
-      await deleteSavedProject(item.id);
-      setRecentProjects((prev) => prev.filter((p) => p.id !== item.id));
-    }
-  };
+  const weekDays = useMemo(() => buildCurrentWeek(new Date()), []);
+  const weekIsoSet = useMemo(() => new Set(weekDays.map((d) => d.iso)), [weekDays]);
+  const weekRangeLabel = `${weekDays[0].shortLabel} – ${weekDays[6].shortLabel}`;
 
-  const recentPreview = useMemo<UnifiedProjectItem[]>(() => {
-    const photos: UnifiedProjectItem[] = recentProjects.map((p) => {
-      const firstImg = p.state.layers.find(
-        (l): l is Extract<typeof l, { type: 'image' }> => l.type === 'image' && Boolean(l.src)
-      );
-      return {
-        kind: p.slideCount === 0 ? 'photo' : 'carousel',
-        id: p.id,
-        title: p.title || (p.slideCount === 0 ? 'Direct Photo' : 'Untitled Carousel'),
-        updatedAt: p.updatedAt || 0,
-        aspectRatio: p.aspectRatio,
-        slideCount: p.slideCount,
-        thumbnailUrl: firstImg?.src,
-      };
-    });
-    const videos: UnifiedProjectItem[] = recentVideos.map((v) => ({
-      kind: 'video',
-      id: v.id,
-      title: v.title || 'Untitled Video',
-      updatedAt: v.updatedAt || 0,
-      aspectRatio: v.aspectRatio,
-      durationUs: v.durationUs,
-    }));
-    return [...photos, ...videos]
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-      .slice(0, 4);
-  }, [recentProjects, recentVideos]);
+  const postsByDay = useMemo(() => {
+    const map = new Map<string, ContentPlanItem[]>();
+    for (const item of contentPlans) {
+      if (!item.scheduledDate || !weekIsoSet.has(item.scheduledDate)) continue;
+      const list = map.get(item.scheduledDate) || [];
+      list.push(item);
+      map.set(item.scheduledDate, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => (a.scheduledTime || '18:00').localeCompare(b.scheduledTime || '18:00'));
+    }
+    return map;
+  }, [contentPlans, weekIsoSet]);
+
+  const visibleWeekPosts = useMemo(() => {
+    if (selectedDayIso) {
+      return postsByDay.get(selectedDayIso) || [];
+    }
+    return weekDays.flatMap((d) => postsByDay.get(d.iso) || []);
+  }, [selectedDayIso, postsByDay, weekDays]);
 
   const popularTemplates = useMemo(() => {
     const picks = ['ft-her-soft-launch', 'coquette-ribbon-diary', 'paris-editorial', 'y2k-digicam-flash'];
@@ -232,9 +203,6 @@ export const HomePage: React.FC = () => {
       onClick: () => navigate('/templates'),
     },
   ];
-
-  const totalProjects = recentProjects.length + recentVideos.length;
-  const workflowStats = useMemo(() => computeWorkflowStats(contentPlans), [contentPlans]);
 
   return (
     <div
@@ -335,242 +303,186 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Creator Workflow Strip — single calm hairline group instead of 5 square boxes */}
+        {/* Weekly Calendar & Scheduled Posts */}
         <section
-          data-section="workflow-strip"
+          data-section="weekly-calendar"
           className="space-y-3"
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <div>
-              <h2 className="text-base sm:text-lg font-bold tracking-tight">Workflow</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Idea → Script → Edit → Calendar → Publish
-              </p>
+              <h2 className="text-base sm:text-lg font-bold tracking-tight">This Week</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{weekRangeLabel}</p>
             </div>
-            <Link
-              to="/calendar"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
-            >
-              Calendar
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          <div className="horizon-list-group overflow-hidden grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/50 dark:divide-white/[0.07]">
-            <Link
-              to="/ideas"
-              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
-            >
-              <Sparkles className="w-4 h-4 text-[#0492c2] shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold truncate">Ideas</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {workflowStats.byStage.idea} saved
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              to="/scripts"
-              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
-            >
-              <FileText className="w-4 h-4 text-sky-500 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold truncate">Scripts</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {workflowStats.byStage.scripting} drafting
-                </p>
-              </div>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => openCreate('chooser')}
-              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3 text-left"
-            >
-              <Layers className="w-4 h-4 text-amber-500 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold truncate">Edit</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {totalProjects} draft{totalProjects === 1 ? '' : 's'}
-                </p>
-              </div>
-            </button>
-
-            <Link
-              to="/calendar"
-              className="px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
-            >
-              <Calendar className="w-4 h-4 text-indigo-500 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold truncate">Calendar</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {workflowStats.scheduledThisMonth} scheduled
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              to="/calendar"
-              className="col-span-2 sm:col-span-1 px-4 py-3.5 hover:bg-white/40 dark:hover:bg-white/[0.04] transition-colors flex items-center gap-3"
-            >
-              <Send className="w-4 h-4 text-emerald-500 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold truncate">Publish</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {workflowStats.publishedThisMonth} live · {workflowStats.streakDays}d streak
-                </p>
-              </div>
-            </Link>
-          </div>
-        </section>
-
-        {/* Compact Recent Projects — calm hairline list surface */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between gap-3 px-1">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold tracking-tight">Recent Projects</h2>
-              <span className="text-xs font-medium text-slate-400 tabular-nums">
-                {totalProjects}
-              </span>
+            <div className="flex items-center gap-3">
+              {selectedDayIso && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDayIso(null)}
+                  className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                >
+                  Show week
+                </button>
+              )}
+              <Link
+                to="/calendar"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
+              >
+                Full Calendar
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-            <Link
-              to="/projects"
-              data-nav-see-all-projects
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
-            >
-              See All
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
 
-          {recentPreview.length > 0 ? (
-            <div className="horizon-list-group overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y divide-slate-200/45 dark:divide-white/[0.06] md:divide-y-0">
-              {recentPreview.map((item, idx) => {
-                const isVideo = item.kind === 'video';
+          <div className="horizon-list-group overflow-hidden">
+            {/* 7-day strip */}
+            <div className="grid grid-cols-7 px-2 py-3 sm:px-4 sm:py-3.5">
+              {weekDays.map((day) => {
+                const dayPosts = postsByDay.get(day.iso) || [];
+                const isSelected = selectedDayIso === day.iso;
                 return (
-                  <div
-                    key={`${item.kind}-${item.id}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() =>
-                      navigate(
-                        isVideo
-                          ? `/video?projectId=${encodeURIComponent(item.id)}`
-                          : `/editor?projectId=${encodeURIComponent(item.id)}`
-                      )
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        navigate(
-                          isVideo
-                            ? `/video?projectId=${encodeURIComponent(item.id)}`
-                            : `/editor?projectId=${encodeURIComponent(item.id)}`
-                        );
-                      }
-                    }}
-                    className={`group flex items-center gap-3.5 px-4 py-3.5 cursor-pointer transition-colors hover:bg-white/45 dark:hover:bg-white/[0.04] ${
-                      idx >= 2 ? 'md:border-t md:border-slate-200/45 md:dark:border-white/[0.06]' : ''
-                    } ${idx % 2 === 1 ? 'md:border-l md:border-slate-200/45 md:dark:border-white/[0.06]' : ''}`}
+                  <button
+                    key={day.iso}
+                    type="button"
+                    data-week-day={day.iso}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedDayIso((prev) => (prev === day.iso ? null : day.iso))}
+                    className={`flex flex-col items-center gap-1.5 py-2 rounded-2xl transition-colors ${
+                      isSelected
+                        ? 'bg-[#0492c2]/12 dark:bg-[#38bdf8]/16'
+                        : 'hover:bg-slate-900/[0.035] dark:hover:bg-white/[0.04]'
+                    }`}
                   >
-                    <div
-                      className={`w-12 h-12 rounded-xl overflow-hidden shrink-0 flex items-center justify-center ${
-                        isVideo
-                          ? 'bg-gradient-to-br from-[#0284c7] to-[#0f172a]'
-                          : 'bg-sky-500/10 dark:bg-white/[0.07]'
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      {day.weekday}
+                    </span>
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold tabular-nums transition-colors ${
+                        day.isToday
+                          ? 'bg-[#0492c2] text-white'
+                          : isSelected
+                            ? 'text-[#0492c2] dark:text-[#38bdf8]'
+                            : 'text-slate-800 dark:text-slate-100'
                       }`}
                     >
-                      {item.kind !== 'video' && item.thumbnailUrl ? (
-                        <img src={item.thumbnailUrl} alt="" className="w-full h-full object-cover" />
-                      ) : isVideo ? (
-                        <Film className="w-5 h-5 text-white/90" />
-                      ) : item.kind === 'carousel' ? (
-                        <Layers className="w-5 h-5 text-[#0492c2]" />
-                      ) : (
-                        <ImageIcon className="w-5 h-5 text-[#0492c2]" />
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="text-sm font-semibold truncate">{item.title}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 truncate">
-                        <span className="text-[#0492c2] dark:text-[#38bdf8] font-medium">
-                          {item.kind === 'video'
-                            ? `Video · ${formatTimeUs(item.durationUs)}`
-                            : item.kind === 'carousel'
-                              ? `${item.slideCount} slides`
-                              : `Photo · ${item.aspectRatio}`}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 text-slate-400">
-                          <Clock className="w-3 h-3" />
-                          {formatUpdatedLabel(item.updatedAt)}
-                        </span>
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-label={`Delete ${item.title}`}
-                      onClick={(e) => void handleDeleteProject(item, e)}
-                      className="p-2 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                      {day.dayNum}
+                    </span>
+                    <span className="flex items-center justify-center gap-1 h-1.5">
+                      {dayPosts.slice(0, 3).map((post) => {
+                        const stageMeta =
+                          WORKFLOW_STAGES.find((s) => s.id === post.stage) || WORKFLOW_STAGES[0];
+                        return (
+                          <span
+                            key={post.id}
+                            className={`w-1.5 h-1.5 rounded-full ${stageMeta.dotClass}`}
+                          />
+                        );
+                      })}
+                    </span>
+                  </button>
                 );
               })}
             </div>
-          ) : (
-            <div className="horizon-list-group p-8 sm:p-10 text-center space-y-3">
-              <p className="text-sm font-semibold">No projects on this device yet</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Everything you create stays locally on your device—start with a photo, carousel, or video.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openCreate('photo', 0)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white horizon-glass-cta"
-                >
-                  <ImageIcon className="w-3.5 h-3.5 relative z-10" />
-                  <span className="relative z-10">New Photo</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openCreate('video')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold horizon-glass-btn"
-                >
-                  <Film className="w-3.5 h-3.5 text-[#0492c2]" />
-                  New Video
-                </button>
-              </div>
+
+            {/* Scheduled posts list for the week (or tapped day) */}
+            <div className="border-t border-slate-200/45 dark:border-white/[0.06]">
+              {visibleWeekPosts.length > 0 ? (
+                <div className="divide-y divide-slate-200/45 dark:divide-white/[0.06]">
+                  {visibleWeekPosts.map((post) => {
+                    const stageMeta =
+                      WORKFLOW_STAGES.find((s) => s.id === post.stage) || WORKFLOW_STAGES[0];
+                    const platformMeta = PLATFORM_META[post.platform];
+                    return (
+                      <Link
+                        key={post.id}
+                        to="/calendar"
+                        className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/45 dark:hover:bg-white/[0.04] transition-colors"
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${stageMeta.dotClass}`} />
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <p className="text-sm font-semibold truncate">{post.title}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                              {formatIsoShort(post.scheduledDate)}
+                              {post.scheduledTime ? ` · ${post.scheduledTime}` : ''}
+                              {' · '}
+                              {platformMeta.label}
+                              {' · '}
+                              {stageMeta.shortLabel}
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
+                  <div className="flex flex-col sm:flex-row items-center gap-2.5">
+                    <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                      {selectedDayIso
+                        ? `No posts scheduled for ${formatIsoShort(selectedDayIso)}.`
+                        : 'No posts scheduled for this week yet.'}
+                    </p>
+                  </div>
+                  <Link
+                    to="/calendar"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full horizon-glass-btn text-xs font-semibold text-[#0492c2] dark:text-[#38bdf8] shrink-0"
+                  >
+                    Schedule a post
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </section>
 
-        {/* Popular Templates Row */}
+        {/* Templates Section: compact button on mobile, 4-card grid on desktop */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Popular Templates</h2>
-            <button
-              type="button"
-              data-nav-templates
-              onClick={() => navigate('/templates')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
-            >
-              See All
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-            {popularTemplates.map((tmpl) => (
-              <TemplateCard
-                key={tmpl.id}
-                template={tmpl}
-                onSelect={handleOpenTemplate}
-              />
-            ))}
+          <button
+            type="button"
+            data-nav-templates-mobile
+            onClick={() => navigate('/templates')}
+            className="md:hidden w-full horizon-list-group px-4 py-4 flex items-center justify-between gap-3 text-left transition-colors active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <span className="w-10 h-10 rounded-full bg-[#0492c2]/12 text-[#0492c2] dark:text-[#38bdf8] flex items-center justify-center shrink-0">
+                <LayoutTemplate className="w-5 h-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold truncate">Browse Templates</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {TEMPLATES_CATALOG.length} ready-made carousel &amp; photo layouts
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-[#0492c2] dark:text-[#38bdf8] shrink-0" />
+          </button>
+
+          <div className="hidden md:block space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Popular Templates</h2>
+              <button
+                type="button"
+                data-nav-templates
+                onClick={() => navigate('/templates')}
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#0492c2] dark:text-[#38bdf8] hover:underline"
+              >
+                See All
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+              {popularTemplates.map((tmpl) => (
+                <TemplateCard
+                  key={tmpl.id}
+                  template={tmpl}
+                  onSelect={handleOpenTemplate}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
