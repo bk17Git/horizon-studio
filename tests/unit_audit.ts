@@ -1384,6 +1384,24 @@ assert(
   'Home page shows weekly calendar + scheduled posts, removes Workflow strip and Recent Projects, and replaces mobile templates grid with Browse Templates button'
 );
 
+// 26. Full-Script AI Proxy Fix (non-thinking model first, raised token caps, minBeats guard, synonym keys, length selector)
+assert(
+  workerSrc.includes('@cf/meta/llama-3.3-70b-instruct-fp8-fast') &&
+    workerSrc.includes('enable_thinking: false') &&
+    workerSrc.includes('beats.length < minBeats') &&
+    workerSrc.includes('maxTokens: 3000') &&
+    workerSrc.includes('maxTokens: 1500') &&
+    workerSrc.includes("'dialogue'") &&
+    workerSrc.includes("'voiceover'") &&
+    workerSrc.includes('resolveGenerationConfig') &&
+    aiClientSrc.includes('targetLength') &&
+    aiClientSrc.includes('json.data.beats.length < minClientBeats') &&
+    composerSrc.includes('data-composer-length') &&
+    composerSrc.includes('Full YouTube (5m+)') &&
+    scriptsPageSrc.includes('res.data.beats.length < 3'),
+  'AI script proxy guarantees full multi-beat scripts (no hook-only truncation), supports YouTube long-form, and guards Script Studio Polish'
+);
+
 console.log('\n----------------------------------------------------');
 console.log(`🏁 UNIT & ASSET AUDIT FINISHED: ${passCount} Passed, ${failCount} Failed.`);
 console.log('----------------------------------------------------');

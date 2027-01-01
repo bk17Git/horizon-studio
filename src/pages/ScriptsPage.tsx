@@ -321,12 +321,19 @@ export const ScriptsPage: React.FC = () => {
     }
 
     setAiPolishing(true);
+    const inferredLength =
+      draft.platform === 'youtube' || (draft.targetSeconds ?? 0) >= 240
+        ? 'long'
+        : (draft.targetSeconds ?? 0) >= 90
+          ? 'medium'
+          : 'short';
     const res = await requestAiText({
       task: 'polish_script',
-      prompt: `Polish and tighten this creator script titled "${draft.title || 'Untitled'}" so it sounds natural and punchy on camera.`,
+      prompt: `Polish and expand this creator script titled "${draft.title || 'Untitled'}" into a complete, word-for-word camera-ready script (hook, full body, and closing CTA).`,
       format: draft.format,
       platform: draft.platform,
       tone: 'punchy',
+      targetLength: inferredLength,
       niche: draft.niche,
       currentScript: spokenDump,
     });
@@ -334,6 +341,11 @@ export const ScriptsPage: React.FC = () => {
 
     if (!res.ok) {
       flash(res.message);
+      return;
+    }
+
+    if (res.data.beats.length < 3) {
+      flash('AI draft was too short — kept your script unchanged');
       return;
     }
 
@@ -345,11 +357,19 @@ export const ScriptsPage: React.FC = () => {
       blocks: blocks.map((b) => ({ ...b })),
     };
 
+    const hookText = res.data.hooks[0]?.text || res.data.beats[0]?.spoken || draft.hook;
+    const firstBeatSpoken = (res.data.beats[0]?.spoken || '').trim().toLowerCase();
+    const hookNorm = hookText.trim().toLowerCase();
+    const bodyBeats =
+      res.data.beats.length > 1 && firstBeatSpoken === hookNorm
+        ? res.data.beats.slice(1)
+        : res.data.beats;
+
     const nextBlocks: ScriptBlock[] = [
       createScriptBlock('heading', { text: 'Opening hook' }),
       createScriptBlock('callout', {
         tone: 'hook',
-        text: res.data.hooks[0]?.text || draft.hook,
+        text: hookText,
         broll: res.data.beats[0]?.visualCue || 'Start mid-action.',
       }),
       createScriptBlock('toggle', {
@@ -357,11 +377,11 @@ export const ScriptsPage: React.FC = () => {
         text: 'More hook options',
         details: res.data.hooks.map((h) => `• ${h.text}`).join('\n'),
       }),
-      createScriptBlock('heading', { text: 'Script' }),
-      ...res.data.beats.map((beat) =>
+      createScriptBlock('heading', { text: 'Full script' }),
+      ...bodyBeats.map((beat) =>
         createScriptBlock('spoken', {
           text: beat.spoken,
-          broll: beat.visualCue,
+          broll: `${beat.label} — ${beat.visualCue}`,
         })
       ),
     ];

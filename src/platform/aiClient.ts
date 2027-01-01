@@ -5,6 +5,7 @@ import { getSupabaseClient } from './auth';
 export const DEFAULT_AI_PROXY_URL = 'https://horizon-ai-proxy.bastav-bk17.workers.dev';
 
 export type AiTextTask = 'nourish_idea' | 'polish_script' | 'hook_variations';
+export type AiScriptLength = 'short' | 'medium' | 'long';
 
 export interface AiHookItem {
   formula: HookFormulaType;
@@ -33,6 +34,7 @@ export interface AiTextRequest {
   format: ContentFormat;
   platform: SocialPlatformId;
   tone: ScriptTone;
+  targetLength?: AiScriptLength;
   niche?: CreatorNiche;
   currentScript?: string;
 }
@@ -119,6 +121,7 @@ export async function requestAiText(payload: AiTextRequest): Promise<AiTextResul
         format: payload.format,
         platform: payload.platform,
         tone: payload.tone,
+        targetLength: payload.targetLength,
         niche: payload.niche,
         currentScript: payload.currentScript?.slice(0, 2200),
       }),
@@ -165,11 +168,18 @@ export async function requestAiText(payload: AiTextRequest): Promise<AiTextResul
       data?: AiTextOutput;
     };
 
-    if (!json.ok || !json.data || !Array.isArray(json.data.hooks) || !Array.isArray(json.data.beats)) {
+    const minClientBeats = payload.format === 'photo' ? 2 : 3;
+    if (
+      !json.ok ||
+      !json.data ||
+      !Array.isArray(json.data.hooks) ||
+      !Array.isArray(json.data.beats) ||
+      json.data.beats.length < minClientBeats
+    ) {
       return {
         ok: false,
         reason: 'unavailable',
-        message: 'AI returned an unexpected format — showing instant on-device draft instead.',
+        message: 'AI returned an incomplete script — showing instant full on-device draft instead.',
       };
     }
 

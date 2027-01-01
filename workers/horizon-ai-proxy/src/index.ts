@@ -36,6 +36,7 @@ type AiTask = 'nourish_idea' | 'polish_script' | 'hook_variations';
 type ContentFormat = 'video' | 'carousel' | 'photo';
 type PlatformId = 'instagram' | 'tiktok' | 'youtube' | 'x';
 type ToneId = 'punchy' | 'story' | 'educational' | 'shorter';
+type ScriptLength = 'short' | 'medium' | 'long';
 
 interface AiRequestBody {
   task: AiTask;
@@ -43,6 +44,7 @@ interface AiRequestBody {
   format: ContentFormat;
   platform: PlatformId;
   tone: ToneId;
+  targetLength?: ScriptLength;
   niche?: string;
   currentScript?: string;
 }
@@ -75,9 +77,11 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://127.0.0.1:5173',
 ];
 
+// Prefer fast, non-thinking instruct models first so token budgets go 100% into the full script.
 const CF_MODELS = [
-  '@cf/qwen/qwen3-30b-a3b-fp8',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
+  '@cf/qwen/qwen3-30b-a3b-fp8',
 ];
 
 const GROQ_MODELS = [
@@ -89,6 +93,7 @@ const ALLOWED_TASKS = new Set<AiTask>(['nourish_idea', 'polish_script', 'hook_va
 const ALLOWED_FORMATS = new Set<ContentFormat>(['video', 'carousel', 'photo']);
 const ALLOWED_PLATFORMS = new Set<PlatformId>(['instagram', 'tiktok', 'youtube', 'x']);
 const ALLOWED_TONES = new Set<ToneId>(['punchy', 'story', 'educational', 'shorter']);
+const ALLOWED_LENGTHS = new Set<ScriptLength>(['short', 'medium', 'long']);
 const ALLOWED_FORMULAS = new Set<AiHookOption['formula']>([
   'contrarian',
   'curiosity',
@@ -223,34 +228,99 @@ async function verifySupabaseJwt(
   }
 }
 
-function buildMessages(payload: AiRequestBody): Array<{ role: 'system' | 'user'; content: string }> {
-  const formatHint =
-    payload.format === 'carousel'
-      ? '5 carousel slides (Slide 1 cover hook -> value slides -> CTA)'
-      : payload.format === 'photo'
-        ? '3 concise photo beats (Hero Frame, On-Image Headline, Caption Story)'
-        : payload.tone === 'shorter'
-          ? '3 tight short-form beats totaling ~15 seconds'
-          : '4–5 short-form video beats with timed labels (e.g. "0-3s Hook", "3-10s Context", ...)';
+function resolveGenerationConfig(payload: AiRequestBody): {
+  length: ScriptLength;
+  maxTokens: number;
+  minBeats: number;
+  formatHint: string;
+  wordTarget: string;
+} {
+  if (payload.format === 'carousel') {
+    return {
+      length: 'short',
+      maxTokens: 1500,
+      minBeats: 3,
+      formatHint: '5 complete carousel slides (Slide 1 cover hook -> Slide 2 context -> Slide 3-4 actionable value -> Slide 5 summary & CTA)',
+      wordTarget: '25–45 words per slide',
+    };
+  }
+  if (payload.format === 'photo') {
+    return {
+      length: 'short',
+      maxTokens: 1000,
+      minBeats: 2,
+      formatHint: '3 photo beats (Hero Frame concept, On-Image Headline, Caption Story)',
+      wordTarget: 'concise and vivid',
+    };
+  }
 
+  const length: ScriptLength =
+    payload.targetLength && ALLOWED_LENGTHS.has(payload.targetLength)
+      ? payload.targetLength
+      : payload.platform === 'youtube'
+        ? 'long'
+        : 'short';
+
+  if (length === 'long') {
+    return {
+      length,
+      maxTokens: 3000,
+      minBeats: 5,
+      formatHint:
+        '6–8 FULL YouTube video chapters in order: "0:00-0:25 Hook", "0:25-1:00 Intro & Promise", 3–4 detailed Core Chapters with real explanations & examples, "Outro & Next-Video CTA"',
+      wordTarget: '550–900 spoken words TOTAL across all beats (full multi-sentence paragraphs, NOT summaries)',
+    };
+  }
+  if (length === 'medium') {
+    return {
+      length,
+      maxTokens: 2000,
+      minBeats: 4,
+      formatHint:
+        '5–6 complete spoken video beats (~90–150s): Hook, Setup/Problem, 2–3 Step-by-Step Value Beats, and CTA',
+      wordTarget: '220–360 spoken words TOTAL across all beats (2–4 natural spoken sentences per beat)',
+    };
+  }
+  return {
+    length,
+    maxTokens: 1500,
+    minBeats: 3,
+    formatHint:
+      payload.tone === 'shorter'
+        ? '4 tight spoken beats (~25–35s): "0-3s Hook", "3-12s Context", "12-26s Payoff", "26-32s CTA"'
+        : '5 complete short-form spoken beats (~45–60s): "0-3s Hook", "3-10s Setup", "10-28s Core Value", "28-42s Example / Proof", "42-50s Loop CTA"',
+    wordTarget: '110–170 spoken words TOTAL across all beats (write every exact word the creator will say on camera)',
+  };
+}
+
+function buildMessages(
+  payload: AiRequestBody,
+  gen: ReturnType<typeof resolveGenerationConfig>
+): Array<{ role: 'system' | 'user'; content: string }> {
   const systemPrompt = [
-    'You are Horizon Studio\'s sharp short-form content writer.',
-    'Return ONLY a single valid JSON object with NO markdown fences and NO explanation.',
+    "You are Horizon Studio's expert scriptwriter for Instagram Reels, TikTok, and YouTube.",
+    'Return ONLY a single valid JSON object with NO markdown fences, NO commentary, and NO <think> tags.',
     'Required exact JSON shape:',
     '{"title":"string (max 8 words)","hooks":[{"formula":"result|contrarian|curiosity|callout|before-after","label":"string","text":"string"}],"beats":[{"label":"string","spoken":"string","visualCue":"string"}],"caption":"string","hashtags":["#tag"],"cta":"string"}',
-    'Rules:',
-    '- Provide exactly 3 distinct, natural, scroll-stopping hooks (no cringe AI clichés like "dive in", "unlock", "game-changer").',
-    '- Keep spoken dialogue crisp, human, and ready to read out loud on camera.',
-    '- Give concrete, filmable B-roll / framing cues in visualCue.',
+    'STRICT RULES:',
+    `- You MUST include the ENTIRE script inside the "beats" array: ${gen.formatHint}.`,
+    '- NEVER return only the opening hook. Returning fewer than the requested beats is a failure.',
+    `- Length target: ${gen.wordTarget}.`,
+    '- Every beat\'s "spoken" field MUST contain the exact word-for-word dialogue the creator speaks out loud (not bullet notes, not instructions like "explain tip 1").',
+    '- Provide exactly 3 distinct opening hooks in "hooks" (no cringe clichés like "dive in", "unlock", "game-changer").',
+    '- Put beat 1\'s spoken line as your strongest hook, then continue seamlessly through body, examples, and closing CTA.',
+    '- Give concrete, filmable B-roll / framing cues in "visualCue".',
     '- Provide 4 to 6 relevant lowercase hashtags.',
-    payload.platform === 'x' ? '- Keep caption under 240 characters.' : '- Keep caption natural with short readable lines.',
+    payload.platform === 'x'
+      ? '- Keep caption under 240 characters.'
+      : '- Keep caption natural with short readable lines.',
     `- Target tone: ${payload.tone}.`,
   ].join('\n');
 
   const userLines = [
     `Task: ${payload.task}`,
     `Platform: ${payload.platform}`,
-    `Format: ${payload.format} (${formatHint})`,
+    `Format: ${payload.format} (${gen.length} script)`,
     payload.niche ? `Niche: ${payload.niche.slice(0, 40)}` : '',
     `Creator prompt: ${payload.prompt}`,
     payload.currentScript ? `Current script to polish:\n${payload.currentScript.slice(0, 2200)}` : '',
@@ -273,7 +343,19 @@ function extractTextContent(raw: unknown): string {
   return '';
 }
 
-function parseStructuredOutput(rawText: string, fallbackTitle: string): AiStructuredOutput | null {
+function pickFirstString(obj: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const val = obj[key];
+    if (typeof val === 'string' && val.trim()) return val.trim();
+  }
+  return '';
+}
+
+function parseStructuredOutput(
+  rawText: string,
+  fallbackTitle: string,
+  minBeats: number
+): AiStructuredOutput | null {
   // Strip reasoning blocks (Qwen3 <think>...</think>) and markdown fences
   const stripped = rawText
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
@@ -295,9 +377,12 @@ function parseStructuredOutput(rawText: string, fallbackTitle: string): AiStruct
   const rawHooks = Array.isArray(parsed.hooks) ? parsed.hooks : [];
   const hooks: AiHookOption[] = rawHooks
     .map((h) => {
+      if (typeof h === 'string' && h.trim()) {
+        return { formula: 'result' as const, label: 'Hook', text: h.trim().slice(0, 320) };
+      }
       if (!h || typeof h !== 'object') return null;
       const item = h as Record<string, unknown>;
-      const text = typeof item.text === 'string' ? item.text.trim() : '';
+      const text = pickFirstString(item, ['text', 'hook', 'line', 'content']);
       if (!text) return null;
       const rawFormula = typeof item.formula === 'string' ? item.formula.toLowerCase() : 'result';
       const formula: AiHookOption['formula'] = ALLOWED_FORMULAS.has(
@@ -317,24 +402,41 @@ function parseStructuredOutput(rawText: string, fallbackTitle: string): AiStruct
   const rawBeats = Array.isArray(parsed.beats) ? parsed.beats : [];
   const beats: AiScriptBeat[] = rawBeats
     .map((b, idx) => {
+      if (typeof b === 'string' && b.trim()) {
+        return {
+          label: `Beat ${idx + 1}`,
+          spoken: b.trim().slice(0, 1400),
+          visualCue: 'Clean focal framing matching the spoken line.',
+        };
+      }
       if (!b || typeof b !== 'object') return null;
       const item = b as Record<string, unknown>;
-      const spoken = typeof item.spoken === 'string' ? item.spoken.trim() : '';
+      // Accept common synonym keys so body beats are never silently dropped
+      const spoken = pickFirstString(item, [
+        'spoken',
+        'text',
+        'dialogue',
+        'script',
+        'voiceover',
+        'content',
+        'body',
+      ]);
       if (!spoken) return null;
       const label =
-        typeof item.label === 'string' && item.label.trim()
-          ? item.label.trim().slice(0, 48)
-          : `Beat ${idx + 1}`;
+        pickFirstString(item, ['label', 'section', 'chapter', 'title']).slice(0, 56) ||
+        `Beat ${idx + 1}`;
       const visualCue =
-        typeof item.visualCue === 'string' && item.visualCue.trim()
-          ? item.visualCue.trim().slice(0, 220)
-          : 'Clean focal framing matching the spoken line.';
-      return { label, spoken: spoken.slice(0, 600), visualCue };
+        pickFirstString(item, ['visualCue', 'visual', 'broll', 'onScreen', 'visual_cue']).slice(
+          0,
+          260
+        ) || 'Clean focal framing matching the spoken line.';
+      return { label, spoken: spoken.slice(0, 1400), visualCue };
     })
     .filter((x): x is AiScriptBeat => Boolean(x))
-    .slice(0, 8);
+    .slice(0, 10);
 
-  if (hooks.length === 0 || beats.length === 0) return null;
+  // Reject hook-only / truncated responses so the Worker tries the next model or falls back cleanly
+  if (hooks.length === 0 || beats.length < minBeats) return null;
 
   const title =
     typeof parsed.title === 'string' && parsed.title.trim()
@@ -369,18 +471,33 @@ function parseStructuredOutput(rawText: string, fallbackTitle: string): AiStruct
 async function runCloudflareAi(
   env: WorkerEnv,
   messages: Array<{ role: 'system' | 'user'; content: string }>,
-  fallbackTitle: string
+  fallbackTitle: string,
+  maxTokens: number,
+  minBeats: number
 ): Promise<{ output: AiStructuredOutput; model: string } | null> {
   if (!env.AI) return null;
   for (const model of CF_MODELS) {
+    const baseInput: Record<string, unknown> = {
+      messages,
+      max_tokens: maxTokens,
+      temperature: 0.65,
+    };
+    if (model.includes('qwen3')) {
+      baseInput.chat_template_kwargs = { enable_thinking: false };
+    }
     try {
-      const res = await env.AI.run(model, {
-        messages,
-        max_tokens: 720,
-        temperature: 0.65,
-      });
+      let res: AiRunResult | string;
+      try {
+        res = await env.AI.run(model, {
+          ...baseInput,
+          response_format: { type: 'json_object' },
+        });
+      } catch {
+        // Fallback if a specific model does not accept response_format
+        res = await env.AI.run(model, baseInput);
+      }
       const text = extractTextContent(res);
-      const parsed = parseStructuredOutput(text, fallbackTitle);
+      const parsed = parseStructuredOutput(text, fallbackTitle, minBeats);
       if (parsed) return { output: parsed, model };
     } catch (err) {
       console.error(
@@ -398,36 +515,60 @@ async function runCloudflareAi(
 async function runGroqFallback(
   env: WorkerEnv,
   messages: Array<{ role: 'system' | 'user'; content: string }>,
-  fallbackTitle: string
+  fallbackTitle: string,
+  maxTokens: number,
+  minBeats: number
 ): Promise<{ output: AiStructuredOutput; model: string } | null> {
   const apiKey = env.GROQ_API_KEY?.trim();
   if (!apiKey) return null;
 
   for (const model of GROQ_MODELS) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 16000);
     try {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          max_tokens: 720,
-          temperature: 0.65,
-        }),
-        signal: controller.signal,
-      });
+      const doCall = async (withJsonMode: boolean) =>
+        fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            max_tokens: maxTokens,
+            temperature: 0.65,
+            ...(withJsonMode ? { response_format: { type: 'json_object' } } : {}),
+            ...(model.includes('qwen') ? { reasoning_format: 'hidden' } : {}),
+          }),
+          signal: controller.signal,
+        });
+
+      let res = await doCall(true);
+      if (res.status === 400) {
+        // Retry without optional JSON/reasoning params if model rejects them
+        res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            max_tokens: maxTokens,
+            temperature: 0.65,
+          }),
+          signal: controller.signal,
+        });
+      }
       if (!res.ok) {
         console.error(JSON.stringify({ event: 'groq_http_error', model, status: res.status }));
         continue;
       }
       const data = await res.json();
       const text = extractTextContent(data);
-      const parsed = parseStructuredOutput(text, fallbackTitle);
+      const parsed = parseStructuredOutput(text, fallbackTitle, minBeats);
       if (parsed) return { output: parsed, model };
     } catch (err) {
       console.error(
@@ -452,6 +593,10 @@ function parseAndValidateBody(raw: unknown): AiRequestBody | null {
   const format = typeof obj.format === 'string' ? (obj.format as ContentFormat) : 'video';
   const platform = typeof obj.platform === 'string' ? (obj.platform as PlatformId) : 'instagram';
   const tone = typeof obj.tone === 'string' ? (obj.tone as ToneId) : 'punchy';
+  const rawLength = typeof obj.targetLength === 'string' ? obj.targetLength : '';
+  const targetLength = ALLOWED_LENGTHS.has(rawLength as ScriptLength)
+    ? (rawLength as ScriptLength)
+    : undefined;
   const prompt = typeof obj.prompt === 'string' ? obj.prompt.trim() : '';
 
   if (
@@ -471,6 +616,7 @@ function parseAndValidateBody(raw: unknown): AiRequestBody | null {
     format,
     platform,
     tone,
+    targetLength,
     niche: typeof obj.niche === 'string' ? obj.niche.slice(0, 40) : undefined,
     currentScript:
       typeof obj.currentScript === 'string' ? obj.currentScript.slice(0, 2200) : undefined,
@@ -586,10 +732,17 @@ export default {
         );
       }
 
-      const messages = buildMessages(payload);
+      const genConfig = resolveGenerationConfig(payload);
+      const messages = buildMessages(payload, genConfig);
       const fallbackTitle = payload.prompt.split(/\s+/).slice(0, 7).join(' ');
 
-      const cfResult = await runCloudflareAi(env, messages, fallbackTitle);
+      const cfResult = await runCloudflareAi(
+        env,
+        messages,
+        fallbackTitle,
+        genConfig.maxTokens,
+        genConfig.minBeats
+      );
       if (cfResult) {
         console.log(
           JSON.stringify({
@@ -597,6 +750,8 @@ export default {
             provider: 'cloudflare',
             model: cfResult.model,
             task: payload.task,
+            length: genConfig.length,
+            beats: cfResult.output.beats.length,
             latencyMs: Date.now() - startedMs,
           })
         );
@@ -613,7 +768,13 @@ export default {
         );
       }
 
-      const groqResult = await runGroqFallback(env, messages, fallbackTitle);
+      const groqResult = await runGroqFallback(
+        env,
+        messages,
+        fallbackTitle,
+        genConfig.maxTokens,
+        genConfig.minBeats
+      );
       if (groqResult) {
         console.log(
           JSON.stringify({
@@ -621,6 +782,8 @@ export default {
             provider: 'groq',
             model: groqResult.model,
             task: payload.task,
+            length: genConfig.length,
+            beats: groqResult.output.beats.length,
             latencyMs: Date.now() - startedMs,
           })
         );

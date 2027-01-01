@@ -36,7 +36,7 @@ import {
 } from '../../data/ideaNourisher';
 import { getTodayLocalIso, saveContentPlan } from '../../utils/workflowStorage';
 import { createScriptBlock, DEFAULT_SCRIPT_WPM } from '../../data/scriptTemplates';
-import { requestAiText } from '../../platform/aiClient';
+import { AiScriptLength, requestAiText } from '../../platform/aiClient';
 import { createBlankContentItem, generateIdeaDeck } from '../../data/creatorIdeas';
 
 interface IdeaScriptComposerProps {
@@ -79,6 +79,9 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
   const [platform, setPlatform] = useState<SocialPlatformId>(defaultPlatform);
   const [niche, setNiche] = useState<CreatorNiche>(defaultNiche);
   const [tone, setTone] = useState<ScriptTone>('punchy');
+  const [scriptLength, setScriptLength] = useState<AiScriptLength>(
+    defaultPlatform === 'youtube' ? 'long' : 'short'
+  );
   const [showPickerMenu, setShowPickerMenu] = useState(false);
   const [showStarters, setShowStarters] = useState(false);
   const [listening, setListening] = useState(false);
@@ -148,6 +151,7 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
       platform,
       niche,
       tone: nextTone,
+      targetLength: mode === 'video' ? scriptLength : 'short',
     });
     setAiLoading(false);
 
@@ -347,12 +351,16 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
 
   const handleOpenScriptStudio = async () => {
     if (!result) return;
+    const firstBeat = result.scriptBeats[0];
+    const bodyBeats = result.scriptBeats.slice(1);
     const blocks = [
-      createScriptBlock('heading', { text: '0–3s · Opening Hook' }),
-      ...result.scriptBeats.map((b, i) =>
-        i === 0
-          ? createScriptBlock('callout', { tone: 'hook', text: b.spoken, broll: b.visualCue })
-          : createScriptBlock('spoken', { text: b.spoken, broll: `${b.label} — ${b.visualCue}` })
+      createScriptBlock('heading', { text: firstBeat?.label || '0–3s · Opening Hook' }),
+      ...(firstBeat
+        ? [createScriptBlock('callout', { tone: 'hook', text: firstBeat.spoken, broll: firstBeat.visualCue })]
+        : []),
+      ...(bodyBeats.length > 0 ? [createScriptBlock('heading', { text: 'Full Script' })] : []),
+      ...bodyBeats.map((b) =>
+        createScriptBlock('spoken', { text: b.spoken, broll: `${b.label} — ${b.visualCue}` })
       ),
       createScriptBlock('todo', { text: 'Review B-roll cues & safe zones', checked: false }),
     ];
@@ -526,7 +534,11 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => setPlatform(p.id)}
+                    onClick={() => {
+                      setPlatform(p.id);
+                      if (p.id === 'youtube') setScriptLength('long');
+                      else if (scriptLength === 'long') setScriptLength('short');
+                    }}
                     className={`py-1.5 rounded-lg text-[11px] font-bold border ${
                       platform === p.id
                         ? 'bg-[#0492c2] text-white border-[#0492c2]'
@@ -569,6 +581,36 @@ export const IdeaScriptComposer: React.FC<IdeaScriptComposerProps> = ({
         <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-300 px-1">
           {inputHint}
         </p>
+      )}
+
+      {/* Script length picker (lets creators choose Reel/Short vs full YouTube script) */}
+      {mode === 'video' && (
+        <div className="flex items-center gap-1.5 px-1 flex-wrap" data-composer-length>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">
+            Length:
+          </span>
+          {(
+            [
+              { id: 'short', label: 'Short (45–60s)' },
+              { id: 'medium', label: 'Detailed (2m)' },
+              { id: 'long', label: 'Full YouTube (5m+)' },
+            ] as { id: AiScriptLength; label: string }[]
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              data-script-length={opt.id}
+              onClick={() => setScriptLength(opt.id)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                scriptLength === opt.id
+                  ? 'bg-[#0492c2]/15 text-[#0492c2] dark:text-[#38bdf8]'
+                  : 'horizon-glass-inset text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* Liquid Glass Primary CTA Pills: Free Cloud AI + Instant Local */}
